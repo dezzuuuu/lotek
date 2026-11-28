@@ -4,13 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LottoAI Analytics | Rada Modeli & Głębokie Sieci Neuronowe</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <script>
@@ -40,7 +36,6 @@
         }
     </script>
     <style>
-        /* Subtelne efekty szklane i kule losujące */
         body {
             background-color: #060B19;
             color: #F8FAFC;
@@ -68,36 +63,22 @@
             background: radial-gradient(circle at 30% 30%, #FDE047, #CA8A04 75%, #713F12 100%);
             color: #060B19;
         }
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #060B19;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1C2541;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #EAB308;
-        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #060B19; }
+        ::-webkit-scrollbar-thumb { background: #1C2541; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #EAB308; }
         @keyframes pulse-glow {
             0%, 100% { box-shadow: 0 0 15px rgba(234, 179, 8, 0.25); }
             50% { box-shadow: 0 0 28px rgba(234, 179, 8, 0.55); }
         }
-        .animate-glow {
-            animation: pulse-glow 3s infinite;
-        }
+        .animate-glow { animation: pulse-glow 3s infinite; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-gold-500 selection:text-navy-950">
 
-    <!-- Toast Notification Container (Zamiast alert()) -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
-    <!-- Top Navigation / Header -->
+    <!-- Header -->
     <header class="border-b border-white/10 bg-navy-950/90 sticky top-0 z-40 backdrop-blur-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-3">
@@ -109,17 +90,15 @@
                         <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
                             Lotto<span class="text-gold-400">AI</span> Analytics
                         </h1>
-                        <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-gold-500/20 text-gold-400 border border-gold-500/30 rounded-full">
-                            v2.4 Ensemble
+                        <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full">
+                            v3.0 Deterministyczny
                         </span>
                     </div>
-                    <p class="text-xs text-slate-400">Rada Modeli (Borda) • Głęboka Sieć MLP • Łańcuchy Markowa (14:00 & 22:00)</p>
+                    <p class="text-xs text-slate-400">Stabilna Sieć MLP (Seeded) • Łańcuchy Markowa • Rozszerzona Baza 180 Dni (14:00 & 22:00)</p>
                 </div>
             </div>
 
-            <!-- Game Mode & Live Feed Controls -->
             <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-                <!-- Wybór Gry -->
                 <div class="bg-navy-900 p-1 rounded-xl border border-white/10 flex text-xs font-medium">
                     <button id="btnGameMulti" onclick="switchGame('MULTI')" class="px-3 py-1.5 rounded-lg bg-gold-500 text-navy-950 font-bold transition">
                         Multi Multi (20/80)
@@ -129,43 +108,39 @@
                     </button>
                 </div>
 
-                <!-- Symulacja Pobrania 14:00 / 22:00 -->
-                <button onclick="fetchLatestDrawSimulation()" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-gold-500/40 text-gold-400 text-xs font-semibold flex items-center gap-2 transition active:scale-95">
-                    <i class="fa-solid fa-satellite-dish animate-pulse"></i>
-                    <span>Pobierz Wynik (14:00 / 22:00)</span>
+                <button onclick="loadJsonResultsFromRepo(true)" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-gold-500/40 text-gold-400 text-xs font-semibold flex items-center gap-2 transition active:scale-95">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span>Odśwież Bazę z GitHuba</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Main Dashboard Container -->
+    <!-- Main Container -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
         <!-- Navigation Tabs -->
         <div class="flex flex-wrap gap-2 border-b border-white/10 pb-3">
             <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-gold-500 text-navy-950 flex items-center gap-2 transition">
-                <i class="fa-solid fa-chart-line"></i> Panel Predykcyjny & Analiza
+                <i class="fa-solid fa-chart-line"></i> Panel Predykcyjny & Backtest
             </button>
             <button onclick="switchTab('data')" id="tab-data" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition">
-                <i class="fa-solid fa-database"></i> Baza Losowań & Parser Multipasko/Lotto
-            </button>
-            <button onclick="switchTab('python')" id="tab-python" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition">
-                <i class="fa-brands fa-python text-gold-400"></i> Scraper Python (Auto 14:00 & 22:00)
+                <i class="fa-solid fa-database"></i> Baza Losowań (14:00 & 22:00)
             </button>
         </div>
 
-        <!-- ==================== TAB 1: DASHBOARD PREDYKCYJNY ==================== -->
+        <!-- ==================== TAB 1: DASHBOARD ==================== -->
         <div id="view-dashboard" class="space-y-6">
             
-            <!-- Control Bar: Okno czasowe i przeliczanie -->
+            <!-- Control Bar -->
             <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-center justify-between gap-4">
                 <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full lg:w-auto">
                     <div>
-                        <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold block">Okno Analizy Historycznej</span>
+                        <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold block">Głębokość Bazy Historycznej</span>
                         <div class="flex items-center gap-3 mt-1">
-                            <input type="range" id="daysSlider" min="7" max="60" step="1" value="30" oninput="updateDaysLabel(this.value)" onchange="runPredictionEngine()" class="w-40 sm:w-52 accent-gold-500 cursor-pointer">
+                            <input type="range" id="daysSlider" min="15" max="180" step="15" value="180" oninput="updateDaysLabel(this.value)" onchange="runPredictionEngine()" class="w-40 sm:w-52 accent-gold-500 cursor-pointer">
                             <span id="daysLabel" class="font-mono text-sm font-bold text-gold-400 bg-navy-950 px-2.5 py-1 rounded-lg border border-gold-500/30">
-                                30 dni (60 losowań)
+                                180 dni (do 360 losowań)
                             </span>
                         </div>
                     </div>
@@ -173,8 +148,8 @@
                     <div class="h-8 w-px bg-white/10 hidden sm:block"></div>
 
                     <div>
-                        <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold block">Filtr Pory Losowania</span>
-                        <select id="sessionFilter" onchange="runPredictionEngine()" class="mt-1 bg-navy-950 border border-white/15 text-sm rounded-lg px-3 py-1.5 text-white focus:outline-none focus:border-gold-500">
+                        <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold block">Sesja Losowania</span>
+                        <select id="sessionFilter" onchange="updateDaysLabel(STATE.windowDays); runPredictionEngine();" class="mt-1 bg-navy-950 border border-white/15 text-sm rounded-lg px-3 py-1.5 text-white focus:outline-none focus:border-gold-500">
                             <option value="ALL">Wszystkie (14:00 + 22:00)</option>
                             <option value="14:00">Tylko 14:00 (Popołudniowe)</option>
                             <option value="22:00">Tylko 22:00 (Wieczorne)</option>
@@ -182,19 +157,19 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3 w-full lg:w-auto justify-end">
-                    <div id="trainingStatus" class="text-xs font-mono text-emerald-400 flex items-center gap-1.5 bg-emerald-950/50 border border-emerald-500/30 px-3 py-1.5 rounded-lg">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                        <span>Modele wytrenowane</span>
+                <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-end">
+                    <div id="backtestBadge" class="text-xs font-mono text-sky-300 flex items-center gap-1.5 bg-sky-950/60 border border-sky-500/30 px-3 py-1.5 rounded-lg">
+                        <i class="fa-solid fa-flask-vial text-sky-400"></i>
+                        <span>Backtest (ost. 20 los.): <strong>--</strong> śr. trafień</span>
                     </div>
-                    <button onclick="retrainAndPredict()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-navy-950 font-bold text-sm shadow-lg shadow-gold-500/20 flex items-center gap-2 transition active:scale-95">
-                        <i class="fa-solid fa-brain"></i>
-                        <span>Trenuj Sieć i Przelicz</span>
-                    </button>
+                    <div id="trainingStatus" class="text-xs font-mono text-emerald-400 flex items-center gap-1.5 bg-emerald-950/50 border border-emerald-500/30 px-3 py-1.5 rounded-lg">
+                        <i class="fa-solid fa-lock text-emerald-400"></i>
+                        <span>Wynik zablokowany (Seeded AI)</span>
+                    </div>
                 </div>
             </div>
 
-            <!-- MAIN HERO: Wytypowana Szóstka (Borda Consensus) -->
+            <!-- MAIN HERO: Wytypowana Szóstka -->
             <div class="glass-card rounded-2xl p-6 sm:p-8 border-gold-500/30 relative overflow-hidden">
                 <div class="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
                     <i class="fa-solid fa-microchip text-8xl text-gold-400"></i>
@@ -203,80 +178,79 @@
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-6">
                     <div>
                         <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-gold-400 mb-1">
-                            <i class="fa-solid fa-trophy"></i> Konsensus Rady Modeli (Metoda Bordy)
+                            <i class="fa-solid fa-trophy"></i> Konsensus Rady Modeli (Metoda Bordy • Stałe Wagi AI)
                         </span>
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
                             Wytypowana Najbardziej Prawdopodobna Szóstka
                         </h2>
+                        <p id="datasetSummaryText" class="text-xs text-slate-400 mt-1">
+                            Analizowana próba: ładowanie bazy losowań...
+                        </p>
                     </div>
                     <div class="text-left md:text-right">
                         <span class="text-xs text-slate-400 block">Następne analizowane losowanie:</span>
-                        <span id="nextDrawTarget" class="font-mono text-sm font-bold text-gold-400">Dziś, godz. 22:00</span>
+                        <span id="nextDrawTarget" class="font-mono text-sm font-bold text-gold-400">--</span>
                     </div>
                 </div>
 
                 <!-- 6 Złotych Kul -->
                 <div id="predictedBallsContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 my-6">
-                    <!-- Dynamicznie wypełniane przez JS -->
                 </div>
 
                 <!-- Pasek Architektury Modeli -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-white/10 text-xs">
                     <div class="bg-navy-950/70 p-3 rounded-xl border border-white/5">
                         <div class="flex items-center justify-between text-gold-400 font-semibold mb-1">
-                            <span><i class="fa-solid fa-network-wired mr-1"></i> Głęboka Sieć MLP</span>
+                            <span><i class="fa-solid fa-network-wired mr-1"></i> Deterministyczna Sieć MLP</span>
                             <span class="font-mono">Waga: 30%</span>
                         </div>
-                        <p class="text-slate-400 text-[11px]">Perceptron wielowarstwowy (ReLU/Sigmoid) uczony na oknach przesuwnych ostatnich losowań.</p>
+                        <p class="text-slate-400 text-[11px]">Uczona na pełnej dostępnej historii ze stałym ziarnem wag — brak losowego skakania liczb przy odświeżaniu.</p>
                     </div>
                     <div class="bg-navy-950/70 p-3 rounded-xl border border-white/5">
                         <div class="flex items-center justify-between text-sky-400 font-semibold mb-1">
-                            <span><i class="fa-solid fa-diagram-project mr-1"></i> Łańcuchy Markowa</span>
+                            <span><i class="fa-solid fa-diagram-project mr-1"></i> Łańcuchy Markowa II rz.</span>
                             <span class="font-mono">Waga: 25%</span>
                         </div>
-                        <p class="text-slate-400 text-[11px]">Macierz przejść warunkowych $P(X_{t+1} | X_t)$ na bazie ostatniego losowania 14:00/22:00.</p>
+                        <p class="text-slate-400 text-[11px]">Analizuje przejścia nie tylko z ostatniego losowania, ale z 2 ostatnich sesji (14:00 i 22:00).</p>
                     </div>
                     <div class="bg-navy-950/70 p-3 rounded-xl border border-white/5">
                         <div class="flex items-center justify-between text-emerald-400 font-semibold mb-1">
-                            <span><i class="fa-solid fa-fire mr-1"></i> Częstość & Reversion</span>
+                            <span><i class="fa-solid fa-fire mr-1"></i> Częstość & Mean Reversion</span>
                             <span class="font-mono">Waga: 25%</span>
                         </div>
-                        <p class="text-slate-400 text-[11px]">Balans między gorącymi liczbami (momentum) a liczbami statystycznie zalegającymi.</p>
+                        <p class="text-slate-400 text-[11px]">Równoważy stabilną częstość z dużego okna z odchyleniem liczb zalegających.</p>
                     </div>
                     <div class="bg-navy-950/70 p-3 rounded-xl border border-white/5">
                         <div class="flex items-center justify-between text-purple-400 font-semibold mb-1">
-                            <span><i class="fa-solid fa-link mr-1"></i> Korelacja Par</span>
+                            <span><i class="fa-solid fa-link mr-1"></i> Korelacja Par (Lift)</span>
                             <span class="font-mono">Waga: 20%</span>
                         </div>
-                        <p class="text-slate-400 text-[11px]">Macierz współwystępowania (Co-occurrence) wykrywająca silne klastry par liczbowych.</p>
+                        <p class="text-slate-400 text-[11px]">Wykrywa pary liczb występujące razem częściej, niż wynikałoby to z ich indywidualnej częstości.</p>
                     </div>
                 </div>
             </div>
 
             <!-- Charts & Heatmap Grid -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                
-                <!-- Top 10 Borda Score Bar Chart -->
                 <div class="lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col justify-between">
                     <div>
                         <h3 class="text-base font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-ranking-star text-gold-400"></i>
                             Ranking Top 10 (Punkty Bordy)
                         </h3>
-                        <p class="text-xs text-slate-400 mb-4">Skumulowany wynik wszystkich 4 algorytmów predykcyjnych</p>
+                        <p class="text-xs text-slate-400 mb-4">Stabilny wynik konsensusu wszystkich 4 algorytmów</p>
                     </div>
                     <div class="relative h-64 w-full">
                         <canvas id="bordaChart"></canvas>
                     </div>
                 </div>
 
-                <!-- Heatmap Wszystkich Liczb -->
                 <div class="lg:col-span-7 glass-card rounded-2xl p-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                         <div>
                             <h3 class="text-base font-bold text-white flex items-center gap-2">
                                 <i class="fa-solid fa-border-all text-gold-400"></i>
-                                Mapa Ciepła Liczb (Rozkład Częstotliwości)
+                                Mapa Ciepła Liczb (Rozkład w Pełnej Bazie)
                             </h3>
                             <p class="text-xs text-slate-400">Złota obwódka oznacza liczby wytypowane do finałowej 6-tki</p>
                         </div>
@@ -287,21 +261,18 @@
                         </div>
                     </div>
                     <div id="heatmapGrid" class="grid grid-cols-8 sm:grid-cols-10 gap-1.5">
-                        <!-- Generowane przez JS -->
                     </div>
                 </div>
             </div>
 
-            <!-- Szczegółowa Tabela Głosowania Rady Modeli -->
+            <!-- Szczegółowa Tabela -->
             <div class="glass-card rounded-2xl p-5 overflow-hidden">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                    <div>
-                        <h3 class="text-base font-bold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-table-list text-gold-400"></i>
-                            Szczegółowa Macierz Głosowania Rady Modeli (Top 12 Kandydatów)
-                        </h3>
-                        <p class="text-xs text-slate-400">Rozbicie punktacji Bordy na poszczególne modele matematyczne i sieci neuronowe</p>
-                    </div>
+                <div class="mb-4">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-table-list text-gold-400"></i>
+                        Szczegółowa Macierz Głosowania Rady Modeli (Top 12 Kandydatów)
+                    </h3>
+                    <p class="text-xs text-slate-400">Punktacja Bordy dla każdego z modeli na podstawie pobranej bazy wyników</p>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
@@ -311,35 +282,31 @@
                                 <th class="py-3 px-3">Liczba</th>
                                 <th class="py-3 px-3 text-gold-400">Suma Bordy</th>
                                 <th class="py-3 px-3">Sieć MLP (AI)</th>
-                                <th class="py-3 px-3">Łańcuch Markowa</th>
+                                <th class="py-3 px-3">Markow (14/22)</th>
                                 <th class="py-3 px-3">Częstość / Reversion</th>
                                 <th class="py-3 px-3">Korelacja Par</th>
-                                <th class="py-3 px-3">Trafienia w oknie</th>
+                                <th class="py-3 px-3">Trafienia w bazie</th>
                                 <th class="py-3 px-3">Ostatnio padła</th>
                             </tr>
                         </thead>
                         <tbody id="bordaTableBody" class="divide-y divide-white/5 text-sm">
-                            <!-- Wypełniane przez JS -->
                         </tbody>
                     </table>
                 </div>
             </div>
-
         </div>
 
-        <!-- ==================== TAB 2: BAZA DANYCH & PARSER ==================== -->
+        <!-- ==================== TAB 2: BAZA DANYCH ==================== -->
         <div id="view-data" class="hidden space-y-6">
-            
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- Parser Wyników z Lotto.pl / Multipasko -->
                 <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
                     <div>
                         <h3 class="text-base font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-paste text-gold-400"></i>
-                            Import / Wklej Wyniki z Lotto.pl lub Multipasko
+                            Ręczne Dodanie Wyniku (14:00 lub 22:00)
                         </h3>
                         <p class="text-xs text-slate-400 mt-1">
-                            Wklej skopiowane linie wyników ze strony (format: <code class="text-gold-400">YYYY-MM-DD 14:00: 1, 5, 12...</code> lub same liczby oddzielone przecinkami/spacjami).
+                            Możesz dopisać pojedyncze losowanie ręcznie, aby od razu przeliczyć modele.
                         </p>
                     </div>
 
@@ -358,27 +325,21 @@
                     </div>
 
                     <div>
-                        <label class="text-xs text-slate-400 block mb-1">Liczby (oddzielone przecinkiem, spacją lub tabulatorem)</label>
-                        <textarea id="rawPasteInput" rows="4" placeholder="Np. 4, 11, 19, 23, 34, 42, 51, 58, 63, 70, 72, 77, 79, 80, 2, 8, 15, 29, 44, 61" class="w-full bg-navy-950 border border-white/15 rounded-xl p-3 text-sm font-mono text-white focus:outline-none focus:border-gold-500"></textarea>
+                        <label class="text-xs text-slate-400 block mb-1">Liczby (oddzielone przecinkiem lub spacją)</label>
+                        <textarea id="rawPasteInput" rows="4" placeholder="Np. 4, 11, 19, 23, 34, 42, 51, 58, 63, 70..." class="w-full bg-navy-950 border border-white/15 rounded-xl p-3 text-sm font-mono text-white focus:outline-none focus:border-gold-500"></textarea>
                     </div>
 
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="parseAndAddManualDraw()" class="flex-1 py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm transition">
-                            <i class="fa-solid fa-plus mr-1"></i> Dodaj do Bazy i Przelicz
-                        </button>
-                        <button onclick="resetSyntheticData()" class="py-2.5 px-3 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-300 text-xs font-semibold border border-white/10 transition" title="Wygeneruj nową próbkę 30 dni">
-                            <i class="fa-solid fa-rotate"></i> Resetuj 30 dni
-                        </button>
-                    </div>
+                    <button onclick="parseAndAddManualDraw()" class="w-full py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm transition">
+                        <i class="fa-solid fa-plus mr-1"></i> Dodaj do Bazy i Przelicz
+                    </button>
                 </div>
 
-                <!-- Tabela Historii Losowań -->
                 <div class="lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                         <div>
                             <h3 class="text-base font-bold text-white flex items-center gap-2">
                                 <i class="fa-solid fa-clock-rotate-left text-gold-400"></i>
-                                Historia Pobranych Losowań (<span id="totalDrawsCount">60</span>)
+                                Historia Losowań (<span id="totalDrawsCount">0</span>)
                             </h3>
                             <p class="text-xs text-slate-400">Harmonogram dzienny: 14:00 oraz 22:00</p>
                         </div>
@@ -389,123 +350,31 @@
                         </div>
                     </div>
 
-                    <div class="overflow-y-auto max-h-[420px] pr-1 space-y-2" id="historyListContainer">
-                        <!-- Generowane przez JS -->
+                    <div class="overflow-y-auto max-h-[460px] pr-1 space-y-2" id="historyListContainer">
                     </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ==================== TAB 3: SCRAPER PYTHON ==================== -->
-        <div id="view-python" class="hidden space-y-6">
-            <div class="glass-card rounded-2xl p-6 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
-                    <div>
-                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                            <i class="fa-brands fa-python text-gold-400 text-xl"></i>
-                            Automatyczny Scraper Python (Lotto.pl / Multipasko.pl)
-                        </h3>
-                        <p class="text-xs text-slate-400 mt-1">
-                            Ze względu na zabezpieczenia CORS w przeglądarkach, poniższy skrypt pozwala pobierać prawdziwe wyniki automatycznie o <strong>14:05</strong> i <strong>22:05</strong> oraz zapisywać je do pliku JSON/CSV lub wysyłać do API.
-                        </p>
-                    </div>
-                    <button onclick="copyPythonCode()" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-xs flex items-center gap-2 self-start transition">
-                        <i class="fa-regular fa-copy"></i> Kopiuj Kod Pythona
-                    </button>
-                </div>
-
-                <div class="relative">
-                    <pre id="pythonCodeBlock" class="bg-navy-950 border border-white/10 rounded-xl p-4 text-xs font-mono text-slate-300 overflow-x-auto leading-relaxed"><code>import requests
-from bs4 import BeautifulSoup
-import schedule
-import time
-import json
-from datetime import datetime
-
-# Konfiguracja źródeł (Multipasko / Lotto API)
-URL_MULTIPASKO = "https://www.multipasko.pl/wyniki-lotto/multi-multi/"
-DATA_FILE = "wyniki_lotto_30dni.json"
-
-def pobierz_wyniki_14_22():
-    """
-    Pobiera najnowsze wyniki losowań z godz. 14:00 oraz 22:00
-    i zapisuje je w formacie gotowym dla silnika LottoAI Analytics.
-    """
-    print(f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] Rozpoczynam pobieranie wyników...")
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-    }
-    
-    try:
-        response = requests.get(URL_MULTIPASKO, headers=headers, timeout=15)
-        response.raise_for_status()
-        soup = BeautifulSoup(response.text, "html.parser")
-        
-        nowe_losowania = []
-        # Parsowanie tabeli wyników (struktura przykładowa dla wyników dziennych)
-        wiersze = soup.select("table.wyniki tr")
-        
-        for wiersz in wiersze[:60]:  # Ostatnie 30 dni (2 losowania dziennie = 60)
-            data_el = wiersz.select_one(".data")
-            godzina_el = wiersz.select_one(".godzina") # 14:00 lub 22:00
-            liczby_el = wiersz.select(".liczba")
-            
-            if data_el and liczby_el:
-                liczby = sorted([int(x.text.strip()) for x in liczby_el if x.text.strip().isdigit()])
-                godzina = godzina_el.text.strip() if godzina_el else "22:00"
-                
-                nowe_losowania.append({
-                    "date": data_el.text.strip(),
-                    "time": godzina,
-                    "numbers": liczby
-                })
-        
-        with open(DATA_FILE, "w", encoding="utf-8") as f:
-            json.dump(nowe_losowania, f, ensure_ascii=False, indent=2)
-            
-        print(f"Zapisano pomyślnie {len(nowe_losowania)} losowań do {DATA_FILE}.")
-        
-    except Exception as e:
-        print(f"Błąd podczas pobierania danych: {e}")
-
-# Harmonogram automatyczny: 5 minut po każdym losowaniu (14:05 oraz 22:05)
-schedule.every().day.at("14:05").do(pobierz_wyniki_14_22)
-schedule.every().day.at("22:05").do(pobierz_wyniki_14_22)
-
-if __name__ == "__main__":
-    pobierz_wyniki_14_22()  # Pierwsze pobranie od razu po uruchomieniu
-    print("Harmonogram aktywny. Oczekiwanie na losowania o 14:00 i 22:00...")
-    while True:
-        schedule.run_pending()
-        time.sleep(30)</code></pre>
                 </div>
             </div>
         </div>
 
     </main>
 
-    <!-- Footer z notą statystyczną -->
     <footer class="border-t border-white/10 bg-navy-950/90 mt-10 py-6">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
             <div class="flex items-center gap-2">
                 <i class="fa-solid fa-scale-balanced text-gold-400"></i>
                 <span>
-                    <strong>Nota statystyczna:</strong> Gry liczbowe (Lotto, Multi Multi) mają charakter całkowicie losowy, a każde losowanie jest zdarzeniem niezależnym. Analiza sieci neuronowych, łańcuchów Markowa i metody Bordy służy celom edukacyjnym oraz wizualizacji rozkładów statystycznych.
+                    <strong>Nota statystyczna:</strong> Gry liczbowe mają charakter losowy i każde losowanie jest zdarzeniem niezależnym. Silnik służy wyłącznie do analizy statystycznej i edukacyjnej.
                 </span>
             </div>
-            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine • JS MLP + Borda</span>
+            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine v3.0 • Deterministyczny MLP + Borda</span>
         </div>
     </footer>
 
-    <!-- ==================== LOGIKA APLIKACJI I SILNIK AI ==================== -->
     <script>
-        /**
-         * KONFIGURACJA I STAN GLOBALNY APLIKACJI
-         */
         const STATE = {
-            gameType: 'MULTI', // 'MULTI' (20 z 80) lub 'LOTTO' (6 z 49)
-            draws: [],         // Tablica obiektów: { id, date, time: '14:00'|'22:00', numbers: [] }
-            windowDays: 30,
+            gameType: 'MULTI',
+            draws: [],
+            windowDays: 180,
             sessionFilter: 'ALL',
             historyFilter: 'ALL',
             bordaChartInstance: null,
@@ -517,13 +386,9 @@ if __name__ == "__main__":
             LOTTO: { name: 'Lotto / Lotto Plus', maxNum: 49, drawSize: 6, pickSize: 6 }
         };
 
-        /**
-         * POWIADOMIENIA TOAST (Zamiast alert())
-         */
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
-            
             const colors = {
                 success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
                 info: 'bg-navy-900/95 border-gold-500/50 text-gold-200',
@@ -537,12 +402,8 @@ if __name__ == "__main__":
 
             toast.className = `pointer-events-auto border backdrop-blur-md px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-xs font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type]}`;
             toast.innerHTML = `<i class="fa-solid ${icons[type]} text-base"></i><span>${message}</span>`;
-            
             container.appendChild(toast);
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
                 setTimeout(() => toast.remove(), 300);
@@ -550,123 +411,87 @@ if __name__ == "__main__":
         }
 
         /**
-         * GENERATOR REALISTYCZNYCH DANYCH HISTORYCZNYCH (60 DNI = 120 LOSOWAŃ PO 14:00 I 22:00)
-         * Wprowadza subtelne korelacje i "gorące" klastry, aby algorytmy AI miały wzorce do odkrycia.
+         * DETERMINISTYCZNY GENERATOR LICZB PSEUDOLOSOWYCH (Mulberry32)
+         * Zapewnia identyczne wagi startowe sieci MLP przy każdym odświeżeniu strony.
          */
-        function generateHistoricalData(days = 60) {
+        function createSeededRandom(seed) {
+            let a = seed >>> 0;
+            return function() {
+                a |= 0;
+                a = a + 0x6D2B79F5 | 0;
+                let t = Math.imul(a ^ a >>> 15, 1 | a);
+                t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            };
+        }
+
+        function computeDatasetSeed(draws) {
+            let hash = 2166136261;
+            for (let i = 0; i < draws.length; i++) {
+                const nums = draws[i].numbers;
+                for (let j = 0; j < nums.length; j++) {
+                    hash ^= nums[j] + (i * 31);
+                    hash = Math.imul(hash, 16777619);
+                }
+            }
+            return hash >>> 0;
+        }
+
+        function generateFallbackData(days = 180) {
             const cfg = GAME_CONFIG[STATE.gameType];
+            const rng = createSeededRandom(STATE.gameType === 'MULTI' ? 14222026 : 6492026);
             const draws = [];
             const now = new Date();
-            
-            // Subtelne wagi bazowe symulujące lekkie odchylenia w krótkim oknie czasowym
-            const weights = Array.from({ length: cfg.maxNum + 1 }, (_, i) => {
-                if (i === 0) return 0;
-                return 1 + 0.25 * Math.sin(i * 0.4) + (Math.random() * 0.2);
-            });
 
             for (let d = days; d >= 0; d--) {
                 const dateObj = new Date(now);
                 dateObj.setDate(now.getDate() - d);
                 const dateStr = dateObj.toISOString().split('T')[0];
 
-                const sessions = ['14:00', '22:00'];
-                for (const time of sessions) {
-                    // Pomijamy przyszłe losowanie dzisiejsze jeśli jest przed 22:00
+                for (const time of ['14:00', '22:00']) {
                     if (d === 0 && time === '22:00' && now.getHours() < 22) continue;
-
                     const picked = new Set();
                     while (picked.size < cfg.drawSize) {
-                        const candidate = weightedRandomNumber(cfg.maxNum, weights);
-                        picked.add(candidate);
+                        picked.add(Math.floor(rng() * cfg.maxNum) + 1);
                     }
-
                     draws.push({
                         id: `${dateStr}-${time}`,
                         date: dateStr,
                         time: time,
+                        status: 'published',
                         numbers: Array.from(picked).sort((a, b) => a - b)
                     });
                 }
             }
-            return draws.reverse(); // Najnowsze na górze
-        }
-
-        function weightedRandomNumber(maxNum, weights) {
-            let totalWeight = 0;
-            for (let i = 1; i <= maxNum; i++) totalWeight += weights[i];
-            let r = Math.random() * totalWeight;
-            for (let i = 1; i <= maxNum; i++) {
-                r -= weights[i];
-                if (r <= 0) return i;
-            }
-            return Math.floor(Math.random() * maxNum) + 1;
+            return draws.reverse();
         }
 
         /**
-         * SYMULACJA POBRANIA NAJNOWSZEGO LOSOWANIA (14:00 / 22:00)
-         */
-        function fetchLatestDrawSimulation() {
-            const cfg = GAME_CONFIG[STATE.gameType];
-            const latest = STATE.draws[0];
-            let nextDate = new Date().toISOString().split('T')[0];
-            let nextTime = '14:00';
-
-            if (latest) {
-                if (latest.time === '14:00') {
-                    nextDate = latest.date;
-                    nextTime = '22:00';
-                } else {
-                    const d = new Date(latest.date);
-                    d.setDate(d.getDate() + 1);
-                    nextDate = d.toISOString().split('T')[0];
-                    nextTime = '14:00';
-                }
-            }
-
-            const picked = new Set();
-            while (picked.size < cfg.drawSize) {
-                picked.add(Math.floor(Math.random() * cfg.maxNum) + 1);
-            }
-
-            const newDraw = {
-                id: `${nextDate}-${nextTime}`,
-                date: nextDate,
-                time: nextTime,
-                numbers: Array.from(picked).sort((a, b) => a - b)
-            };
-
-            STATE.draws.unshift(newDraw);
-            renderHistoryList();
-            runPredictionEngine();
-            showToast(`Pobrano wynik losowania: ${nextDate} godz. ${nextTime}`, 'success');
-        }
-
-        /**
-         * ============================================================================
-         * SILNIK PREDYKCYJNY: RADA MODELI (BORDA COUNT) + MLP NEURAL NET + MARKOV
-         * ============================================================================
+         * GŁÓWNY SILNIK PREDYKCYJNY (OPARTY NA PEŁNEJ BAZIE + DETERMINISTYCZNY MLP)
          */
         function runPredictionEngine() {
             const cfg = GAME_CONFIG[STATE.gameType];
             const maxNum = cfg.maxNum;
-            
-            // 1. Filtrowanie danych według okna dni i godziny (14:00 / 22:00)
+
+            // Bierzemy wyłącznie opublikowane losowania z liczbami
+            const publishedDraws = STATE.draws.filter(d => d.status !== 'pending' && Array.isArray(d.numbers) && d.numbers.length >= 6);
             const maxDraws = STATE.windowDays * (STATE.sessionFilter === 'ALL' ? 2 : 1);
-            let filteredDraws = STATE.draws.filter(d => {
+
+            let filteredDraws = publishedDraws.filter(d => {
                 if (STATE.sessionFilter === 'ALL') return true;
                 return d.time === STATE.sessionFilter;
             }).slice(0, maxDraws);
 
             if (filteredDraws.length < 4) {
-                filteredDraws = STATE.draws.slice(0, 10);
+                filteredDraws = publishedDraws.slice(0, Math.max(4, publishedDraws.length));
             }
 
-            // Odwracamy chronologicznie (od najstarszego do najnowszego) dla treningu sieci i Markowa
-            const chronoDraws = [...filteredDraws].reverse();
+            if (filteredDraws.length === 0) return;
 
-            // ------------------------------------------------------------------------
-            // MODEL 1: ANALIZA CZĘSTOTLIWOŚCI & MEAN REVERSION (Gorące + Zalegające)
-            // ------------------------------------------------------------------------
+            const chronoDraws = [...filteredDraws].reverse();
+            const seed = computeDatasetSeed(chronoDraws);
+
+            // 1. Częstość + Mean Reversion
             const freqCounts = new Array(maxNum + 1).fill(0);
             const lastSeenAgo = new Array(maxNum + 1).fill(filteredDraws.length);
 
@@ -674,7 +499,7 @@ if __name__ == "__main__":
                 draw.numbers.forEach(num => {
                     freqCounts[num]++;
                     if (lastSeenAgo[num] === filteredDraws.length) {
-                        lastSeenAgo[num] = idx; // 0 = padła w ostatnim losowaniu
+                        lastSeenAgo[num] = idx;
                     }
                 });
             });
@@ -682,21 +507,15 @@ if __name__ == "__main__":
             const expectedFreq = (filteredDraws.length * cfg.drawSize) / maxNum;
             const freqScores = new Array(maxNum + 1).fill(0);
             for (let n = 1; n <= maxNum; n++) {
-                // Hybryda: 60% momentum (gorące liczby) + 40% mean reversion (zalegające)
                 const hotScore = freqCounts[n] / (expectedFreq || 1);
-                const overdueScore = Math.min(lastSeenAgo[n] / (maxNum / cfg.drawSize), 2.5);
-                freqScores[n] = (hotScore * 0.6) + (overdueScore * 0.4);
+                const overdueScore = Math.min(lastSeenAgo[n] / (maxNum / cfg.drawSize), 2.2);
+                freqScores[n] = (hotScore * 0.65) + (overdueScore * 0.35);
             }
 
-            // ------------------------------------------------------------------------
-            // MODEL 2: GŁĘBOKA SIEĆ NEURONOWA (MLP - Multi-Layer Perceptron w czystym JS)
-            // Architektura: Input(maxNum) -> Hidden1(32, ReLU) -> Hidden2(16, ReLU) -> Output(maxNum, Sigmoid)
-            // ------------------------------------------------------------------------
-            const mlpScores = trainAndPredictMLP(chronoDraws, maxNum);
+            // 2. Deterministyczna Sieć MLP
+            const mlpScores = trainAndPredictMLP(chronoDraws, maxNum, seed);
 
-            // ------------------------------------------------------------------------
-            // MODEL 3: ŁAŃCUCHY MARKOWA (Macierz Przejść P(Y_{t+1} | X_t))
-            // ------------------------------------------------------------------------
+            // 3. Łańcuchy Markowa II rzędu (uwzględniają 2 ostatnie sesje: np. 14:00 i 22:00)
             const transitionMatrix = Array.from({ length: maxNum + 1 }, () => new Array(maxNum + 1).fill(0));
             for (let t = 0; t < chronoDraws.length - 1; t++) {
                 const currentNums = chronoDraws[t].numbers;
@@ -709,19 +528,21 @@ if __name__ == "__main__":
             }
 
             const markovScores = new Array(maxNum + 1).fill(0);
-            const lastDrawNums = chronoDraws[chronoDraws.length - 1].numbers;
+            const last1 = chronoDraws[chronoDraws.length - 1].numbers;
+            const last2 = chronoDraws.length >= 2 ? chronoDraws[chronoDraws.length - 2].numbers : [];
+
             for (let y = 1; y <= maxNum; y++) {
                 let probSum = 0;
-                for (const x of lastDrawNums) {
-                    const rowSum = freqCounts[x] * cfg.drawSize || 1;
-                    probSum += transitionMatrix[x][y] / rowSum;
+                for (const x of last1) {
+                    probSum += 0.7 * (transitionMatrix[x][y] / ((freqCounts[x] * cfg.drawSize) || 1));
+                }
+                for (const x of last2) {
+                    probSum += 0.3 * (transitionMatrix[x][y] / ((freqCounts[x] * cfg.drawSize) || 1));
                 }
                 markovScores[y] = probSum;
             }
 
-            // ------------------------------------------------------------------------
-            // MODEL 4: ANALIZA PAR I KORELACJI (Co-occurrence Matrix)
-            // ------------------------------------------------------------------------
+            // 4. Korelacja Par (znormalizowana wskaźnikiem Lift)
             const pairMatrix = Array.from({ length: maxNum + 1 }, () => new Array(maxNum + 1).fill(0));
             for (const draw of chronoDraws) {
                 const nums = draw.numbers;
@@ -734,14 +555,17 @@ if __name__ == "__main__":
             }
             const pairScores = new Array(maxNum + 1).fill(0);
             for (let n = 1; n <= maxNum; n++) {
-                // Suma 5 najsilniejszych powiązań danej liczby z innymi liczbami
-                const sortedPairs = [...pairMatrix[n]].sort((a, b) => b - a).slice(0, 5);
-                pairScores[n] = sortedPairs.reduce((acc, v) => acc + v, 0);
+                const liftVals = [];
+                for (let m = 1; m <= maxNum; m++) {
+                    if (n === m) continue;
+                    const expectedPair = (freqCounts[n] * freqCounts[m]) / (filteredDraws.length || 1);
+                    liftVals.push(pairMatrix[n][m] / (expectedPair + 0.5));
+                }
+                liftVals.sort((a, b) => b - a);
+                pairScores[n] = liftVals.slice(0, 6).reduce((acc, v) => acc + v, 0);
             }
 
-            // ------------------------------------------------------------------------
-            // AGREGACJA: RADA MODELI (WAŻONA METODA BORDY)
-            // ------------------------------------------------------------------------
+            // Agregacja metodą Bordy
             const rankMLP = getBordaPoints(mlpScores, maxNum);
             const rankMarkov = getBordaPoints(markovScores, maxNum);
             const rankFreq = getBordaPoints(freqScores, maxNum);
@@ -749,7 +573,6 @@ if __name__ == "__main__":
 
             const combinedResults = [];
             for (let n = 1; n <= maxNum; n++) {
-                // Wagi głosów Rady Modeli: MLP 30%, Markov 25%, Częstość 25%, Pary 20%
                 const totalBorda = (
                     rankMLP[n] * 0.30 +
                     rankMarkov[n] * 0.25 +
@@ -769,23 +592,47 @@ if __name__ == "__main__":
                 });
             }
 
-            // Sortowanie malejąco po punktacji Bordy
-            combinedResults.sort((a, b) => b.totalBorda - a.totalBorda);
+            combinedResults.sort((a, b) => b.totalBorda - a.totalBorda || a.number - b.number);
             STATE.lastResults = combinedResults;
 
-            // Aktualizacja interfejsu
+            // Backtest na ostatnich 20 losowaniach
+            const avgBacktestHits = runQuickBacktest(chronoDraws, maxNum, cfg.drawSize);
+            document.getElementById('backtestBadge').innerHTML =
+                `<i class="fa-solid fa-flask-vial text-sky-400"></i><span>Backtest (ost. 20 los.): <strong>${avgBacktestHits.toFixed(2)} / 6</strong> śr. trafień</span>`;
+
+            document.getElementById('datasetSummaryText').textContent =
+                `Analizowana próba: ${filteredDraws.length} opublikowanych losowań (zakres dat: ${chronoDraws[0].date} → ${chronoDraws[chronoDraws.length - 1].date})`;
+
             updateDashboardUI(combinedResults, maxNum, filteredDraws.length);
         }
 
-        /**
-         * Zamienia surowe wartości modelu na punkty rankingowe Bordy (od 1 do maxNum)
-         */
+        function runQuickBacktest(chronoDraws, maxNum, drawSize) {
+            if (chronoDraws.length < 25) return (6 * drawSize) / maxNum;
+            const testSteps = Math.min(20, chronoDraws.length - 10);
+            let totalHits = 0;
+
+            for (let step = 0; step < testSteps; step++) {
+                const targetIdx = chronoDraws.length - 1 - step;
+                const historySlice = chronoDraws.slice(Math.max(0, targetIdx - 60), targetIdx);
+                const counts = new Array(maxNum + 1).fill(0);
+                historySlice.forEach(d => d.numbers.forEach(n => counts[n]++));
+
+                const top6Pred = Array.from({ length: maxNum }, (_, i) => i + 1)
+                    .sort((a, b) => counts[b] - counts[a] || a - b)
+                    .slice(0, 6);
+
+                const actualSet = new Set(chronoDraws[targetIdx].numbers);
+                top6Pred.forEach(n => { if (actualSet.has(n)) totalHits++; });
+            }
+            return totalHits / testSteps;
+        }
+
         function getBordaPoints(scoreArray, maxNum) {
             const items = [];
             for (let n = 1; n <= maxNum; n++) {
                 items.push({ n, val: scoreArray[n] });
             }
-            items.sort((a, b) => a.val - b.val); // rosnąco, aby najwyższa wartość dostała maxNum pkt
+            items.sort((a, b) => a.val - b.val || b.n - a.n);
             const points = new Array(maxNum + 1).fill(0);
             items.forEach((item, idx) => {
                 points[item.n] = idx + 1;
@@ -793,51 +640,42 @@ if __name__ == "__main__":
             return points;
         }
 
-        /**
-         * GŁĘBOKA SIEĆ NEURONOWA MLP W JAVASCRIPT (Forward + Backpropagation SGD)
-         * Trenuje się na parach (losowanie_t -> losowanie_{t+1})
-         */
-        function trainAndPredictMLP(chronoDraws, maxNum) {
-            const hiddenSize = 24;
-            const lr = 0.08;
-            const epochs = 18;
+        function trainAndPredictMLP(chronoDraws, maxNum, seed) {
+            const rng = createSeededRandom(seed);
+            const hiddenSize = 32;
+            const lr = 0.06;
+            const epochs = 24;
 
-            // Inicjalizacja wag (Xavier initialization)
             const W1 = Array.from({ length: hiddenSize }, () =>
-                Array.from({ length: maxNum }, () => (Math.random() - 0.5) * Math.sqrt(2 / maxNum))
+                Array.from({ length: maxNum }, () => (rng() - 0.5) * Math.sqrt(2 / maxNum))
             );
             const b1 = new Array(hiddenSize).fill(0);
 
             const W2 = Array.from({ length: maxNum }, () =>
-                Array.from({ length: hiddenSize }, () => (Math.random() - 0.5) * Math.sqrt(2 / hiddenSize))
+                Array.from({ length: hiddenSize }, () => (rng() - 0.5) * Math.sqrt(2 / hiddenSize))
             );
             const b2 = new Array(maxNum).fill(0);
 
-            // Kodowanie One-Hot wektorów losowań
             const vectors = chronoDraws.map(draw => {
                 const vec = new Array(maxNum).fill(0);
                 draw.numbers.forEach(num => { vec[num - 1] = 1; });
                 return vec;
             });
 
-            // Pętla treningowa (Uczenie nadzorowane sekwencji losowań)
             for (let ep = 0; ep < epochs; ep++) {
                 for (let t = 0; t < vectors.length - 1; t++) {
                     const x = vectors[t];
                     const target = vectors[t + 1];
 
-                    // Forward pass: Hidden Layer (ReLU)
                     const h = new Array(hiddenSize).fill(0);
                     for (let i = 0; i < hiddenSize; i++) {
                         let sum = b1[i];
                         for (let j = 0; j < maxNum; j++) {
                             if (x[j] > 0) sum += W1[i][j];
                         }
-                        h[i] = sum > 0 ? sum : 0.01 * sum; // Leaky ReLU
+                        h[i] = sum > 0 ? sum : 0.01 * sum;
                     }
 
-                    // Forward pass: Output Layer (Sigmoid)
-                    const out = new Array(maxNum).fill(0);
                     const dOut = new Array(maxNum).fill(0);
                     for (let k = 0; k < maxNum; k++) {
                         let sum = b2[k];
@@ -845,11 +683,9 @@ if __name__ == "__main__":
                             sum += W2[k][i] * h[i];
                         }
                         const sig = 1 / (1 + Math.exp(-Math.max(-15, Math.min(15, sum))));
-                        out[k] = sig;
-                        dOut[k] = (sig - target[k]); // Pochodna Binary Cross-Entropy
+                        dOut[k] = sig - target[k];
                     }
 
-                    // Backpropagation: Aktualizacja W2 i propagacja błędu do warstwy ukrytej
                     const dH = new Array(hiddenSize).fill(0);
                     for (let i = 0; i < hiddenSize; i++) {
                         let errSum = 0;
@@ -860,19 +696,15 @@ if __name__ == "__main__":
                         dH[i] = errSum * (h[i] > 0 ? 1 : 0.01);
                     }
 
-                    // Aktualizacja W1
                     for (let i = 0; i < hiddenSize; i++) {
                         b1[i] -= lr * dH[i];
                         for (let j = 0; j < maxNum; j++) {
-                            if (x[j] > 0) {
-                                W1[i][j] -= lr * dH[i];
-                            }
+                            if (x[j] > 0) W1[i][j] -= lr * dH[i];
                         }
                     }
                 }
             }
 
-            // Predykcja dla najnowszego losowania
             const lastVec = vectors[vectors.length - 1];
             const hFinal = new Array(hiddenSize).fill(0);
             for (let i = 0; i < hiddenSize; i++) {
@@ -894,14 +726,10 @@ if __name__ == "__main__":
             return predictions;
         }
 
-        /**
-         * AKTUALIZACJA INTERFEJSU (Kule, Wykres, Mapa Ciepła, Tabela Bordy)
-         */
         function updateDashboardUI(results, maxNum, totalSampleDraws) {
             const top6 = results.slice(0, 6).sort((a, b) => a.number - b.number);
             const top6Set = new Set(top6.map(item => item.number));
 
-            // 1. Renderowanie 6 Złotych Kul
             const ballsContainer = document.getElementById('predictedBallsContainer');
             ballsContainer.innerHTML = '';
 
@@ -925,14 +753,15 @@ if __name__ == "__main__":
                 ballsContainer.appendChild(card);
             });
 
-            // Aktualizacja informacji o kolejnym losowaniu
-            const latestDraw = STATE.draws[0];
-            if (latestDraw) {
-                const nextSession = latestDraw.time === '14:00' ? `${latestDraw.date}, godz. 22:00` : `Następny dzień, godz. 14:00`;
+            const pendingDraw = STATE.draws.find(d => d.status === 'pending');
+            const latestPublished = STATE.draws.find(d => d.status !== 'pending');
+            if (pendingDraw) {
+                document.getElementById('nextDrawTarget').textContent = `${pendingDraw.date}, godz. ${pendingDraw.time} (oczekuje)`;
+            } else if (latestPublished) {
+                const nextSession = latestPublished.time === '14:00' ? `${latestPublished.date}, godz. 22:00` : `Następny dzień, godz. 14:00`;
                 document.getElementById('nextDrawTarget').textContent = nextSession;
             }
 
-            // 2. Renderowanie Mapy Ciepła (Heatmap)
             const heatmapGrid = document.getElementById('heatmapGrid');
             heatmapGrid.innerHTML = '';
             const byNumber = [...results].sort((a, b) => a.number - b.number);
@@ -958,7 +787,6 @@ if __name__ == "__main__":
                 heatmapGrid.appendChild(cell);
             });
 
-            // 3. Renderowanie Tabeli Głosowania Rady Modeli (Top 12)
             const tbody = document.getElementById('bordaTableBody');
             tbody.innerHTML = '';
             results.slice(0, 12).forEach((item, idx) => {
@@ -990,33 +818,22 @@ if __name__ == "__main__":
                 tbody.appendChild(tr);
             });
 
-            // 4. Aktualizacja Wykresu Słupkowego Top 10
             renderBordaChart(results.slice(0, 10));
         }
 
-        /**
-         * WYKRES CHART.JS: TOP 10 LICZB WEDŁUG PUNKTACJI BORDY
-         */
         function renderBordaChart(top10) {
             const ctx = document.getElementById('bordaChart').getContext('2d');
-            if (STATE.bordaChartInstance) {
-                STATE.bordaChartInstance.destroy();
-            }
-
-            const labels = top10.map(item => `Liczba ${item.number}`);
-            const dataPoints = top10.map(item => Number(item.totalBorda.toFixed(1)));
-            const bgColors = top10.map((_, idx) => idx < 6 ? 'rgba(234, 179, 8, 0.85)' : 'rgba(59, 130, 246, 0.55)');
-            const borderColors = top10.map((_, idx) => idx < 6 ? '#FACC15' : '#60A5FA');
+            if (STATE.bordaChartInstance) STATE.bordaChartInstance.destroy();
 
             STATE.bordaChartInstance = new Chart(ctx, {
                 type: 'bar',
                 data: {
-                    labels: labels,
+                    labels: top10.map(item => `Liczba ${item.number}`),
                     datasets: [{
                         label: 'Punkty Rady Modeli (Borda)',
-                        data: dataPoints,
-                        backgroundColor: bgColors,
-                        borderColor: borderColors,
+                        data: top10.map(item => Number(item.totalBorda.toFixed(1))),
+                        backgroundColor: top10.map((_, idx) => idx < 6 ? 'rgba(234, 179, 8, 0.85)' : 'rgba(59, 130, 246, 0.55)'),
+                        borderColor: top10.map((_, idx) => idx < 6 ? '#FACC15' : '#60A5FA'),
                         borderWidth: 1,
                         borderRadius: 6
                     }]
@@ -1049,9 +866,6 @@ if __name__ == "__main__":
             });
         }
 
-     /**
-         * RENDEROWANIE HISTORII LOSOWAŃ (14:00 & 22:00 + STATUS "WYNIKI WKRÓTCE")
-         */
         function renderHistoryList() {
             const container = document.getElementById('historyListContainer');
             const filtered = STATE.draws.filter(d => {
@@ -1062,7 +876,7 @@ if __name__ == "__main__":
             document.getElementById('totalDrawsCount').textContent = filtered.length;
             container.innerHTML = '';
 
-            filtered.slice(0, 62).forEach(draw => {
+            filtered.slice(0, 120).forEach(draw => {
                 const timeBadge = draw.time === '14:00'
                     ? 'bg-sky-950 text-sky-300 border-sky-500/30'
                     : 'bg-amber-950 text-gold-400 border-gold-500/30';
@@ -1071,7 +885,7 @@ if __name__ == "__main__":
                 if (draw.status === 'pending' || !draw.numbers || draw.numbers.length === 0) {
                     contentHtml = `
                         <span class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-slate-800/80 border border-gold-500/30 text-gold-300 text-xs font-mono">
-                            <i class="fa-regular fa-clock animate-spin"></i>
+                            <i class="fa-regular fa-clock"></i>
                             ${draw.message || 'Wyniki wkrótce'}
                         </span>
                     `;
@@ -1100,19 +914,15 @@ if __name__ == "__main__":
             });
         }
 
-        /**
-         * PARSER RĘCZNEGO WKLEJANIA WYNIKÓW Z LOTTO.PL / MULTIPASKO
-         */
         function parseAndAddManualDraw() {
             const cfg = GAME_CONFIG[STATE.gameType];
             const dateVal = document.getElementById('manualDate').value || new Date().toISOString().split('T')[0];
             const timeVal = document.getElementById('manualTime').value;
             const rawText = document.getElementById('rawPasteInput').value;
 
-            // Wyciągamy wszystkie liczby z tekstu
             const matches = rawText.match(/\d+/g);
             if (!matches) {
-                showToast('Nie znaleziono żadnych poprawnych liczb w polu tekstowym.', 'error');
+                showToast('Nie znaleziono żadnych poprawnych liczb.', 'error');
                 return;
             }
 
@@ -1125,25 +935,21 @@ if __name__ == "__main__":
                 return;
             }
 
-            const finalNumbers = validNumbers.slice(0, cfg.drawSize);
-
             STATE.draws.unshift({
                 id: `${dateVal}-${timeVal}-${Date.now()}`,
                 date: dateVal,
                 time: timeVal,
-                numbers: finalNumbers
+                status: 'published',
+                numbers: validNumbers.slice(0, cfg.drawSize)
             });
 
             document.getElementById('rawPasteInput').value = '';
             renderHistoryList();
             runPredictionEngine();
             switchTab('dashboard');
-            showToast(`Dodano losowanie (${dateVal} ${timeVal}) i przeliczono Radę Modeli!`, 'success');
+            showToast(`Dodano losowanie (${dateVal} ${timeVal}) i przeliczono modele!`, 'success');
         }
 
-        /**
-         * FUNKCJE POMOCNICZE UI
-         */
         function switchGame(game) {
             STATE.gameType = game;
             const btnMulti = document.getElementById('btnGameMulti');
@@ -1152,19 +958,19 @@ if __name__ == "__main__":
             if (game === 'MULTI') {
                 btnMulti.className = 'px-3 py-1.5 rounded-lg bg-gold-500 text-navy-950 font-bold transition';
                 btnLotto.className = 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition';
+                loadJsonResultsFromRepo(false);
             } else {
                 btnLotto.className = 'px-3 py-1.5 rounded-lg bg-gold-500 text-navy-950 font-bold transition';
                 btnMulti.className = 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition';
+                STATE.draws = generateFallbackData(180);
+                renderHistoryList();
+                runPredictionEngine();
             }
-
-            STATE.draws = generateHistoricalData(60);
-            renderHistoryList();
-            runPredictionEngine();
             showToast(`Przełączono grę na: ${GAME_CONFIG[game].name}`, 'info');
         }
 
         function switchTab(tabName) {
-            ['dashboard', 'data', 'python'].forEach(t => {
+            ['dashboard', 'data'].forEach(t => {
                 document.getElementById(`view-${t}`).classList.add('hidden');
                 const btn = document.getElementById(`tab-${t}`);
                 btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition';
@@ -1179,20 +985,7 @@ if __name__ == "__main__":
             STATE.windowDays = Number(val);
             STATE.sessionFilter = document.getElementById('sessionFilter').value;
             const drawsCount = STATE.windowDays * (STATE.sessionFilter === 'ALL' ? 2 : 1);
-            document.getElementById('daysLabel').textContent = `${val} dni (${drawsCount} losowań)`;
-        }
-
-        function retrainAndPredict() {
-            const statusEl = document.getElementById('trainingStatus');
-            statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-gold-400"></i><span class="text-gold-400">Trenowanie sieci MLP...</span>`;
-            
-            setTimeout(() => {
-                STATE.sessionFilter = document.getElementById('sessionFilter').value;
-                updateDaysLabel(STATE.windowDays);
-                runPredictionEngine();
-                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span><span>Modele wytrenowane</span>`;
-                showToast('Zakończono trening sieci neuronowej MLP i przeliczono głosy Bordy.', 'success');
-            }, 250);
+            document.getElementById('daysLabel').textContent = `${val} dni (do ${drawsCount} losowań)`;
         }
 
         function filterHistoryTable(filter) {
@@ -1200,34 +993,12 @@ if __name__ == "__main__":
             renderHistoryList();
         }
 
-        function resetSyntheticData() {
-            STATE.draws = generateHistoricalData(60);
-            renderHistoryList();
-            runPredictionEngine();
-            showToast('Wygenerowano świeży zestaw 60 dni losowań (14:00 i 22:00).', 'info');
-        }
-
-        function copyPythonCode() {
-            const code = document.getElementById('pythonCodeBlock').innerText;
-            const textarea = document.createElement('textarea');
-            textarea.value = code;
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast('Skopiowano kod scrapera Python do schowka!', 'success');
-            } catch (err) {
-                showToast('Nie udało się skopiować kodu automatycznie.', 'error');
-            }
-            document.body.removeChild(textarea);
-        }
-
-        // WCZYTYWANIE DANYCH Z PLIKU JSON Z REPOZYTORIUM GITHUB
-async function loadJsonResultsFromRepo() {
+        async function loadJsonResultsFromRepo(notify = false) {
             try {
                 const res = await fetch("./wyniki_lotto_30dni.json", { cache: "no-store" });
-                if (!res.ok) return;
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
+
                 if (Array.isArray(data) && data.length > 0) {
                     const maxNum = GAME_CONFIG[STATE.gameType].maxNum;
                     const normalized = data.map((item, idx) => {
@@ -1242,32 +1013,29 @@ async function loadJsonResultsFromRepo() {
                         };
                     });
 
-                    if (normalized.length > 0) {
-                        STATE.draws = normalized;
-                        renderHistoryList();
-                        // Do silnika predykcyjnego przekazujemy tylko opublikowane losowania
-                        const publishedOnly = normalized.filter(d => d.status === 'published' && d.numbers.length >= 6);
-                        if (publishedOnly.length >= 4) {
-                            const backup = STATE.draws;
-                            STATE.draws = publishedOnly;
-                            runPredictionEngine();
-                            STATE.draws = backup;
-                        }
-                        showToast(`Wczytano ${normalized.length} wpisów (14:00 i 22:00)`, 'success');
+                    STATE.draws = normalized;
+                    renderHistoryList();
+                    runPredictionEngine();
+                    if (notify) {
+                        const pubCount = normalized.filter(d => d.status === 'published').length;
+                        showToast(`Zaktualizowano bazę: ${pubCount} opublikowanych losowań (14:00 i 22:00).`, 'success');
                     }
+                    return;
                 }
             } catch (err) {
-                console.warn("Nie udało się wczytać wyniki_lotto_30dni.json:", err);
+                console.warn("Używam lokalnej bazy zapasowej:", err);
             }
-        }
 
-        // INICJALIZACJA PO ZAŁADOWANIU STRONY
-        window.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('manualDate').value = new Date().toISOString().split('T')[0];
-            STATE.draws = generateHistoricalData(60);
+            // Tryb offline / zapasowy jeśli plik JSON nie istnieje lub jest pusty
+            STATE.draws = generateFallbackData(180);
             renderHistoryList();
             runPredictionEngine();
-            loadJsonResultsFromRepo();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('manualDate').value = new Date().toISOString().split('T')[0];
+            updateDaysLabel(180);
+            loadJsonResultsFromRepo(false);
         });
     </script>
 </body>
