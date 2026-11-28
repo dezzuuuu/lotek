@@ -1013,28 +1013,43 @@ async function loadJsonResultsFromRepo(notify = false) {
                         };
                     });
 
-                    // Jeśli na górze nie ma jeszcze pozycji oczekującej, dodaj najbliższe losowanie (22:00 dziś lub 14:00 jutro)
-                    const hasPending = normalized.some(d => d.status === 'pending');
-                    if (!hasPending && normalized.length > 0) {
-                        const latest = normalized[0];
-                        let nextDate = latest.date;
-                        let nextTime = '22:00';
+                    // Zapewnij wpis "Wyniki wkrótce" na górze zarówno dla 22:00, jak i 14:00
+                    const latestPublished = normalized.find(d => d.status === 'published');
+                    if (latestPublished) {
+                        const baseDate = new Date(latestPublished.date + 'T12:00:00');
+                        const nextDayDate = new Date(baseDate);
+                        nextDayDate.setDate(baseDate.getDate() + 1);
+                        const nextDayStr = nextDayDate.toISOString().split('T')[0];
 
-                        if (latest.time === '22:00') {
-                            const d = new Date(latest.date + 'T12:00:00');
-                            d.setDate(d.getDate() + 1);
-                            nextDate = d.toISOString().split('T')[0];
-                            nextTime = '14:00';
+                        const pending22Date = latestPublished.time === '14:00' ? latestPublished.date : nextDayStr;
+                        const pending14Date = nextDayStr;
+
+                        const hasPending22 = normalized.some(d => d.status === 'pending' && d.time === '22:00');
+                        const hasPending14 = normalized.some(d => d.status === 'pending' && d.time === '14:00');
+
+                        if (!hasPending14) {
+                            normalized.unshift({
+                                id: `${pending14Date}-14:00-pending`,
+                                date: pending14Date,
+                                time: '14:00',
+                                status: 'pending',
+                                message: 'Wyniki wkrótce',
+                                numbers: []
+                            });
                         }
 
-                        normalized.unshift({
-                            id: `${nextDate}-${nextTime}-pending`,
-                            date: nextDate,
-                            time: nextTime,
-                            status: 'pending',
-                            message: 'Wyniki wkrótce',
-                            numbers: []
-                        });
+                        if (!hasPending22) {
+                            normalized.unshift({
+                                id: `${pending22Date}-22:00-pending`,
+                                date: pending22Date,
+                                time: '22:00',
+                                status: 'pending',
+                                message: 'Wyniki wkrótce',
+                                numbers: []
+                            });
+                        }
+
+                        normalized.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
                     }
 
                     STATE.draws = normalized;
