@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-11-29",
+    "time": "14:00",
+    "status": "pending",
+    "message": "Wyniki wkrótce",
+    "numbers": []
+  },
+  {
     "date": "2026-11-28",
     "time": "22:00",
     "status": "published",
