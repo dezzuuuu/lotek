@@ -1212,13 +1212,47 @@ if __name__ == "__main__":
             document.body.removeChild(textarea);
         }
 
+        // WCZYTYWANIE DANYCH Z PLIKU JSON Z REPOZYTORIUM GITHUB
+        async function loadJsonResultsFromRepo() {
+            try {
+                const res = await fetch("./wyniki_lotto_30dni.json", { cache: "no-store" });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (Array.isArray(data) && data.length > 0) {
+                    const maxNum = GAME_CONFIG[STATE.gameType].maxNum;
+                    const normalized = data
+                        .filter(item => Array.isArray(item.numbers) && item.numbers.length >= 6)
+                        .map((item, idx) => ({
+                            id: item.id || `${item.date || 'draw'}-${item.time || '22:00'}-${idx}`,
+                            date: item.date || new Date().toISOString().split('T')[0],
+                            time: item.time === '14:00' ? '14:00' : '22:00',
+                            numbers: Array.from(new Set(item.numbers.map(Number).filter(n => n >= 1 && n <= maxNum))).sort((a, b) => a - b)
+                        }))
+                        .filter(item => item.numbers.length >= 6);
+
+                    if (normalized.length > 0) {
+                        STATE.draws = normalized;
+                        renderHistoryList();
+                        runPredictionEngine();
+                        showToast(`Wczytano ${normalized.length} losowań z wyniki_lotto_30dni.json`, 'success');
+                    }
+                }
+            } catch (err) {
+                console.warn("Nie udało się wczytać wyniki_lotto_30dni.json:", err);
+            }
+        }
+
         // INICJALIZACJA PO ZAŁADOWANIU STRONY
         window.addEventListener('DOMContentLoaded', () => {
             document.getElementById('manualDate').value = new Date().toISOString().split('T')[0];
             STATE.draws = generateHistoricalData(60);
             renderHistoryList();
             runPredictionEngine();
+            loadJsonResultsFromRepo();
         });
     </script>
 </body>
 </html>
+```[cite: 7]
+
+Wklej ten kod do `index.html` na GitHubie (przez **Edit this file** → **Commit changes**), a następnie odśwież stronę na GitHub Pages (`Ctrl + F5`), aby zobaczyć wczytane losowania z `wyniki_lotto_30dni.json`.
