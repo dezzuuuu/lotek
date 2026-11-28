@@ -993,7 +993,7 @@
             renderHistoryList();
         }
 
-        async function loadJsonResultsFromRepo(notify = false) {
+async function loadJsonResultsFromRepo(notify = false) {
             try {
                 const res = await fetch("./wyniki_lotto_30dni.json", { cache: "no-store" });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1013,6 +1013,30 @@
                         };
                     });
 
+                    // Jeśli na górze nie ma jeszcze pozycji oczekującej, dodaj najbliższe losowanie (22:00 dziś lub 14:00 jutro)
+                    const hasPending = normalized.some(d => d.status === 'pending');
+                    if (!hasPending && normalized.length > 0) {
+                        const latest = normalized[0];
+                        let nextDate = latest.date;
+                        let nextTime = '22:00';
+
+                        if (latest.time === '22:00') {
+                            const d = new Date(latest.date + 'T12:00:00');
+                            d.setDate(d.getDate() + 1);
+                            nextDate = d.toISOString().split('T')[0];
+                            nextTime = '14:00';
+                        }
+
+                        normalized.unshift({
+                            id: `${nextDate}-${nextTime}-pending`,
+                            date: nextDate,
+                            time: nextTime,
+                            status: 'pending',
+                            message: 'Wyniki wkrótce',
+                            numbers: []
+                        });
+                    }
+
                     STATE.draws = normalized;
                     renderHistoryList();
                     runPredictionEngine();
@@ -1026,7 +1050,6 @@
                 console.warn("Używam lokalnej bazy zapasowej:", err);
             }
 
-            // Tryb offline / zapasowy jeśli plik JSON nie istnieje lub jest pusty
             STATE.draws = generateFallbackData(180);
             renderHistoryList();
             runPredictionEngine();
