@@ -97,11 +97,12 @@
                         <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
                             Lotto<span class="text-gold-400">AI</span> Analytics
                         </h1>
-                        <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full">
-                            v3.1 + Weryfikacja Trafień
+                        <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            Auto-Sync Live
                         </span>
                     </div>
-                    <p class="text-xs text-slate-400">Stabilna Sieć MLP (Seeded) • Łańcuchy Markowa • Historia Skuteczności 14:00 & 22:00</p>
+                    <p class="text-xs text-slate-400">Zsynchronizowany Silnik Predykcji • Weryfikacja Trafień • Baza 14:00 & 22:00</p>
                 </div>
             </div>
 
@@ -115,9 +116,9 @@
                     </button>
                 </div>
 
-                <button onclick="loadJsonResultsFromRepo(true)" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-gold-500/40 text-gold-400 text-xs font-semibold flex items-center gap-2 transition active:scale-95">
-                    <i class="fa-solid fa-rotate"></i>
-                    <span>Odśwież Bazę z GitHuba</span>
+                <button onclick="syncAllSectionsFromRepo(true)" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-gold-500/40 text-gold-400 text-xs font-semibold flex items-center gap-2 transition active:scale-95">
+                    <i id="syncIcon" class="fa-solid fa-rotate"></i>
+                    <span>Odśwież Wszystkie Sekcje</span>
                 </button>
             </div>
         </div>
@@ -133,9 +134,11 @@
             </button>
             <button onclick="switchTab('hits')" id="tab-hits" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition">
                 <i class="fa-solid fa-bullseye text-gold-400"></i> Skuteczność Typów (Trafienia)
+                <span id="navHitsBadge" class="ml-1 px-1.5 py-0.5 text-[10px] font-mono rounded bg-gold-500/20 text-gold-300 border border-gold-500/30">--</span>
             </button>
             <button onclick="switchTab('data')" id="tab-data" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition">
                 <i class="fa-solid fa-database"></i> Baza Losowań (14:00 & 22:00)
+                <span id="navDrawsBadge" class="ml-1 px-1.5 py-0.5 text-[10px] font-mono rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">--</span>
             </button>
         </div>
 
@@ -148,7 +151,7 @@
                     <div>
                         <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold block">Głębokość Bazy Historycznej</span>
                         <div class="flex items-center gap-3 mt-1">
-                            <input type="range" id="daysSlider" min="15" max="180" step="15" value="180" oninput="updateDaysLabel(this.value)" onchange="runPredictionEngine()" class="w-40 sm:w-52 accent-gold-500 cursor-pointer">
+                            <input type="range" id="daysSlider" min="15" max="180" step="15" value="180" oninput="updateDaysLabel(this.value)" onchange="recalculateAllSections()" class="w-40 sm:w-52 accent-gold-500 cursor-pointer">
                             <span id="daysLabel" class="font-mono text-sm font-bold text-gold-400 bg-navy-950 px-2.5 py-1 rounded-lg border border-gold-500/30">
                                 180 dni (do 360 losowań)
                             </span>
@@ -159,7 +162,7 @@
 
                     <div>
                         <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold block">Sesja Losowania</span>
-                        <select id="sessionFilter" onchange="updateDaysLabel(STATE.windowDays); runPredictionEngine();" class="mt-1 bg-navy-950 border border-white/15 text-sm rounded-lg px-3 py-1.5 text-white focus:outline-none focus:border-gold-500">
+                        <select id="sessionFilter" onchange="onGlobalSessionChange(this.value)" class="mt-1 bg-navy-950 border border-white/15 text-sm rounded-lg px-3 py-1.5 text-white focus:outline-none focus:border-gold-500">
                             <option value="ALL">Wszystkie (14:00 + 22:00)</option>
                             <option value="14:00">Tylko 14:00 (Popołudniowe)</option>
                             <option value="22:00">Tylko 22:00 (Wieczorne)</option>
@@ -172,9 +175,9 @@
                         <i class="fa-solid fa-flask-vial text-sky-400"></i>
                         <span>Backtest (ost. 20 los.): <strong>--</strong> śr. trafień</span>
                     </div>
-                    <div id="trainingStatus" class="text-xs font-mono text-emerald-400 flex items-center gap-1.5 bg-emerald-950/50 border border-emerald-500/30 px-3 py-1.5 rounded-lg">
-                        <i class="fa-solid fa-lock text-emerald-400"></i>
-                        <span>Wynik zablokowany (Seeded AI)</span>
+                    <div id="lastSyncBadge" class="text-xs font-mono text-emerald-400 flex items-center gap-1.5 bg-emerald-950/50 border border-emerald-500/30 px-3 py-1.5 rounded-lg">
+                        <i class="fa-solid fa-clock-rotate-left text-emerald-400"></i>
+                        <span>Ostatnia synchr.: --:--</span>
                     </div>
                 </div>
             </div>
@@ -197,9 +200,9 @@
                             Analizowana próba: ładowanie bazy losowań...
                         </p>
                     </div>
-                    <div class="text-left md:text-right">
-                        <span class="text-xs text-slate-400 block">Następne analizowane losowanie:</span>
-                        <span id="nextDrawTarget" class="font-mono text-sm font-bold text-gold-400">--</span>
+                    <div class="text-left md:text-right bg-navy-950/80 border border-gold-500/25 px-4 py-2.5 rounded-xl">
+                        <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Następne analizowane losowanie:</span>
+                        <span id="nextDrawTarget" class="font-mono text-sm sm:text-base font-bold text-gold-400">--</span>
                     </div>
                 </div>
 
@@ -342,7 +345,7 @@
                             Historia Typowanej Szóstki vs Rzeczywiste Wyniki
                         </h2>
                         <p class="text-xs text-slate-400 mt-1">
-                            Automatyczne porównanie typów Rady Modeli dla kolejnych losowań w bieżącej puli (aktualizuje się z nowymi wynikami).
+                            Zsynchronizowane z Panelu Predykcyjnego: aktualny typ oczekuje na górze, a po losowaniu zamienia się w złote i szare kule.
                         </p>
                     </div>
 
@@ -364,7 +367,6 @@
                 </div>
 
                 <div id="hitsHistoryContainer" class="space-y-3 max-h-[620px] overflow-y-auto pr-1">
-                    <!-- Generowane dynamicznie przez JS -->
                 </div>
             </div>
         </div>
@@ -379,7 +381,7 @@
                             Ręczne Dodanie Wyniku (14:00 lub 22:00)
                         </h3>
                         <p class="text-xs text-slate-400 mt-1">
-                            Możesz dopisać pojedyncze losowanie ręcznie, aby od razu przeliczyć modele i trafienia.
+                            Po dodaniu wyniku automatycznie przelicza się nowa złota szóstka, data kolejnego losowania oraz historia trafień.
                         </p>
                     </div>
 
@@ -403,7 +405,7 @@
                     </div>
 
                     <button onclick="parseAndAddManualDraw()" class="w-full py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm transition">
-                        <i class="fa-solid fa-plus mr-1"></i> Dodaj do Bazy i Przelicz
+                        <i class="fa-solid fa-plus mr-1"></i> Dodaj Wynik i Zaktualizuj Wszystko
                     </button>
                 </div>
 
@@ -417,9 +419,9 @@
                             <p class="text-xs text-slate-400">Harmonogram dzienny: 14:00 oraz 22:00</p>
                         </div>
                         <div class="flex gap-1.5 text-xs">
-                            <button onclick="filterHistoryTable('ALL')" class="px-2.5 py-1 rounded-lg bg-navy-800 text-white border border-white/10 hover:border-gold-500">Wszystkie</button>
-                            <button onclick="filterHistoryTable('14:00')" class="px-2.5 py-1 rounded-lg bg-navy-800 text-sky-400 border border-white/10 hover:border-sky-400">14:00</button>
-                            <button onclick="filterHistoryTable('22:00')" class="px-2.5 py-1 rounded-lg bg-navy-800 text-gold-400 border border-white/10 hover:border-gold-400">22:00</button>
+                            <button onclick="filterHistoryTable('ALL')" id="histFilter-ALL" class="px-2.5 py-1 rounded-lg bg-gold-500 text-navy-950 font-bold">Wszystkie</button>
+                            <button onclick="filterHistoryTable('14:00')" id="histFilter-14:00" class="px-2.5 py-1 rounded-lg bg-navy-800 text-sky-400 border border-white/10">14:00</button>
+                            <button onclick="filterHistoryTable('22:00')" id="histFilter-22:00" class="px-2.5 py-1 rounded-lg bg-navy-800 text-gold-400 border border-white/10">22:00</button>
                         </div>
                     </div>
 
@@ -439,7 +441,7 @@
                     <strong>Nota statystyczna:</strong> Gry liczbowe mają charakter losowy i każde losowanie jest zdarzeniem niezależnym. Silnik służy wyłącznie do analizy statystycznej i edukacyjnej.
                 </span>
             </div>
-            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine v3.1 • Deterministyczny MLP + Borda</span>
+            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine v3.2 • Unified Auto-Sync</span>
         </div>
     </footer>
 
@@ -453,7 +455,9 @@
             hitsSessionFilter: 'ALL',
             bordaChartInstance: null,
             lastResults: [],
-            currentTop6: []
+            currentTop6: [],
+            nextTargetDraw: null,
+            lastDataSignature: ''
         };
 
         const GAME_CONFIG = {
@@ -508,41 +512,55 @@
             return hash >>> 0;
         }
 
-        function generateFallbackData(days = 180) {
-            const cfg = GAME_CONFIG[STATE.gameType];
-            const rng = createSeededRandom(STATE.gameType === 'MULTI' ? 14222026 : 6492026);
-            const draws = [];
-            const now = new Date();
-
-            for (let d = days; d >= 0; d--) {
-                const dateObj = new Date(now);
-                dateObj.setDate(now.getDate() - d);
-                const dateStr = dateObj.toISOString().split('T')[0];
-
-                for (const time of ['14:00', '22:00']) {
-                    if (d === 0 && time === '22:00' && now.getHours() < 22) continue;
-                    const picked = new Set();
-                    while (picked.size < cfg.drawSize) {
-                        picked.add(Math.floor(rng() * cfg.maxNum) + 1);
-                    }
-                    draws.push({
-                        id: `${dateStr}-${time}`,
-                        date: dateStr,
-                        time: time,
-                        status: 'published',
-                        numbers: Array.from(picked).sort((a, b) => a - b)
-                    });
-                }
-            }
-            return draws.reverse();
+        function addDaysToIsoDate(isoDate, daysToAdd) {
+            const d = new Date(isoDate + 'T12:00:00');
+            d.setDate(d.getDate() + daysToAdd);
+            return d.toISOString().split('T')[0];
         }
 
         /**
-         * SZYBKA FUNKCJA WYLICZAJĄCA TOP 6 BORDY DLA DOWOLNEJ PRÓBY HISTORYCZNEJ
-         * Używana zarówno dla aktualnej predykcji, jak i do weryfikacji skuteczności (złote/szare kule).
+         * WYZNACZA NAJBLIŻSZE KOLEJNE LOSOWANIE PO OSTATNIM OPUBLIKOWANYM WYNIKU
          */
-        function computeEnsembleTop6ForSlice(filteredDraws, maxNum, drawSize) {
+        function computeNextUpcomingDraw(publishedDraws, sessionFilter = 'ALL') {
+            if (!publishedDraws || publishedDraws.length === 0) {
+                const today = new Date().toISOString().split('T')[0];
+                return { date: today, time: sessionFilter === '22:00' ? '22:00' : '14:00' };
+            }
+
+            // Najnowsze opublikowane losowanie (posortowane malejąco)
+            const latest = publishedDraws[0];
+
+            if (sessionFilter === '14:00') {
+                const latest14 = publishedDraws.find(d => d.time === '14:00') || latest;
+                return { date: addDaysToIsoDate(latest14.date, 1), time: '14:00' };
+            }
+
+            if (sessionFilter === '22:00') {
+                const latest22 = publishedDraws.find(d => d.time === '22:00') || latest;
+                // Jeśli dzisiejsze 14:00 już było, a 22:00 jeszcze nie, to najbliższe 22:00 jest dziś
+                if (latest.time === '14:00' && latest.date > latest22.date) {
+                    return { date: latest.date, time: '22:00' };
+                }
+                return { date: addDaysToIsoDate(latest22.date, 1), time: '22:00' };
+            }
+
+            // Tryb ALL (14:00 i 22:00): po 14:00 następuje 22:00 tego samego dnia, a po 22:00 -> 14:00 następnego dnia
+            if (latest.time === '14:00') {
+                return { date: latest.date, time: '22:00' };
+            } else {
+                return { date: addDaysToIsoDate(latest.date, 1), time: '14:00' };
+            }
+        }
+
+        /**
+         * UJEDNOLICONA FUNKCJA OBLICZAJĄCA RANKING BORDY (MLP + MARKOW + CZĘSTOŚĆ + PARY)
+         * Używana identycznie w Panelu Predykcyjnym oraz w Skuteczności Trafień.
+         */
+        function calculateUnifiedEnsemble(filteredDraws, maxNum, drawSize, useFullMLP = true) {
             const chronoDraws = [...filteredDraws].reverse();
+            const seed = computeDatasetSeed(chronoDraws);
+
+            // 1. Częstość + Mean Reversion
             const freqCounts = new Array(maxNum + 1).fill(0);
             const lastSeenAgo = new Array(maxNum + 1).fill(filteredDraws.length);
 
@@ -563,7 +581,12 @@
                 freqScores[n] = (hotScore * 0.65) + (overdueScore * 0.35);
             }
 
-            // Łańcuchy Markowa II rzędu
+            // 2. Deterministyczna Sieć MLP
+            const epochs = useFullMLP ? 24 : 10;
+            const hiddenSize = useFullMLP ? 32 : 20;
+            const mlpScores = trainAndPredictMLP(chronoDraws, maxNum, seed, hiddenSize, epochs);
+
+            // 3. Łańcuchy Markowa II rzędu
             const transitionMatrix = Array.from({ length: maxNum + 1 }, () => new Array(maxNum + 1).fill(0));
             for (let t = 0; t < chronoDraws.length - 1; t++) {
                 const currentNums = chronoDraws[t].numbers;
@@ -586,117 +609,6 @@
                 }
                 for (const x of last2) {
                     probSum += 0.3 * (transitionMatrix[x][y] / ((freqCounts[x] * drawSize) || 1));
-                }
-                markovScores[y] = probSum;
-            }
-
-            // Korelacja Par (Lift)
-            const pairMatrix = Array.from({ length: maxNum + 1 }, () => new Array(maxNum + 1).fill(0));
-            for (const draw of chronoDraws) {
-                const nums = draw.numbers;
-                for (let i = 0; i < nums.length; i++) {
-                    for (let j = i + 1; j < nums.length; j++) {
-                        pairMatrix[nums[i]][nums[j]]++;
-                        pairMatrix[nums[j]][nums[i]]++;
-                    }
-                }
-            }
-            const pairScores = new Array(maxNum + 1).fill(0);
-            for (let n = 1; n <= maxNum; n++) {
-                const liftVals = [];
-                for (let m = 1; m <= maxNum; m++) {
-                    if (n === m) continue;
-                    const expectedPair = (freqCounts[n] * freqCounts[m]) / (filteredDraws.length || 1);
-                    liftVals.push(pairMatrix[n][m] / (expectedPair + 0.5));
-                }
-                liftVals.sort((a, b) => b - a);
-                pairScores[n] = liftVals.slice(0, 6).reduce((acc, v) => acc + v, 0);
-            }
-
-            const rankMarkov = getBordaPoints(markovScores, maxNum);
-            const rankFreq = getBordaPoints(freqScores, maxNum);
-            const rankPairs = getBordaPoints(pairScores, maxNum);
-
-            const scores = [];
-            for (let n = 1; n <= maxNum; n++) {
-                const total = rankMarkov[n] * 0.35 + rankFreq[n] * 0.35 + rankPairs[n] * 0.30;
-                scores.push({ number: n, total });
-            }
-            scores.sort((a, b) => b.total - a.total || a.number - b.number);
-            return scores.slice(0, 6).map(x => x.number).sort((a, b) => a - b);
-        }
-
-        /**
-         * GŁÓWNY SILNIK PREDYKCYJNY
-         */
-        function runPredictionEngine() {
-            const cfg = GAME_CONFIG[STATE.gameType];
-            const maxNum = cfg.maxNum;
-
-            const publishedDraws = STATE.draws.filter(d => d.status !== 'pending' && Array.isArray(d.numbers) && d.numbers.length >= 6);
-            const maxDraws = STATE.windowDays * (STATE.sessionFilter === 'ALL' ? 2 : 1);
-
-            let filteredDraws = publishedDraws.filter(d => {
-                if (STATE.sessionFilter === 'ALL') return true;
-                return d.time === STATE.sessionFilter;
-            }).slice(0, maxDraws);
-
-            if (filteredDraws.length < 4) {
-                filteredDraws = publishedDraws.slice(0, Math.max(4, publishedDraws.length));
-            }
-
-            if (filteredDraws.length === 0) return;
-
-            const chronoDraws = [...filteredDraws].reverse();
-            const seed = computeDatasetSeed(chronoDraws);
-
-            // 1. Częstość + Mean Reversion
-            const freqCounts = new Array(maxNum + 1).fill(0);
-            const lastSeenAgo = new Array(maxNum + 1).fill(filteredDraws.length);
-
-            filteredDraws.forEach((draw, idx) => {
-                draw.numbers.forEach(num => {
-                    freqCounts[num]++;
-                    if (lastSeenAgo[num] === filteredDraws.length) {
-                        lastSeenAgo[num] = idx;
-                    }
-                });
-            });
-
-            const expectedFreq = (filteredDraws.length * cfg.drawSize) / maxNum;
-            const freqScores = new Array(maxNum + 1).fill(0);
-            for (let n = 1; n <= maxNum; n++) {
-                const hotScore = freqCounts[n] / (expectedFreq || 1);
-                const overdueScore = Math.min(lastSeenAgo[n] / (maxNum / cfg.drawSize), 2.2);
-                freqScores[n] = (hotScore * 0.65) + (overdueScore * 0.35);
-            }
-
-            // 2. Deterministyczna Sieć MLP
-            const mlpScores = trainAndPredictMLP(chronoDraws, maxNum, seed);
-
-            // 3. Łańcuchy Markowa II rzędu
-            const transitionMatrix = Array.from({ length: maxNum + 1 }, () => new Array(maxNum + 1).fill(0));
-            for (let t = 0; t < chronoDraws.length - 1; t++) {
-                const currentNums = chronoDraws[t].numbers;
-                const nextNums = chronoDraws[t + 1].numbers;
-                for (const x of currentNums) {
-                    for (const y of nextNums) {
-                        transitionMatrix[x][y] += 1;
-                    }
-                }
-            }
-
-            const markovScores = new Array(maxNum + 1).fill(0);
-            const last1 = chronoDraws[chronoDraws.length - 1].numbers;
-            const last2 = chronoDraws.length >= 2 ? chronoDraws[chronoDraws.length - 2].numbers : [];
-
-            for (let y = 1; y <= maxNum; y++) {
-                let probSum = 0;
-                for (const x of last1) {
-                    probSum += 0.7 * (transitionMatrix[x][y] / ((freqCounts[x] * cfg.drawSize) || 1));
-                }
-                for (const x of last2) {
-                    probSum += 0.3 * (transitionMatrix[x][y] / ((freqCounts[x] * cfg.drawSize) || 1));
                 }
                 markovScores[y] = probSum;
             }
@@ -740,7 +652,7 @@
 
                 combinedResults.push({
                     number: n,
-                    totalBorda: totalBorda,
+                    totalBorda,
                     mlpPts: rankMLP[n],
                     markovPts: rankMarkov[n],
                     freqPts: rankFreq[n],
@@ -751,54 +663,91 @@
             }
 
             combinedResults.sort((a, b) => b.totalBorda - a.totalBorda || a.number - b.number);
-            STATE.lastResults = combinedResults;
-            STATE.currentTop6 = combinedResults.slice(0, 6).map(x => x.number).sort((a, b) => a - b);
-
-            const avgBacktestHits = runQuickBacktest(chronoDraws, maxNum, cfg.drawSize);
-            document.getElementById('backtestBadge').innerHTML =
-                `<i class="fa-solid fa-flask-vial text-sky-400"></i><span>Backtest (ost. 20 los.): <strong>${avgBacktestHits.toFixed(2)} / 6</strong> śr. trafień</span>`;
-
-            document.getElementById('datasetSummaryText').textContent =
-                `Analizowana próba: ${filteredDraws.length} opublikowanych losowań (zakres dat: ${chronoDraws[0].date} → ${chronoDraws[chronoDraws.length - 1].date})`;
-
-            updateDashboardUI(combinedResults, maxNum, filteredDraws.length);
-            renderHitsVerificationTab();
+            return combinedResults;
         }
 
         /**
-         * RENDEROWANIE ZAKŁADKI: SKUTECZNOŚĆ TYPÓW (ZŁOTE = TRAFIONE, SZARE = NIETRAFIONE)
+         * CENTRALNA FUNKCJA AKTUALIZUJĄCA WSZYSTKIE 3 SEKCJE JEDNOCZEŚNIE
          */
-        function renderHitsVerificationTab() {
+        function recalculateAllSections() {
+            const cfg = GAME_CONFIG[STATE.gameType];
+            const maxNum = cfg.maxNum;
+
+            const publishedDraws = STATE.draws
+                .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6)
+                .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+
+            // Aktualizacja liczników w menu głównym
+            document.getElementById('navDrawsBadge').textContent = publishedDraws.length;
+
+            const maxDraws = STATE.windowDays * (STATE.sessionFilter === 'ALL' ? 2 : 1);
+            let filteredDraws = publishedDraws.filter(d => {
+                if (STATE.sessionFilter === 'ALL') return true;
+                return d.time === STATE.sessionFilter;
+            }).slice(0, maxDraws);
+
+            if (filteredDraws.length < 4) {
+                filteredDraws = publishedDraws.slice(0, Math.max(4, publishedDraws.length));
+            }
+
+            if (filteredDraws.length === 0) return;
+
+            // 1. Wyznaczenie dokładnej daty i godziny kolejnego losowania
+            const nextDraw = computeNextUpcomingDraw(publishedDraws, STATE.sessionFilter);
+            STATE.nextTargetDraw = nextDraw;
+            document.getElementById('nextDrawTarget').textContent = `${nextDraw.date}, godz. ${nextDraw.time} (oczekuje)`;
+
+            // 2. Obliczenie nowej złotej szóstki (pełny konsensus 4 modeli)
+            const combinedResults = calculateUnifiedEnsemble(filteredDraws, maxNum, cfg.drawSize, true);
+            STATE.lastResults = combinedResults;
+            STATE.currentTop6 = combinedResults.slice(0, 6).map(x => x.number).sort((a, b) => a - b);
+
+            const oldestDate = filteredDraws[filteredDraws.length - 1].date;
+            const newestDate = filteredDraws[0].date;
+            document.getElementById('datasetSummaryText').textContent =
+                `Analizowana próba: ${filteredDraws.length} opublikowanych losowań (zakres dat: ${oldestDate} → ${newestDate})`;
+
+            // 3. Aktualizacja Sekcji 1: Panel Predykcyjny
+            updateDashboardUI(combinedResults, maxNum, filteredDraws.length);
+
+            // 4. Aktualizacja Sekcji 2: Skuteczność Typów (Trafienia)
+            renderHitsVerificationTab(publishedDraws);
+
+            // 5. Aktualizacja Sekcji 3: Baza Losowań
+            renderHistoryList();
+        }
+
+        function renderHitsVerificationTab(publishedAllInput = null) {
             const cfg = GAME_CONFIG[STATE.gameType];
             const maxNum = cfg.maxNum;
             const drawSize = cfg.drawSize;
 
-            const publishedAll = STATE.draws.filter(d => d.status !== 'pending' && Array.isArray(d.numbers) && d.numbers.length >= 6);
-            const pendingAll = STATE.draws.filter(d => d.status === 'pending');
+            const publishedAll = publishedAllInput || STATE.draws
+                .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6)
+                .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
 
-            // Zastosowanie filtra sesji w zakładce trafień (Wszystkie / 14:00 / 22:00)
             const sessionScopedPublished = publishedAll.filter(d => {
                 if (STATE.hitsSessionFilter === 'ALL') return true;
                 return d.time === STATE.hitsSessionFilter;
             });
 
-            const maxHistoryToEvaluate = Math.min(40, Math.max(0, sessionScopedPublished.length - 6));
+            const maxHistoryToEvaluate = Math.min(35, Math.max(0, sessionScopedPublished.length - 6));
             const evaluatedRecords = [];
 
             let totalMatchedBalls = 0;
             let bestScore = -1;
             let bestDrawLabel = '--';
 
+            const lookbackWindow = STATE.windowDays * (STATE.hitsSessionFilter === 'ALL' ? 2 : 1);
+
             for (let idx = 0; idx < maxHistoryToEvaluate; idx++) {
                 const targetDraw = sessionScopedPublished[idx];
-                // Bierzemy pulę wcześniejszych losowań sprzed targetDraw (do rozmiaru suwaka)
-                const lookbackWindow = STATE.windowDays * (STATE.hitsSessionFilter === 'ALL' ? 2 : 1);
                 const priorSlice = sessionScopedPublished.slice(idx + 1, idx + 1 + lookbackWindow);
                 if (priorSlice.length < 4) break;
 
-                // Dla najnowszego opublikowanego losowania (idx === 0) gdy brak filtra używamy pełnego konsensusu,
-                // a dla wcześniejszych kroków w puli odtwarzamy typowaną szóstkę na bazie priorSlice
-                const predicted6 = computeEnsembleTop6ForSlice(priorSlice, maxNum, drawSize);
+                // Używamy dokładnie tego samego silnika 4 modeli (MLP + Markow + Częstość + Pary)
+                const rankingBeforeDraw = calculateUnifiedEnsemble(priorSlice, maxNum, drawSize, false);
+                const predicted6 = rankingBeforeDraw.slice(0, 6).map(x => x.number).sort((a, b) => a - b);
                 const actualSet = new Set(targetDraw.numbers);
 
                 let hitsInDraw = 0;
@@ -815,14 +764,12 @@
                 evaluatedRecords.push({
                     date: targetDraw.date,
                     time: targetDraw.time,
-                    status: 'published',
                     predicted6,
                     actualSet,
                     hitsCount: hitsInDraw
                 });
             }
 
-            // Aktualizacja kart statystycznych u góry zakładki
             const evalCount = evaluatedRecords.length;
             const avgHits = evalCount > 0 ? (totalMatchedBalls / evalCount) : 0;
             const hitRatePct = evalCount > 0 ? ((totalMatchedBalls / (evalCount * 6)) * 100) : 0;
@@ -836,43 +783,52 @@
             document.getElementById('hitsBestDrawScore').textContent = bestScore >= 0 ? `${bestScore} / 6` : '0 / 6';
             document.getElementById('hitsBestDrawDate').textContent = bestDrawLabel;
 
-            // Renderowanie listy wierszy (najpierw oczekujące "Wyniki wkrótce", potem zweryfikowane losowania)
+            // Aktualizacja wskaźnika Backtestu i plakietki w menu głównym
+            document.getElementById('navHitsBadge').textContent = `${avgHits.toFixed(2)}/6`;
+            document.getElementById('backtestBadge').innerHTML =
+                `<i class="fa-solid fa-flask-vial text-sky-400"></i><span>Backtest (ost. ${evalCount} los.): <strong>${avgHits.toFixed(2)} / 6</strong> śr. trafień</span>`;
+
             const container = document.getElementById('hitsHistoryContainer');
             container.innerHTML = '';
 
-            const filteredPending = pendingAll.filter(d => {
-                if (STATE.hitsSessionFilter === 'ALL') return true;
-                return d.time === STATE.hitsSessionFilter;
-            });
+            // Na samej górze pokazujemy aktualnie wytypowaną szóstkę oczekującą na kolejne losowanie
+            const nextUpcoming = computeNextUpcomingDraw(publishedAll, STATE.hitsSessionFilter);
+            const upcomingPrior = sessionScopedPublished.slice(0, lookbackWindow);
+            let upcomingTop6 = STATE.currentTop6;
+            if (STATE.hitsSessionFilter !== STATE.sessionFilter && upcomingPrior.length >= 4) {
+                upcomingTop6 = calculateUnifiedEnsemble(upcomingPrior, maxNum, drawSize, true)
+                    .slice(0, 6).map(x => x.number).sort((a, b) => a - b);
+            }
 
-            filteredPending.forEach(pDraw => {
-                const timeBadge = pDraw.time === '14:00'
+            if (upcomingTop6 && upcomingTop6.length === 6) {
+                const timeBadge = nextUpcoming.time === '14:00'
                     ? 'bg-sky-950 text-sky-300 border-sky-500/30'
                     : 'bg-amber-950 text-gold-400 border-gold-500/30';
 
-                const pendingBallsHtml = (STATE.currentTop6 || []).map(n => `
-                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-navy-800 border border-gold-500/40 text-gold-300 font-mono text-xs font-bold">
+                const pendingBallsHtml = upcomingTop6.map(n => `
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-navy-800 border border-gold-500/50 text-gold-300 font-mono text-xs font-bold shadow">
                         ${n}
                     </span>
                 `).join('');
 
-                const row = document.createElement('div');
-                row.className = 'bg-navy-950/90 border border-gold-500/30 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
-                row.innerHTML = `
-                    <div class="flex items-center gap-2.5">
-                        <span class="font-mono text-xs font-bold text-white">${pDraw.date}</span>
-                        <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold border ${timeBadge}">${pDraw.time}</span>
+                const pendingRow = document.createElement('div');
+                pendingRow.className = 'bg-navy-950/95 border border-gold-500/40 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                pendingRow.innerHTML = `
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <span class="font-mono text-xs font-bold text-white">${nextUpcoming.date}</span>
+                        <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold border ${timeBadge}">${nextUpcoming.time}</span>
                         <span class="px-2.5 py-0.5 rounded-full bg-gold-500/15 text-gold-300 border border-gold-500/30 text-[11px] font-mono">
-                            <i class="fa-regular fa-clock mr-1"></i> Wyniki wkrótce (aktualny typ)
+                            <i class="fa-regular fa-clock mr-1"></i> Wyniki wkrótce (aktywny typ)
                         </span>
                     </div>
                     <div class="flex items-center gap-1.5 flex-wrap">
                         ${pendingBallsHtml}
                     </div>
                 `;
-                container.appendChild(row);
-            });
+                container.appendChild(pendingRow);
+            }
 
+            // Zweryfikowane losowania (złote = weszły, szare = nie weszły)
             evaluatedRecords.forEach(rec => {
                 const timeBadge = rec.time === '14:00'
                     ? 'bg-sky-950 text-sky-300 border-sky-500/30'
@@ -918,34 +874,40 @@
             });
         }
 
-        function setHitsSessionFilter(session) {
-            STATE.hitsSessionFilter = session;
+        function onGlobalSessionChange(sessionVal) {
+            STATE.sessionFilter = sessionVal;
+            STATE.hitsSessionFilter = sessionVal;
+            STATE.historyFilter = sessionVal;
+
+            updateDaysLabel(STATE.windowDays);
+            syncFilterButtonStyles('hitsFilter', sessionVal);
+            syncFilterButtonStyles('histFilter', sessionVal);
+            recalculateAllSections();
+        }
+
+        function syncFilterButtonStyles(prefix, activeSession) {
             ['ALL', '14:00', '22:00'].forEach(s => {
-                const btn = document.getElementById(`hitsFilter-${s}`);
+                const btn = document.getElementById(`${prefix}-${s}`);
                 if (!btn) return;
-                if (s === session) {
+                if (s === activeSession) {
                     btn.className = 'px-2.5 py-1 rounded-lg bg-gold-500 text-navy-950 font-bold';
                 } else {
                     const textColor = s === '14:00' ? 'text-sky-400' : s === '22:00' ? 'text-gold-400' : 'text-white';
                     btn.className = `px-2.5 py-1 rounded-lg bg-navy-800 ${textColor} border border-white/10`;
                 }
             });
+        }
+
+        function setHitsSessionFilter(session) {
+            STATE.hitsSessionFilter = session;
+            syncFilterButtonStyles('hitsFilter', session);
             renderHitsVerificationTab();
         }
 
-        function runQuickBacktest(chronoDraws, maxNum, drawSize) {
-            if (chronoDraws.length < 25) return (6 * drawSize) / maxNum;
-            const testSteps = Math.min(20, chronoDraws.length - 10);
-            let totalHits = 0;
-
-            for (let step = 0; step < testSteps; step++) {
-                const targetIdx = chronoDraws.length - 1 - step;
-                const historySlice = chronoDraws.slice(Math.max(0, targetIdx - 60), targetIdx).reverse();
-                const top6Pred = computeEnsembleTop6ForSlice(historySlice, maxNum, drawSize);
-                const actualSet = new Set(chronoDraws[targetIdx].numbers);
-                top6Pred.forEach(n => { if (actualSet.has(n)) totalHits++; });
-            }
-            return totalHits / testSteps;
+        function filterHistoryTable(filter) {
+            STATE.historyFilter = filter;
+            syncFilterButtonStyles('histFilter', filter);
+            renderHistoryList();
         }
 
         function getBordaPoints(scoreArray, maxNum) {
@@ -961,11 +923,9 @@
             return points;
         }
 
-        function trainAndPredictMLP(chronoDraws, maxNum, seed) {
+        function trainAndPredictMLP(chronoDraws, maxNum, seed, hiddenSize = 32, epochs = 24) {
             const rng = createSeededRandom(seed);
-            const hiddenSize = 32;
             const lr = 0.06;
-            const epochs = 24;
 
             const W1 = Array.from({ length: hiddenSize }, () =>
                 Array.from({ length: maxNum }, () => (rng() - 0.5) * Math.sqrt(2 / maxNum))
@@ -1073,15 +1033,6 @@
                 `;
                 ballsContainer.appendChild(card);
             });
-
-            const pendingDraw = STATE.draws.find(d => d.status === 'pending');
-            const latestPublished = STATE.draws.find(d => d.status !== 'pending');
-            if (pendingDraw) {
-                document.getElementById('nextDrawTarget').textContent = `${pendingDraw.date}, godz. ${pendingDraw.time} (oczekuje)`;
-            } else if (latestPublished) {
-                const nextSession = latestPublished.time === '14:00' ? `${latestPublished.date}, godz. 22:00` : `Następny dzień, godz. 14:00`;
-                document.getElementById('nextDrawTarget').textContent = nextSession;
-            }
 
             const heatmapGrid = document.getElementById('heatmapGrid');
             heatmapGrid.innerHTML = '';
@@ -1235,6 +1186,42 @@
             });
         }
 
+        function ensurePendingPlaceholders(drawsList) {
+            const publishedOnly = drawsList
+                .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6)
+                .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+
+            const result = [...publishedOnly];
+            if (publishedOnly.length > 0) {
+                const latest = publishedOnly[0];
+                const nextDayStr = addDaysToIsoDate(latest.date, 1);
+
+                const pending14Date = nextDayStr;
+                const pending22Date = latest.time === '14:00' ? latest.date : nextDayStr;
+
+                result.unshift({
+                    id: `${pending14Date}-14:00-pending`,
+                    date: pending14Date,
+                    time: '14:00',
+                    status: 'pending',
+                    message: 'Wyniki wkrótce',
+                    numbers: []
+                });
+
+                result.unshift({
+                    id: `${pending22Date}-22:00-pending`,
+                    date: pending22Date,
+                    time: '22:00',
+                    status: 'pending',
+                    message: 'Wyniki wkrótce',
+                    numbers: []
+                });
+
+                result.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+            }
+            return result;
+        }
+
         function parseAndAddManualDraw() {
             const cfg = GAME_CONFIG[STATE.gameType];
             const dateVal = document.getElementById('manualDate').value || new Date().toISOString().split('T')[0];
@@ -1256,10 +1243,11 @@
                 return;
             }
 
-            // Usuń ewentualny oczekujący wpis dla tej samej daty i godziny
-            STATE.draws = STATE.draws.filter(d => !(d.status === 'pending' && d.date === dateVal && d.time === timeVal));
+            const existingPublished = STATE.draws.filter(
+                d => d.status === 'published' && !(d.date === dateVal && d.time === timeVal)
+            );
 
-            STATE.draws.unshift({
+            existingPublished.unshift({
                 id: `${dateVal}-${timeVal}-${Date.now()}`,
                 date: dateVal,
                 time: timeVal,
@@ -1267,30 +1255,59 @@
                 numbers: validNumbers.slice(0, cfg.drawSize)
             });
 
-            STATE.draws.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+            STATE.draws = ensurePendingPlaceholders(existingPublished);
+            STATE.lastDataSignature = JSON.stringify(STATE.draws.filter(d => d.status === 'published').slice(0, 5));
 
             document.getElementById('rawPasteInput').value = '';
-            renderHistoryList();
-            runPredictionEngine();
-            switchTab('hits');
-            showToast(`Dodano losowanie (${dateVal} ${timeVal}) i zaktualizowano trafienia!`, 'success');
+            recalculateAllSections();
+            switchTab('dashboard');
+            showToast(`Zapisano losowanie (${dateVal} ${timeVal}) i przeliczono wszystkie 3 sekcje!`, 'success');
+        }
+
+        function generateFallbackData(days = 180) {
+            const cfg = GAME_CONFIG[STATE.gameType];
+            const rng = createSeededRandom(STATE.gameType === 'MULTI' ? 14222026 : 6492026);
+            const draws = [];
+            const now = new Date();
+
+            for (let d = days; d >= 0; d--) {
+                const dateObj = new Date(now);
+                dateObj.setDate(now.getDate() - d);
+                const dateStr = dateObj.toISOString().split('T')[0];
+
+                for (const time of ['14:00', '22:00']) {
+                    if (d === 0 && time === '22:00' && now.getHours() < 22) continue;
+                    const picked = new Set();
+                    while (picked.size < cfg.drawSize) {
+                        picked.add(Math.floor(rng() * cfg.maxNum) + 1);
+                    }
+                    draws.push({
+                        id: `${dateStr}-${time}`,
+                        date: dateStr,
+                        time: time,
+                        status: 'published',
+                        numbers: Array.from(picked).sort((a, b) => a - b)
+                    });
+                }
+            }
+            return ensurePendingPlaceholders(draws);
         }
 
         function switchGame(game) {
             STATE.gameType = game;
+            STATE.lastDataSignature = '';
             const btnMulti = document.getElementById('btnGameMulti');
             const btnLotto = document.getElementById('btnGameLotto');
 
             if (game === 'MULTI') {
                 btnMulti.className = 'px-3 py-1.5 rounded-lg bg-gold-500 text-navy-950 font-bold transition';
                 btnLotto.className = 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition';
-                loadJsonResultsFromRepo(false);
+                syncAllSectionsFromRepo(false);
             } else {
                 btnLotto.className = 'px-3 py-1.5 rounded-lg bg-gold-500 text-navy-950 font-bold transition';
                 btnMulti.className = 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition';
                 STATE.draws = generateFallbackData(180);
-                renderHistoryList();
-                runPredictionEngine();
+                recalculateAllSections();
             }
             showToast(`Przełączono grę na: ${GAME_CONFIG[game].name}`, 'info');
         }
@@ -1309,24 +1326,31 @@
 
         function updateDaysLabel(val) {
             STATE.windowDays = Number(val);
-            STATE.sessionFilter = document.getElementById('sessionFilter').value;
             const drawsCount = STATE.windowDays * (STATE.sessionFilter === 'ALL' ? 2 : 1);
             document.getElementById('daysLabel').textContent = `${val} dni (do ${drawsCount} losowań)`;
         }
 
-        function filterHistoryTable(filter) {
-            STATE.historyFilter = filter;
-            renderHistoryList();
+        function updateLastSyncTimestamp() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('lastSyncBadge').innerHTML =
+                `<i class="fa-solid fa-clock-rotate-left text-emerald-400"></i><span>Ostatnia synchr.: ${hh}:${mm}:${ss}</span>`;
         }
 
-        async function loadJsonResultsFromRepo(notify = false) {
+        async function syncAllSectionsFromRepo(manualClick = false, silentBackground = false) {
+            if (STATE.gameType !== 'MULTI') return;
+            const icon = document.getElementById('syncIcon');
+            if (manualClick && icon) icon.classList.add('fa-spin');
+
             try {
-                const res = await fetch("./wyniki_lotto_30dni.json", { cache: "no-store" });
+                const res = await fetch(`./wyniki_lotto_30dni.json?t=${Date.now()}`, { cache: "no-store" });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
 
                 if (Array.isArray(data) && data.length > 0) {
-                    const maxNum = GAME_CONFIG[STATE.gameType].maxNum;
+                    const maxNum = GAME_CONFIG.MULTI.maxNum;
                     const normalized = data.map((item, idx) => {
                         const isPending = item.status === 'pending' || !Array.isArray(item.numbers) || item.numbers.length < 6;
                         return {
@@ -1339,67 +1363,48 @@
                         };
                     });
 
-                    // Zapewnij wpis "Wyniki wkrótce" na górze zarówno dla 22:00, jak i 14:00
-                    const latestPublished = normalized.find(d => d.status === 'published');
-                    if (latestPublished) {
-                        const baseDate = new Date(latestPublished.date + 'T12:00:00');
-                        const nextDayDate = new Date(baseDate);
-                        nextDayDate.setDate(baseDate.getDate() + 1);
-                        const nextDayStr = nextDayDate.toISOString().split('T')[0];
+                    const fullSyncedList = ensurePendingPlaceholders(normalized);
+                    const newSignature = JSON.stringify(fullSyncedList.filter(d => d.status === 'published').slice(0, 6));
 
-                        const pending22Date = latestPublished.time === '14:00' ? latestPublished.date : nextDayStr;
-                        const pending14Date = nextDayStr;
+                    updateLastSyncTimestamp();
 
-                        const hasPending22 = normalized.some(d => d.status === 'pending' && d.time === '22:00');
-                        const hasPending14 = normalized.some(d => d.status === 'pending' && d.time === '14:00');
+                    // Jeśli pojawiły się nowe wyniki (lub wymuszono odświeżenie), przeliczamy wszystkie 3 sekcje
+                    if (newSignature !== STATE.lastDataSignature || manualClick) {
+                        const hadPreviousData = STATE.lastDataSignature !== '';
+                        STATE.lastDataSignature = newSignature;
+                        STATE.draws = fullSyncedList;
+                        recalculateAllSections();
 
-                        if (!hasPending14) {
-                            normalized.unshift({
-                                id: `${pending14Date}-14:00-pending`,
-                                date: pending14Date,
-                                time: '14:00',
-                                status: 'pending',
-                                message: 'Wyniki wkrótce',
-                                numbers: []
-                            });
+                        if (manualClick) {
+                            const pubCount = fullSyncedList.filter(d => d.status === 'published').length;
+                            showToast(`Zsynchronizowano wszystkie sekcje (${pubCount} opublikowanych losowań).`, 'success');
+                        } else if (hadPreviousData && silentBackground) {
+                            showToast('Wykryto nowe wyniki losowania! Zaktualizowano szóstkę, trafienia i bazę.', 'success');
                         }
-
-                        if (!hasPending22) {
-                            normalized.unshift({
-                                id: `${pending22Date}-22:00-pending`,
-                                date: pending22Date,
-                                time: '22:00',
-                                status: 'pending',
-                                message: 'Wyniki wkrótce',
-                                numbers: []
-                            });
-                        }
-
-                        normalized.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
                     }
-
-                    STATE.draws = normalized;
-                    renderHistoryList();
-                    runPredictionEngine();
-                    if (notify) {
-                        const pubCount = normalized.filter(d => d.status === 'published').length;
-                        showToast(`Zaktualizowano bazę: ${pubCount} opublikowanych losowań (14:00 i 22:00).`, 'success');
-                    }
+                    if (icon) icon.classList.remove('fa-spin');
                     return;
                 }
             } catch (err) {
-                console.warn("Używam lokalnej bazy zapasowej:", err);
+                console.warn("Błąd synchronizacji JSON:", err);
             }
 
-            STATE.draws = generateFallbackData(180);
-            renderHistoryList();
-            runPredictionEngine();
+            if (icon) icon.classList.remove('fa-spin');
+            if (STATE.draws.length === 0) {
+                STATE.draws = generateFallbackData(180);
+                recalculateAllSections();
+            }
         }
 
         window.addEventListener('DOMContentLoaded', () => {
             document.getElementById('manualDate').value = new Date().toISOString().split('T')[0];
             updateDaysLabel(180);
-            loadJsonResultsFromRepo(false);
+            syncAllSectionsFromRepo(false, false);
+
+            // Automatyczne sprawdzanie nowych wyników z GitHuba co 60 sekund
+            setInterval(() => {
+                syncAllSectionsFromRepo(false, true);
+            }, 60000);
         });
     </script>
 </body>
