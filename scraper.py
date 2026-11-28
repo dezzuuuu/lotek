@@ -7,7 +7,7 @@ from bs4 import BeautifulSoup
 
 BASE_URL = "https://www.multipasko.pl/wyniki-lotto/multi-lotek/"
 DATA_FILE = "wyniki_lotto_30dni.json"
-MAX_PAGES = 6       # Pobiera 6 stron archiwum (ok. 300-360 losowań = 150-180 dni)
+MAX_PAGES = 6
 MAX_DRAWS = 360
 
 
@@ -108,7 +108,6 @@ def pobierz_wyniki_14_22():
         try:
             resp = requests.get(url, headers=headers, timeout=20)
             if resp.status_code != 200:
-                print(f"Strona {page} zwróciła status {resp.status_code} — przerywam paginację.")
                 break
 
             wpisy = parsuj_strone(resp.text, dzis_str, teraz_pl.hour)
@@ -120,7 +119,6 @@ def pobierz_wyniki_14_22():
                 if klucz not in unikalne:
                     unikalne[klucz] = item
 
-            print(f"Strona {page}: zebrano łącznie {len(unikalne)} unikalnych losowań.")
             if len(unikalne) >= MAX_DRAWS:
                 break
             time.sleep(0.8)
@@ -129,28 +127,35 @@ def pobierz_wyniki_14_22():
             break
 
     finalne = list(unikalne.values())
+    finalne.sort(key=lambda x: (x["date"], x["time"]), reverse=True)
 
-    # Dodanie dzisiejszych brakujących losowań ze statusem "Wyniki wkrótce"
-    dzisiejsze_godziny = {x["time"] for x in finalne if x["date"] == dzis_str}
-    for godz in ["22:00", "14:00"]:
-        if godz not in dzisiejsze_godziny:
-            finalne.append({
-                "date": dzis_str,
-                "time": godz,
+    # Wyznaczamy najbliższe nadchodzące losowanie, którego jeszcze nie ma w opublikowanych wynikach
+    if finalne:
+        najnowsze = finalne[0]
+        if najnowsze["time"] == "14:00":
+            nastepna_data = najnowsze["date"]
+            nastepna_godz = "22:00"
+        else:
+            dt_ost = datetime.strptime(najnowsze["date"], "%Y-%m-%d")
+            nastepna_data = (dt_ost + timedelta(days=1)).strftime("%Y-%m-%d")
+            nastepna_godz = "14:00"
+
+        klucz_nastepnego = f"{nastepna_data}_{nastepna_godz}"
+        if klucz_nastepnego not in unikalne:
+            finalne.insert(0, {
+                "date": nastepna_data,
+                "time": nastepna_godz,
                 "status": "pending",
                 "message": "Wyniki wkrótce",
                 "numbers": []
             })
 
-    finalne.sort(key=lambda x: (x["date"], x["time"]), reverse=True)
     wynik = finalne[:MAX_DRAWS + 2]
 
     if any(x.get("status") == "published" for x in wynik):
         with open(DATA_FILE, "w", encoding="utf-8") as f:
             json.dump(wynik, f, ensure_ascii=False, indent=2)
         print(f"Zapisano pomyślnie {len(wynik)} losowań do {DATA_FILE}.")
-    else:
-        print("Nie udało się pobrać opublikowanych losowań — zachowuję poprzedni plik.")
 
 
 if __name__ == "__main__":
