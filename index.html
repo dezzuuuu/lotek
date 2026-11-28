@@ -1049,8 +1049,8 @@ if __name__ == "__main__":
             });
         }
 
-        /**
-         * RENDEROWANIE HISTORII LOSOWAŃ (14:00 & 22:00)
+     /**
+         * RENDEROWANIE HISTORII LOSOWAŃ (14:00 & 22:00 + STATUS "WYNIKI WKRÓTCE")
          */
         function renderHistoryList() {
             const container = document.getElementById('historyListContainer');
@@ -1062,16 +1062,26 @@ if __name__ == "__main__":
             document.getElementById('totalDrawsCount').textContent = filtered.length;
             container.innerHTML = '';
 
-            filtered.slice(0, 60).forEach(draw => {
+            filtered.slice(0, 62).forEach(draw => {
                 const timeBadge = draw.time === '14:00'
                     ? 'bg-sky-950 text-sky-300 border-sky-500/30'
                     : 'bg-amber-950 text-gold-400 border-gold-500/30';
 
-                const ballsHtml = draw.numbers.map(n => `
-                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full lotto-ball-small text-[11px] font-bold text-white">
-                        ${n}
-                    </span>
-                `).join('');
+                let contentHtml = '';
+                if (draw.status === 'pending' || !draw.numbers || draw.numbers.length === 0) {
+                    contentHtml = `
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-slate-800/80 border border-gold-500/30 text-gold-300 text-xs font-mono">
+                            <i class="fa-regular fa-clock animate-spin"></i>
+                            ${draw.message || 'Wyniki wkrótce'}
+                        </span>
+                    `;
+                } else {
+                    contentHtml = draw.numbers.map(n => `
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full lotto-ball-small text-[11px] font-bold text-white">
+                            ${n}
+                        </span>
+                    `).join('');
+                }
 
                 const row = document.createElement('div');
                 row.className = 'bg-navy-950/80 border border-white/5 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
@@ -1082,8 +1092,8 @@ if __name__ == "__main__":
                             ${draw.time}
                         </span>
                     </div>
-                    <div class="flex flex-wrap gap-1">
-                        ${ballsHtml}
+                    <div class="flex flex-wrap gap-1 items-center">
+                        ${contentHtml}
                     </div>
                 `;
                 container.appendChild(row);
@@ -1213,28 +1223,37 @@ if __name__ == "__main__":
         }
 
         // WCZYTYWANIE DANYCH Z PLIKU JSON Z REPOZYTORIUM GITHUB
-        async function loadJsonResultsFromRepo() {
+async function loadJsonResultsFromRepo() {
             try {
                 const res = await fetch("./wyniki_lotto_30dni.json", { cache: "no-store" });
                 if (!res.ok) return;
                 const data = await res.json();
                 if (Array.isArray(data) && data.length > 0) {
                     const maxNum = GAME_CONFIG[STATE.gameType].maxNum;
-                    const normalized = data
-                        .filter(item => Array.isArray(item.numbers) && item.numbers.length >= 6)
-                        .map((item, idx) => ({
+                    const normalized = data.map((item, idx) => {
+                        const isPending = item.status === 'pending' || !Array.isArray(item.numbers) || item.numbers.length < 6;
+                        return {
                             id: item.id || `${item.date || 'draw'}-${item.time || '22:00'}-${idx}`,
                             date: item.date || new Date().toISOString().split('T')[0],
                             time: item.time === '14:00' ? '14:00' : '22:00',
-                            numbers: Array.from(new Set(item.numbers.map(Number).filter(n => n >= 1 && n <= maxNum))).sort((a, b) => a - b)
-                        }))
-                        .filter(item => item.numbers.length >= 6);
+                            status: isPending ? 'pending' : 'published',
+                            message: item.message || 'Wyniki wkrótce',
+                            numbers: isPending ? [] : Array.from(new Set(item.numbers.map(Number).filter(n => n >= 1 && n <= maxNum))).sort((a, b) => a - b)
+                        };
+                    });
 
                     if (normalized.length > 0) {
                         STATE.draws = normalized;
                         renderHistoryList();
-                        runPredictionEngine();
-                        showToast(`Wczytano ${normalized.length} losowań z wyniki_lotto_30dni.json`, 'success');
+                        // Do silnika predykcyjnego przekazujemy tylko opublikowane losowania
+                        const publishedOnly = normalized.filter(d => d.status === 'published' && d.numbers.length >= 6);
+                        if (publishedOnly.length >= 4) {
+                            const backup = STATE.draws;
+                            STATE.draws = publishedOnly;
+                            runPredictionEngine();
+                            STATE.draws = backup;
+                        }
+                        showToast(`Wczytano ${normalized.length} wpisów (14:00 i 22:00)`, 'success');
                     }
                 }
             } catch (err) {
@@ -1253,6 +1272,3 @@ if __name__ == "__main__":
     </script>
 </body>
 </html>
-```[cite: 7]
-
-Wklej ten kod do `index.html` na GitHubie (przez **Edit this file** → **Commit changes**), a następnie odśwież stronę na GitHub Pages (`Ctrl + F5`), aby zobaczyć wczytane losowania z `wyniki_lotto_30dni.json`.
