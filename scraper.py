@@ -1,20 +1,96 @@
 import json
 import re
+import time
 from datetime import datetime, timezone, timedelta
 import requests
 from bs4 import BeautifulSoup
 
-URL_MULTIPASKO = "https://www.multipasko.pl/wyniki-lotto/multi-lotek/"
+BASE_URL = "https://www.multipasko.pl/wyniki-lotto/multi-lotek/"
 DATA_FILE = "wyniki_lotto_30dni.json"
+MAX_PAGES = 6       # Pobiera 6 stron archiwum (ok. 300-360 losowań = 150-180 dni)
+MAX_DRAWS = 360
+
+
+def parsuj_strone(html_text, dzis_str, teraz_godz):
+    soup = BeautifulSoup(html_text, "html.parser")
+    surowe_wpisy = []
+    ostatnia_znana_data = None
+
+    for tr in soup.select("table tr, .wyniki tr, .losowanie"):
+        text = " ".join(tr.get_text(" ", strip=True).split())
+        if not text:
+            continue
+
+        data_match = re.search(r"\b(\d{4}-\d{2}-\d{2}|\d{2}[./-]\d{2}[./-]\d{4})\b", text)
+        if data_match:
+            raw_date = data_match.group(1)
+            if re.match(r"\d{2}[./-]\d{2}[./-]\d{4}", raw_date):
+                parts = re.split(r"[./-]", raw_date)
+                ostatnia_znana_data = f"{parts[2]}-{parts[1]}-{parts[0]}"
+            else:
+                ostatnia_znana_data = raw_date
+
+        if not ostatnia_znana_data:
+            continue
+
+        godz_match = re.search(r"\b(14:00|22:00)\b", text)
+        cleaned = re.sub(r"\b(\d{4}-\d{2}-\d{2}|\d{2}[./-]\d{2}[./-]\d{4})\b", " ", text)
+        cleaned = re.sub(r"\b\d{1,2}:\d{2}\b", " ", cleaned)
+
+        nums = [
+            int(n) for n in re.findall(r"\b\d{1,2}\b", cleaned)
+            if 1 <= int(n) <= 80
+        ]
+
+        if len(nums) >= 10:
+            if len(nums) >= 38:
+                surowe_wpisy.append({
+                    "date": ostatnia_znana_data,
+                    "time": "22:00",
+                    "status": "published",
+                    "numbers": sorted(nums[:20])
+                })
+                surowe_wpisy.append({
+                    "date": ostatnia_znana_data,
+                    "time": "14:00",
+                    "status": "published",
+                    "numbers": sorted(nums[20:40])
+                })
+            else:
+                surowe_wpisy.append({
+                    "date": ostatnia_znana_data,
+                    "time": godz_match.group(1) if godz_match else None,
+                    "status": "published",
+                    "numbers": sorted(nums[:20])
+                })
+
+    pogrupowane = {}
+    for wpis in surowe_wpisy:
+        pogrupowane.setdefault(wpis["date"], []).append(wpis)
+
+    wyniki_strony = []
+    for d in sorted(pogrupowane.keys(), reverse=True):
+        wpisy_dnia = pogrupowane[d]
+        if len(wpisy_dnia) >= 2:
+            if not wpisy_dnia[0]["time"]:
+                wpisy_dnia[0]["time"] = "22:00"
+            if not wpisy_dnia[1]["time"]:
+                wpisy_dnia[1]["time"] = "14:00"
+            wyniki_strony.extend(wpisy_dnia[:2])
+        else:
+            jedyny = wpisy_dnia[0]
+            if not jedyny["time"]:
+                jedyny["time"] = "14:00" if (d == dzis_str and teraz_godz < 22) else "22:00"
+            wyniki_strony.append(jedyny)
+
+    return wyniki_strony
 
 
 def pobierz_wyniki_14_22():
-    # Aktualny czas w Polsce (CET/CEST)
     pl_tz = timezone(timedelta(hours=1))
     teraz_pl = datetime.now(pl_tz)
     dzis_str = teraz_pl.strftime("%Y-%m-%d")
 
-    print(f"[{teraz_pl.strftime('%Y-%m-%d %H:%M:%S')}] Pobieram wyniki z: {URL_MULTIPASKO}")
     headers = {
         "User-Agent": (
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -25,119 +101,56 @@ def pobierz_wyniki_14_22():
         "Referer": "https://www.multipasko.pl/",
     }
 
-    try:
-        resp = requests.get(URL_MULTIPASKO, headers=headers, timeout=20)
-        resp.raise_for_status()
-        soup = BeautifulSoup(resp.text, "html.parser")
+    unikalne = {}
 
-        surowe_wpisy = []
-        ostatnia_znana_data = None
+    for page in range(1, MAX_PAGES + 1):
+        url = BASE_URL if page == 1 else f"{BASE_URL}?strona={page}"
+        try:
+            resp = requests.get(url, headers=headers, timeout=20)
+            if resp.status_code != 200:
+                print(f"Strona {page} zwróciła status {resp.status_code} — przerywam paginację.")
+                break
 
-        # Analizujemy wiersze tabeli wyników na Multipasko
-        for tr in soup.select("table tr, .wyniki tr, .losowanie"):
-            text = " ".join(tr.get_text(" ", strip=True).split())
-            if not text:
-                continue
+            wpisy = parsuj_strone(resp.text, dzis_str, teraz_pl.hour)
+            if not wpisy:
+                break
 
-            # Szukamy daty w formacie YYYY-MM-DD lub DD.MM.YYYY / DD-MM-YYYY
-            data_match = re.search(r"\b(\d{4}-\d{2}-\d{2}|\d{2}[./-]\d{2}[./-]\d{4})\b", text)
-            if data_match:
-                raw_date = data_match.group(1)
-                # Normalizacja daty do YYYY-MM-DD
-                if re.match(r"\d{2}[./-]\d{2}[./-]\d{4}", raw_date):
-                    parts = re.split(r"[./-]", raw_date)
-                    ostatnia_znana_data = f"{parts[2]}-{parts[1]}-{parts[0]}"
-                else:
-                    ostatnia_znana_data = raw_date
+            for item in wpisy:
+                klucz = f"{item['date']}_{item['time']}"
+                if klucz not in unikalne:
+                    unikalne[klucz] = item
 
-            if not ostatnia_znana_data:
-                continue
+            print(f"Strona {page}: zebrano łącznie {len(unikalne)} unikalnych losowań.")
+            if len(unikalne) >= MAX_DRAWS:
+                break
+            time.sleep(0.8)
+        except Exception as e:
+            print(f"Błąd na stronie {page}: {e}")
+            break
 
-            # Szukamy godziny (14:00 lub 22:00)
-            godz_match = re.search(r"\b(14:00|22:00)\b", text)
+    finalne = list(unikalne.values())
 
-            # Wycinamy daty i godziny, żeby nie pomylić ich z wylosowanymi kulami
-            cleaned = re.sub(r"\b(\d{4}-\d{2}-\d{2}|\d{2}[./-]\d{2}[./-]\d{4})\b", " ", text)
-            cleaned = re.sub(r"\b\d{1,2}:\d{2}\b", " ", cleaned)
+    # Dodanie dzisiejszych brakujących losowań ze statusem "Wyniki wkrótce"
+    dzisiejsze_godziny = {x["time"] for x in finalne if x["date"] == dzis_str}
+    for godz in ["22:00", "14:00"]:
+        if godz not in dzisiejsze_godziny:
+            finalne.append({
+                "date": dzis_str,
+                "time": godz,
+                "status": "pending",
+                "message": "Wyniki wkrótce",
+                "numbers": []
+            })
 
-            nums = [
-                int(n) for n in re.findall(r"\b\d{1,2}\b", cleaned)
-                if 1 <= int(n) <= 80
-            ]
+    finalne.sort(key=lambda x: (x["date"], x["time"]), reverse=True)
+    wynik = finalne[:MAX_DRAWS + 2]
 
-            # Jeżeli wiersz zawiera zestaw liczb (min. 10 dla Multi Multi)
-            if len(nums) >= 10:
-                # Jeśli w wierszu są dwa losowania naraz (np. 40 liczb = 22:00 i 14:00)
-                if len(nums) >= 38:
-                    surowe_wpisy.append({
-                        "date": ostatnia_znana_data,
-                        "time": "22:00",
-                        "status": "published",
-                        "numbers": sorted(nums[:20])
-                    })
-                    surowe_wpisy.append({
-                        "date": ostatnia_znana_data,
-                        "time": "14:00",
-                        "status": "published",
-                        "numbers": sorted(nums[20:40])
-                    })
-                else:
-                    surowe_wpisy.append({
-                        "date": ostatnia_znana_data,
-                        "time": godz_match.group(1) if godz_match else None,
-                        "status": "published",
-                        "numbers": sorted(nums[:20])
-                    })
-
-        # Grupowanie po dacie, aby przypisać 22:00 i 14:00 jeśli strona nie podała godzin wprost
-        pogrupowane = {}
-        for wpis in surowe_wpisy:
-            d = wpis["date"]
-            pogrupowane.setdefault(d, []).append(wpis)
-
-        finalne_losowania = []
-        for d in sorted(pogrupowane.keys(), reverse=True):
-            wpisy_dnia = pogrupowane[d]
-            if len(wpisy_dnia) >= 2:
-                # Na Multipasko najnowsze losowanie z dnia (22:00) jest na górze, a 14:00 pod nim
-                if not wpisy_dnia[0]["time"]:
-                    wpisy_dnia[0]["time"] = "22:00"
-                if not wpisy_dnia[1]["time"]:
-                    wpisy_dnia[1]["time"] = "14:00"
-                finalne_losowania.extend(wpisy_dnia[:2])
-            else:
-                jedyny = wpisy_dnia[0]
-                if not jedyny["time"]:
-                    # Jeśli to dzisiejszy dzień i jest przed 22:00, to jedyne losowanie jest z 14:00
-                    if d == dzis_str and teraz_pl.hour < 22:
-                        jedyny["time"] = "14:00"
-                    else:
-                        jedyny["time"] = "22:00"
-                finalne_losowania.append(jedyny)
-
-        # Uzupełnienie dzisiejszych brakujących losowań statusem "Wyniki wkrótce"
-        dzisiejsze_godziny = {x["time"] for x in finalne_losowania if x["date"] == dzis_str}
-        for godz in ["22:00", "14:00"]:
-            if godz not in dzisiejsze_godziny:
-                finalne_losowania.insert(0, {
-                    "date": dzis_str,
-                    "time": godz,
-                    "status": "pending",
-                    "message": "Wyniki wkrótce",
-                    "numbers": []
-                })
-
-        # Sortowanie chronologiczne od najnowszego (data malejąco, potem 22:00 przed 14:00)
-        finalne_losowania.sort(key=lambda x: (x["date"], x["time"]), reverse=True)
-        wynik = finalne_losowania[:62]
-
-        if len(wynik) > 0:
-            with open(DATA_FILE, "w", encoding="utf-8") as f:
-                json.dump(wynik, f, ensure_ascii=False, indent=2)
-            print(f"Sukces! Zapisano {len(wynik)} wpisów (14:00 oraz 22:00) do {DATA_FILE}.")
-
-    except Exception as e:
-        print(f"Błąd podczas pobierania danych: {e}")
+    if any(x.get("status") == "published" for x in wynik):
+        with open(DATA_FILE, "w", encoding="utf-8") as f:
+            json.dump(wynik, f, ensure_ascii=False, indent=2)
+        print(f"Zapisano pomyślnie {len(wynik)} losowań do {DATA_FILE}.")
+    else:
+        print("Nie udało się pobrać opublikowanych losowań — zachowuję poprzedni plik.")
 
 
 if __name__ == "__main__":
