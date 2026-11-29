@@ -2,16 +2,35 @@ name: Aktualizacja wyników Lotto
 
 on:
   schedule:
-    # Sesja 14:00 (czas zimowy CET = UTC+1 oraz czas letni CEST = UTC+2)
-    - cron: "15 12 * * *"
-    - cron: "5 13 * * *"
-    - cron: "15 13 * * *"
-    - cron: "30 13 * * *"
-    # Sesja 22:00 (czas zimowy CET = UTC+1 oraz czas letni CEST = UTC+2)
-    - cron: "15 20 * * *"
-    - cron: "5 21 * * *"
-    - cron: "15 21 * * *"
-    - cron: "30 21 * * *"
+    # === SESJA 14:00 (LATO: CEST = UTC+2 -> 12:02-12:35 UTC) ===
+    - cron: "2 12 * * *"
+    - cron: "7 12 * * *"
+    - cron: "12 12 * * *"
+    - cron: "18 12 * * *"
+    - cron: "25 12 * * *"
+    - cron: "35 12 * * *"
+    # === SESJA 14:00 (ZIMA: CET = UTC+1 -> 13:02-13:35 UTC) ===
+    - cron: "2 13 * * *"
+    - cron: "7 13 * * *"
+    - cron: "12 13 * * *"
+    - cron: "18 13 * * *"
+    - cron: "25 13 * * *"
+    - cron: "35 13 * * *"
+
+    # === SESJA 22:00 (LATO: CEST = UTC+2 -> 20:02-20:35 UTC) ===
+    - cron: "2 20 * * *"
+    - cron: "7 20 * * *"
+    - cron: "12 20 * * *"
+    - cron: "18 20 * * *"
+    - cron: "25 20 * * *"
+    - cron: "35 20 * * *"
+    # === SESJA 22:00 (ZIMA: CET = UTC+1 -> 21:02-21:35 UTC) ===
+    - cron: "2 21 * * *"
+    - cron: "7 21 * * *"
+    - cron: "12 21 * * *"
+    - cron: "18 21 * * *"
+    - cron: "25 21 * * *"
+    - cron: "35 21 * * *"
   workflow_dispatch:
 
 permissions:
