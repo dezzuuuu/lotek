@@ -1,14 +1,14 @@
 [
   {
-    "date": "2026-12-04",
-    "time": "22:00",
+    "date": "2026-12-05",
+    "time": "14:00",
     "status": "pending",
     "message": "Wyniki wkrótce",
     "numbers": []
   },
   {
     "date": "2026-12-04",
-    "time": "14:00",
+    "time": "22:00",
     "status": "published",
     "numbers": [
       2,
