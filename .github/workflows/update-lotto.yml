@@ -65,14 +65,20 @@ jobs:
             python pobierz_pelna_baze.py
           fi
 
+      - name: Pobierz i zaktualizuj mapę Multipasko
+        run: |
+          if [ -f pobierz_mape.py ]; then
+            python pobierz_mape.py
+          fi
+
       - name: Wyślij zaktualizowane pliki JSON na GitHuba
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f wyniki_lotto_30dni.json wyniki_lotto_pelna_baza.json 2>/dev/null || true
+          git add -f wyniki_lotto_30dni.json wyniki_lotto_pelna_baza.json mapa_multipasko.json 2>/dev/null || true
           git status --short
           if ! git diff --staged --quiet; then
-            git commit -m "Auto-aktualizacja wyników losowań (pełna baza + 30 dni)"
+            git commit -m "Auto-aktualizacja wyników losowań (pełna baza + 30 dni + mapa)"
             git pull --rebase origin HEAD || true
             git push origin HEAD
           fi
