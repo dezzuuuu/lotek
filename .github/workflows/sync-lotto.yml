@@ -1,0 +1,27 @@
+name: Sync Lotto Archive
+
+on:
+  schedule:
+    - cron: "30 12,20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Pobierz i zaktualizuj bazę JSON
+        run: python pobierz_pelna_baze.py
+      - name: Commituj zmiany jeśli baza się zmieniła
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add wyniki_lotto_pelna_baza.json
+          git diff --staged --quiet || git commit -m "chore: aktualizacja bazy losowań"
+          git push
