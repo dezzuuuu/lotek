@@ -5,10 +5,17 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-MAP_URL = "https://www.multipasko.pl/mapy/multi-lotek/"
-FALLBACK_URL = "https://www.multipasko.pl/wyniki-lotto/multi-lotek/"
+MAP_URL = "https://www.multipasko.pl/mapy/multi-lotek/17188/pozioma"
+FALLBACK_URLS = [
+    "https://www.multipasko.pl/mapy/multi-lotek/",
+    "https://www.multipasko.pl/wyniki-lotto/multi-lotek/",
+]
 OUTPUT_FILE = Path("mapa_multipasko.json")
-MAX_ENTRIES = 120
+MAX_ENTRIES = 250
+
+# Punkt odniesienia dla numerów losowań Multi Multi (17188 = 2026-12-05 14:00)
+ANCHOR_DRAW_NO = 17188
+ANCHOR_DT_PL = datetime(2026, 12, 5, 14, 0)
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -38,6 +45,24 @@ def is_future_draw(iso_date: str, draw_time: str, now_pl: datetime) -> bool:
         return False
 
 
+def draw_no_to_date_time(draw_no: int) -> tuple[str, str]:
+    # W Multi Multi (od 2012-06-11) są 2 losowania dziennie: 14:00 (nieparzyste/parzyste względem kotwicy) i 22:00
+    anchor_half_steps = (ANCHOR_DT_PL.year * 366 * 2)
+    diff = draw_no - ANCHOR_DRAW_NO
+
+    # Krok po losowaniach (każde losowanie to -8h lub -16h względem kolejnego, lub -0.5 dnia)
+    # Bezpieczniejsze wyznaczenie z krokiem 12h: 14:00 -> 22:00 (+8h), 22:00 -> 14:00 następnego dnia (+16h)
+    dt = ANCHOR_DT_PL
+    if diff > 0:
+        for _ in range(diff):
+            dt = dt.replace(hour=22) if dt.hour == 14 else (dt + timedelta(days=1)).replace(hour=14)
+    elif diff < 0:
+        for _ in range(abs(diff)):
+            dt = dt.replace(hour=14) if dt.hour == 22 else (dt - timedelta(days=1)).replace(hour=22)
+
+    return dt.strftime("%Y-%m-%d"), f"{dt.hour:02d}:00"
+
+
 def fetch_html(url: str, retries: int = 3) -> str:
     for attempt in range(1, retries + 1):
         try:
@@ -47,7 +72,7 @@ def fetch_html(url: str, retries: int = 3) -> str:
                     "User-Agent": USER_AGENT,
                     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
                     "Accept-Language": "pl-PL,pl;q=0.9,en;q=0.8",
-                    "Referer": "https://www.multipasko.pl/",
+                    "Referer": "https://www.multipasko.pl/mapy/multi-lotek/",
                 },
             )
             with urlopen(req, timeout=20) as resp:
@@ -76,24 +101,36 @@ def parse_map_html(html: str, now_pl: datetime) -> list[dict]:
     clean_text = re.sub(r"&nbsp;|&#160;", " ", clean_text)
     clean_text = re.sub(r"\s+", " ", clean_text)
 
-    date_pattern = re.compile(r"\b(\d{2}\.\d{2}\.\d{4}|\d{4}-\d{2}-\d{2})\b")
-    matches = list(date_pattern.finditer(clean_text))
-    raw_items = []
+    # Szukamy bloków rozpoczynających się od daty lub 5-cyfrowego numeru losowania (np. 17188)
+    marker_pattern = re.compile(r"\b(\d{2}\.\d{2}\.\d{4}|\d{4}-\d{2}-\d{2}|1[5-9]\d{3})\b")
+    matches = list(marker_pattern.finditer(clean_text))
+
+    by_key: dict[str, dict] = {}
+    dzis_str = now_pl.strftime("%Y-%m-%d")
 
     for idx, m in enumerate(matches):
-        raw_date = m.group(1)
+        token = m.group(1)
         chunk = clean_text[m.end():matches[idx + 1].start() if idx + 1 < len(matches) else len(clean_text)]
-        prefix = clean_text[max(0, m.start() - 40):m.start()]
+        prefix = clean_text[max(0, m.start() - 35):m.start()]
 
-        if "." in raw_date:
-            dd, mm, yyyy = raw_date.split(".")
+        iso_date = None
+        assigned_time = None
+
+        if "." in token:
+            dd, mm, yyyy = token.split(".")
             iso_date = f"{yyyy}-{mm}-{dd}"
+        elif "-" in token:
+            iso_date = token
         else:
-            iso_date = raw_date
+            draw_no = int(token)
+            iso_date, assigned_time = draw_no_to_date_time(draw_no)
 
         t_match = re.search(r"\b(14:00|22:00)\b", chunk) or re.search(r"\b(14:00|22:00)\b", prefix)
-        explicit_time = t_match.group(1) if t_match else None
+        if t_match:
+            assigned_time = t_match.group(1)
 
+        # Na mapie poziomej liczby mogą występować wielokrotnie (np. w kolumnach/rzędach),
+        # ale pojedyncze losowanie Multi Multi ma 20 unikalnych liczb z zakresu 1..80
         no_time_chunk = re.sub(r"\b(?:14:00|22:00)\b", " ", chunk)
         nums = []
         for tok in re.findall(r"\b\d{1,2}\b", no_time_chunk):
@@ -103,55 +140,22 @@ def parse_map_html(html: str, now_pl: datetime) -> list[dict]:
             if len(nums) == 20:
                 break
 
-        if len(nums) == 20:
-            raw_items.append({
-                "date": iso_date,
-                "explicit_time": explicit_time,
-                "numbers": sorted(nums),
-            })
+        if len(nums) == 20 and iso_date:
+            if not assigned_time:
+                assigned_time = "22:00" if (iso_date == dzis_str and now_pl.hour >= 22) else "14:00"
 
-    by_date: dict[str, list[dict]] = {}
-    for item in raw_items:
-        by_date.setdefault(item["date"], []).append(item)
+            if is_future_draw(iso_date, assigned_time, now_pl):
+                continue
 
-    dzis_str = now_pl.strftime("%Y-%m-%d")
-    records = []
-
-    for iso_date, items in by_date.items():
-        unique_items = []
-        seen = set()
-        for it in items:
-            sig = tuple(it["numbers"])
-            if sig not in seen:
-                seen.add(sig)
-                unique_items.append(it)
-
-        if len(unique_items) >= 2:
-            for i, it in enumerate(unique_items[:2]):
-                assigned_time = it["explicit_time"] or ("22:00" if i == 0 else "14:00")
-                if not is_future_draw(iso_date, assigned_time, now_pl):
-                    records.append({
-                        "date": iso_date,
-                        "time": assigned_time,
-                        "numbers": it["numbers"],
-                    })
-        elif len(unique_items) == 1:
-            it = unique_items[0]
-            if it["explicit_time"]:
-                assigned_time = it["explicit_time"]
-            elif iso_date == dzis_str:
-                assigned_time = "22:00" if now_pl.hour >= 22 else "14:00"
-            else:
-                assigned_time = "22:00" if iso_date < "2012-06-11" else "14:00"
-
-            if not is_future_draw(iso_date, assigned_time, now_pl):
-                records.append({
+            key = f"{iso_date}-{assigned_time}"
+            if key not in by_key:
+                by_key[key] = {
                     "date": iso_date,
                     "time": assigned_time,
-                    "numbers": it["numbers"],
-                })
+                    "numbers": sorted(nums),
+                }
 
-    records.sort(key=lambda r: f"{r['date']} {r['time']}", reverse=True)
+    records = sorted(by_key.values(), key=lambda r: f"{r['date']} {r['time']}", reverse=True)
     return records[:MAX_ENTRIES]
 
 
@@ -161,9 +165,11 @@ def main():
     records = parse_map_html(html, now_pl)
 
     if not records:
-        print("[INFO] Próba pobrania zapasowego źródła mapy...")
-        fallback_html = fetch_html(FALLBACK_URL)
-        records = parse_map_html(fallback_html, now_pl)
+        for fb_url in FALLBACK_URLS:
+            print(f"[INFO] Próba pobrania źródła: {fb_url}")
+            records = parse_map_html(fetch_html(fb_url), now_pl)
+            if records:
+                break
 
     if records:
         OUTPUT_FILE.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
