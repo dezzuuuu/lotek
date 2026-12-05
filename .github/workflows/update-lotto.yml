@@ -59,7 +59,7 @@ jobs:
             python scraper.py
           fi
 
-      - name: Zbuduj i zaktualizuj pełną bazę od 1996
+      - name: Zbuduj i zaktualizuj pełną bazę z 173 stron archiwum + nowe wyniki
         run: |
           if [ -f pobierz_pelna_baze.py ]; then
             python pobierz_pelna_baze.py
