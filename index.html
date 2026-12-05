@@ -554,7 +554,7 @@
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
                     <div>
                         <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-emerald-400 mb-1">
-                            <i class="fa-solid fa-map-location-dot"></i> Niezależny Silnik AI • Źródło: multipasko.pl/mapy/multi-lotek/
+                            <i class="fa-solid fa-map-location-dot"></i> Niezależny Silnik AI • Dane Mapy (.CSV / .JSON / Tekst)
                         </span>
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
                             Autorski Analizator Map Liczbowych — Top 6 AI
@@ -565,7 +565,7 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <a href="https://www.multipasko.pl/mapy/multi-lotek/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 border border-sky-400/40 text-sky-300 text-xs font-semibold flex items-center gap-2 transition">
+                        <a href="https://www.multipasko.pl/mapy/multi-lotek/17188/pozioma" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 border border-sky-400/40 text-sky-300 text-xs font-semibold flex items-center gap-2 transition">
                             <i class="fa-solid fa-arrow-up-right-from-square"></i>
                             <span>Otwórz mapę Multipasko</span>
                         </a>
@@ -589,26 +589,26 @@
                 <div id="mapAiModelsSummary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-white/10 text-xs"></div>
             </div>
 
-            <!-- Panel zasilania i automatycznej synchronizacji mapy -->
+            <!-- Panel zasilania i automatycznej synchronizacji mapy (.CSV / wklejanie) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
                     <div class="flex items-center justify-between">
                         <h3 class="text-base font-bold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-sliders text-gold-400"></i>
-                            Źródło i Odświeżanie Mapy
+                            <i class="fa-solid fa-file-csv text-gold-400"></i>
+                            Wgraj lub Wklej Mapę (.CSV / Tekst)
                         </h3>
                         <span id="mapLastRefreshBadge" class="text-[11px] font-mono text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 px-2.5 py-1 rounded-lg">--:--:--</span>
                     </div>
 
                     <p class="text-xs text-slate-400 leading-relaxed">
-                        Aby analizator odświeżał się samoczynnie z każdym nowym losowaniem (14:00 i 22:00), możesz aktualizować <code class="text-gold-300">mapa_multipasko.json</code> przez GitHub Actions / skrypt albo wkleić tutaj świeży wycinek z <code class="text-sky-300">multipasko.pl/mapy/multi-lotek/</code>.
+                        Wgraj plik <code class="text-gold-300">.csv</code> z mapą (np. wiersze z datą/godziną i liczbami <code class="text-sky-300">1–80</code> oddzielone przecinkiem lub średnikiem) albo wklej zawartość CSV poniżej — algorytm od razu wszystko przeliczy.
                     </p>
 
                     <div class="flex flex-wrap gap-2">
-                        <label class="flex-1 min-w-[160px] flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-gold-500/35 text-gold-300 font-semibold text-xs cursor-pointer transition">
-                            <i class="fa-solid fa-file-arrow-up"></i>
-                            <span>Wgraj mapa_multipasko.json</span>
-                            <input type="file" accept=".json,text/plain" onchange="handleMapFileUpload(event)" class="hidden">
+                        <label class="flex-1 min-w-[170px] flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-gold-500/35 text-gold-300 font-semibold text-xs cursor-pointer transition">
+                            <i class="fa-solid fa-file-csv"></i>
+                            <span>Wgraj plik mapy (.csv / .json)</span>
+                            <input type="file" accept=".csv,.json,.txt,text/csv,application/json" onchange="handleMapFileUpload(event)" class="hidden">
                         </label>
 
                         <button onclick="resetMapAnalyzerSample()" class="py-2 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 border border-white/10 text-slate-300 text-xs font-semibold transition">
@@ -618,13 +618,13 @@
 
                     <div>
                         <label for="mapRawPasteInput" class="text-xs font-semibold text-slate-300 block mb-1.5">
-                            Wklej dane / wiersze mapy z multipasko.pl/mapy/multi-lotek/
+                            Wklej tutaj dane CSV lub wiersze z mapy liczbowej
                         </label>
-                        <textarea id="mapRawPasteInput" rows="4" placeholder="Np. 2026-12-05 14:00: 1, 5, 7, 8, 10, 23, 41, 45, 46, 49, 55, 60, 61, 63, 74, 75, 76, 78, 79, 80&#10;lub wklej skopiowany blok z mapy liczbowej..." class="w-full bg-navy-950 border border-white/15 rounded-xl p-3 text-xs font-mono text-white focus:outline-none focus:border-gold-400"></textarea>
+                        <textarea id="mapRawPasteInput" rows="4" placeholder="Np.&#10;2026-12-05,14:00,1,5,7,8,10,23,41,45,46,49,55,60,61,63,74,75,76,78,79,80&#10;2026-12-04;22:00;1;9;15;19;22;24;27;36;43;46;49;50;51;57;61;64;65;74;75;78" class="w-full bg-navy-950 border border-white/15 rounded-xl p-3 text-xs font-mono text-white focus:outline-none focus:border-gold-400"></textarea>
                     </div>
 
                     <button onclick="applyPastedMapData()" class="w-full py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-xs sm:text-sm transition active:scale-95">
-                        <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Zastosuj Dane Mapy i Przelicz AI
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Zastosuj CSV i Przelicz AI
                     </button>
                 </div>
 
@@ -842,7 +842,7 @@
                 <i class="fa-solid fa-sleigh text-amber-300"></i>
                 <span><strong>Nota statystyczna:</strong> Gry liczbowe mają charakter losowy. Silnik służy wyłącznie do analizy statystycznej i edukacyjnej.</span>
             </div>
-            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine v4.5 • Independent Map AI Analyzer</span>
+            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine v4.6 • CSV + Independent Map AI</span>
         </div>
     </footer>
 
@@ -947,39 +947,81 @@
                 if (nums.length < 6) return;
                 const dateStr = item.date || new Date().toISOString().split('T')[0];
                 const timeStr = item.time === '14:00' ? '14:00' : '22:00';
-                const key = `${dateStr}-${timeStr}-${idx}`;
-                byKey.set(`${dateStr}-${timeStr}`, { id: key, date: dateStr, time: timeStr, numbers: nums.slice(0, 20) });
+                byKey.set(`${dateStr}-${timeStr}`, {
+                    id: item.id || `${dateStr}-${timeStr}-${idx}`,
+                    date: dateStr,
+                    time: timeStr,
+                    numbers: nums.slice(0, 20)
+                });
             });
             return Array.from(byKey.values()).sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
         }
 
-        function parseRawMapText(rawText) {
-            const lines = (rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        function parseCsvMapText(rawText) {
+            const lines = (rawText || '')
+                .split(/\r?\n/)
+                .map(l => l.trim())
+                .filter(Boolean);
+
             const parsed = [];
             let currentDate = new Date().toISOString().split('T')[0];
+            let fallbackIdx = 0;
 
             for (const line of lines) {
-                const dMatch = line.match(/\b(\d{4}-\d{2}-\d{2}|\d{2}[./-]\d{2}[./-]\d{4})\b/);
-                if (dMatch) {
-                    const rawD = dMatch[1];
-                    if (/^\d{2}[./-]\d{2}[./-]\d{4}$/.test(rawD)) {
-                        const [dd, mm, yyyy] = rawD.split(/[./-]/);
-                        currentDate = `${yyyy}-${mm}-${dd}`;
-                    } else {
-                        currentDate = rawD;
+                const cells = line.split(/[;,|\t]+/).map(c => c.replace(/^["']|["']$/g, '').trim()).filter(Boolean);
+                if (!cells.length) continue;
+
+                let lineDate = null;
+                let lineTime = null;
+                const nums = [];
+
+                for (const cell of cells) {
+                    const isoMatch = cell.match(/^(\d{4}-\d{2}-\d{2})$/);
+                    const plMatch = cell.match(/^(\d{2})[./-](\d{2})[./-](\d{4})$/);
+                    if (isoMatch) {
+                        lineDate = isoMatch[1];
+                        continue;
+                    }
+                    if (plMatch) {
+                        lineDate = `${plMatch[3]}-${plMatch[2]}-${plMatch[1]}`;
+                        continue;
+                    }
+                    if (/^(14:00|22:00)$/.test(cell)) {
+                        lineTime = cell;
+                        continue;
+                    }
+                    if (/^\d{1,2}:\d{2}$/.test(cell)) {
+                        continue;
+                    }
+
+                    const foundInts = cell.match(/\b\d{1,2}\b/g) || [];
+                    for (const tok of foundInts) {
+                        const val = Number(tok);
+                        if (Number.isInteger(val) && val >= 1 && val <= 80 && !nums.includes(val)) {
+                            nums.push(val);
+                        }
                     }
                 }
-                const tMatch = line.match(/\b(14:00|22:00)\b/);
-                const timeStr = tMatch ? tMatch[1] : '22:00';
-                const cleaned = line
-                    .replace(/\b(\d{4}-\d{2}-\d{2}|\d{2}[./-]\d{2}[./-]\d{4})\b/g, ' ')
-                    .replace(/\b\d{1,2}:\d{2}\b/g, ' ');
-                const nums = Array.from(new Set((cleaned.match(/\b\d{1,2}\b/g) || []).map(Number).filter(n => n >= 1 && n <= 80))).sort((a, b) => a - b);
+
                 if (nums.length >= 6) {
-                    parsed.push({ date: currentDate, time: timeStr, numbers: nums.slice(0, 20) });
+                    if (lineDate) {
+                        currentDate = lineDate;
+                    }
+                    const effectiveTime = lineTime || (fallbackIdx % 2 === 0 ? '22:00' : '14:00');
+                    fallbackIdx++;
+                    parsed.push({
+                        date: currentDate,
+                        time: effectiveTime,
+                        numbers: nums.slice(0, 20).sort((a, b) => a - b)
+                    });
                 }
             }
+
             return normalizeMapDrawArray(parsed);
+        }
+
+        function parseRawMapText(rawText) {
+            return parseCsvMapText(rawText);
         }
 
         /* ==================== NIEZALEŻNY SILNIK AI ANALIZATORA MAP ==================== */
@@ -989,7 +1031,6 @@
             const nDraws = rows.length;
             const chrono = [...rows].reverse();
 
-            // 1. Statystyki częstości i nieobecności w danych mapy
             const freq = new Array(maxNum + 1).fill(0);
             const gap = new Array(maxNum + 1).fill(nDraws);
             rows.forEach((draw, idx) => {
@@ -999,11 +1040,9 @@
                 }
             });
 
-            // 2. Sieć neuronowa MLP na oknach mapy (waga 30%)
             const seed = computeDatasetSeed(chrono, 'MAP_MULTIPASKO_INDEPENDENT');
             const mlpRaw = trainAndPredictMLP(chrono, maxNum, seed, 36, 18);
 
-            // 3. Łańcuchy Markowa II rzędu + bliskość w siatce mapy 10x8 (waga 25%)
             const stride = maxNum + 1;
             const trans = new Float32Array(stride * stride);
             for (let t = 0; t < chrono.length - 1; t++) {
@@ -1025,7 +1064,6 @@
                 for (const a of last1) mScore += 0.75 * (trans[a * stride + n] / ((freq[a] * 20) || 1));
                 for (const a of last2) mScore += 0.25 * (trans[a * stride + n] / ((freq[a] * 20) || 1));
 
-                // Premia za sąsiedztwo na mapie z liczbami z ostatniego losowania
                 const gn = gridCoords(n);
                 let neighborAffinity = 0;
                 for (const a of last1) {
@@ -1036,7 +1074,6 @@
                 markovSpatialRaw[n] = mScore * 0.7 + (neighborAffinity / 10) * 0.3;
             }
 
-            // 4. Model przestrzenny 2D (gęstość i równowaga stref na mapie 10x8) (waga 20%)
             const spatial2DRaw = new Array(maxNum + 1).fill(0);
             const rowHeat = new Array(8).fill(0);
             const colHeat = new Array(10).fill(0);
@@ -1054,7 +1091,6 @@
                 spatial2DRaw[n] = heat2D * 0.7 + reversionBoost * 0.3;
             }
 
-            // 5. Bayes + Extra Trees + k-NN podobieństwa map (waga 25%)
             const bayesEtKnnRaw = new Array(maxNum + 1).fill(0);
             const lastSet = new Set(last1);
             const simScores = chrono.slice(0, -1).map((d, idx) => {
@@ -1075,7 +1111,6 @@
                 bayesEtKnnRaw[n] = posterior * 0.4 + etProxy * 0.3 + (knnBoost[n] / maxKnn) * 0.3;
             }
 
-            // Łączna normalizacja Bordy i suma wag AI w jedną logiczną całość
             const bMlp = getBordaData(mlpRaw, maxNum);
             const bMarkov = getBordaData(markovSpatialRaw, maxNum);
             const bSpatial = getBordaData(spatial2DRaw, maxNum);
@@ -1119,7 +1154,6 @@
             const now = new Date();
             document.getElementById('mapLastRefreshBadge').textContent = now.toTimeString().slice(0, 8);
 
-            // 6 najbardziej prawdopodobnych liczb
             const ballsContainer = document.getElementById('mapTop6BallsContainer');
             ballsContainer.innerHTML = '';
             top6.forEach((num, idx) => {
@@ -1141,7 +1175,6 @@
                 ballsContainer.appendChild(card);
             });
 
-            // 4 karty podsumowujące zsumowane modele AI
             const summaryGrid = document.getElementById('mapAiModelsSummary');
             summaryGrid.innerHTML = `
                 <div class="bg-navy-950/75 p-3 rounded-xl border border-white/5">
@@ -1174,7 +1207,6 @@
                 </div>
             `;
 
-            // Siatka 1-80
             const grid80 = document.getElementById('mapSpatialGrid80');
             grid80.innerHTML = '';
             const sortedByNum = [...candidates].sort((a, b) => a.number - b.number);
@@ -1195,7 +1227,6 @@
                 grid80.appendChild(cell);
             });
 
-            // Tabela Top 12
             const tbody = document.getElementById('mapAiTableBody');
             tbody.innerHTML = '';
             candidates.slice(0, 12).forEach((item, idx) => {
@@ -1240,17 +1271,17 @@
 
         function applyPastedMapData() {
             const raw = document.getElementById('mapRawPasteInput')?.value || '';
-            const parsed = parseRawMapText(raw);
+            const parsed = parseCsvMapText(raw);
             if (!parsed.length) {
-                return showToast('Nie wykryto poprawnych liczb (1–80) w wklejonym tekście mapy.', 'error');
+                return showToast('Nie wykryto poprawnych wierszy CSV z liczbami (1–80).', 'error');
             }
             const merged = normalizeMapDrawArray([...parsed, ...STATE.mapDraws]);
             STATE.mapDraws = merged;
-            STATE.mapSourceLabel = 'Wklejone dane mapy z multipasko.pl/mapy/multi-lotek/';
+            STATE.mapSourceLabel = `Wklejone dane CSV mapy (${parsed.length} wierszy wczytanych)`;
             saveMapDrawsToStorage(merged);
             document.getElementById('mapRawPasteInput').value = '';
             renderMapAnalyzerTab();
-            showToast(`Zaktualizowano mapę (${merged.length} wpisów) i wyznaczono Top 6 AI.`, 'success');
+            showToast(`Wczytano CSV (${merged.length} wpisów mapy) i przeliczono Top 6 AI.`, 'success');
         }
 
         function handleMapFileUpload(event) {
@@ -1260,18 +1291,25 @@
             reader.onload = (e) => {
                 const text = String(e.target?.result || '');
                 let parsed = [];
-                try {
-                    const json = JSON.parse(text);
-                    if (Array.isArray(json)) parsed = normalizeMapDrawArray(json);
-                } catch (_) {
-                    parsed = parseRawMapText(text);
+                if (file.name.toLowerCase().endsWith('.json')) {
+                    try {
+                        const json = JSON.parse(text);
+                        if (Array.isArray(json)) parsed = normalizeMapDrawArray(json);
+                    } catch (_) {}
                 }
-                if (!parsed.length) return showToast('Nie udało się odczytać danych mapy z pliku.', 'error');
+                if (!parsed.length) {
+                    parsed = parseCsvMapText(text);
+                }
+                if (!parsed.length) {
+                    event.target.value = '';
+                    return showToast('Nie udało się odczytać poprawnych liczb (1–80) z pliku.', 'error');
+                }
                 STATE.mapDraws = parsed;
-                STATE.mapSourceLabel = `Plik mapy: ${file.name}`;
+                STATE.mapSourceLabel = `Plik CSV/mapy: ${file.name}`;
                 saveMapDrawsToStorage(parsed);
                 renderMapAnalyzerTab();
-                showToast(`Załadowano ${parsed.length} wpisów mapy do niezależnego analizatora AI.`, 'success');
+                showToast(`Załadowano ${parsed.length} wpisów z ${file.name} i przeliczono AI.`, 'success');
+                event.target.value = '';
             };
             reader.readAsText(file, 'utf-8');
         }
