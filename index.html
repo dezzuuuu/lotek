@@ -20,13 +20,13 @@
                     },
                     colors: {
                         navy: {
-                            950: '#070D19',
-                            900: '#0D172A',
-                            800: '#1A2740',
-                            700: '#273859',
+                            950: '#070E1D',
+                            900: '#0E1930',
+                            800: '#1B2B4B',
+                            700: '#293E69',
                         },
                         gold: {
-                            400: '#FCD34D',
+                            400: '#FDE047',
                             500: '#F59E0B',
                             600: '#D97706',
                         }
@@ -37,49 +37,108 @@
     </script>
     <style>
         body {
-            background-color: #070D19;
+            background-color: #070E1D;
             color: #F8FAFC;
             background-image: 
-                radial-gradient(at 12% 0%, rgba(245, 158, 11, 0.14) 0px, transparent 52%),
-                radial-gradient(at 88% 8%, rgba(20, 83, 45, 0.24) 0px, transparent 50%),
-                radial-gradient(at 50% 25%, rgba(127, 29, 29, 0.12) 0px, transparent 58%),
-                linear-gradient(180deg, #091120 0%, #070D19 55%, #060A14 100%);
+                radial-gradient(at 15% 5%, rgba(245, 158, 11, 0.20) 0px, transparent 52%),
+                radial-gradient(at 85% 10%, rgba(22, 101, 52, 0.28) 0px, transparent 52%),
+                radial-gradient(at 50% 22%, rgba(153, 27, 27, 0.18) 0px, transparent 58%),
+                radial-gradient(at 20% 75%, rgba(30, 64, 175, 0.18) 0px, transparent 55%),
+                linear-gradient(180deg, #0B152B 0%, #070E1D 55%, #050914 100%);
             overflow-x: hidden;
         }
 
-        /* Delikatny, nastrojowy śnieg */
-        #snowLayer {
+        /* Tło z gwiazdkami, śniegiem i przelatującymi saniami */
+        #festiveBackdrop {
             position: fixed;
             inset: 0;
             pointer-events: none;
-            z-index: 25;
+            z-index: 20;
             overflow: hidden;
             transition: opacity 0.35s ease;
         }
-        #snowLayer.snow-hidden {
+        #festiveBackdrop.effects-hidden {
             opacity: 0;
         }
+
+        .star-twinkle {
+            position: absolute;
+            border-radius: 9999px;
+            background: #FEF9C3;
+            box-shadow: 0 0 8px rgba(254, 249, 195, 0.75);
+            animation: starPulse 3.5s infinite ease-in-out;
+        }
+        @keyframes starPulse {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 0.9; transform: scale(1.25); }
+        }
+
         .snowflake {
             position: absolute;
-            top: -12px;
+            top: -14px;
             border-radius: 9999px;
-            background: radial-gradient(circle at 30% 30%, #FFFBEB, #FDE68A 45%, rgba(255,255,255,0.65) 85%, transparent);
-            box-shadow: 0 0 8px rgba(253, 230, 138, 0.35);
+            background: radial-gradient(circle at 30% 30%, #FFFFFF, #FEF3C7 55%, rgba(255,255,255,0.65) 88%, transparent);
+            box-shadow: 0 0 9px rgba(254, 243, 199, 0.45);
             animation-name: snowfall, snowsway;
             animation-timing-function: linear, ease-in-out;
             animation-iteration-count: infinite, infinite;
             animation-direction: normal, alternate;
         }
         @keyframes snowfall {
-            0% { transform: translateY(-16px); }
-            100% { transform: translateY(105vh); }
+            0% { transform: translateY(-18px); }
+            100% { transform: translateY(106vh); }
         }
         @keyframes snowsway {
-            0% { margin-left: -18px; }
-            100% { margin-left: 18px; }
+            0% { margin-left: -24px; }
+            100% { margin-left: 24px; }
         }
 
-        /* Ciepła świąteczna girlanda lampek */
+        /* Przelatujące sanie z reniferami w tle */
+        .sleigh-flyby {
+            position: fixed;
+            top: 18%;
+            left: -340px;
+            width: 310px;
+            height: 76px;
+            pointer-events: none;
+            z-index: 22;
+            opacity: 0;
+            filter: drop-shadow(0 0 14px rgba(253, 224, 71, 0.38));
+            animation: sleighAcross 18s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+        }
+        .sleigh-bob {
+            width: 100%;
+            height: 100%;
+            animation: sleighBob 1.9s ease-in-out infinite alternate;
+        }
+        @keyframes sleighAcross {
+            0% {
+                left: -340px;
+                top: 20%;
+                opacity: 0;
+            }
+            8% {
+                opacity: 0.72;
+            }
+            50% {
+                top: 14%;
+                opacity: 0.78;
+            }
+            92% {
+                opacity: 0.72;
+            }
+            100% {
+                left: calc(100vw + 360px);
+                top: 19%;
+                opacity: 0;
+            }
+        }
+        @keyframes sleighBob {
+            0% { transform: translateY(-4px) rotate(-2deg); }
+            100% { transform: translateY(5px) rotate(2deg); }
+        }
+
+        /* Żywa, ciepła świąteczna girlanda lampek */
         .holiday-lights {
             display: flex;
             justify-content: space-around;
@@ -89,30 +148,30 @@
             user-select: none;
         }
         .holiday-bulb {
-            width: 7px;
-            height: 10px;
+            width: 8px;
+            height: 11px;
             border-radius: 50% 50% 45% 45%;
             position: relative;
-            animation: bulbTwinkle 3.2s infinite ease-in-out;
+            animation: bulbTwinkle 2.2s infinite ease-in-out;
         }
         .holiday-bulb::before {
             content: "";
             position: absolute;
             top: -3px;
-            left: 1.5px;
+            left: 2px;
             width: 4px;
             height: 3px;
-            background: #3F3F46;
+            background: #52525B;
             border-radius: 1px;
         }
-        .bulb-warm-gold { background: #FCD34D; box-shadow: 0 0 11px rgba(252, 211, 77, 0.65); animation-delay: 0s; }
-        .bulb-cranberry { background: #F87171; box-shadow: 0 0 11px rgba(248, 113, 113, 0.55); animation-delay: 0.6s; }
-        .bulb-pine { background: #4ADE80; box-shadow: 0 0 11px rgba(74, 222, 128, 0.5); animation-delay: 1.2s; }
-        .bulb-champagne { background: #FDE68A; box-shadow: 0 0 11px rgba(253, 230, 138, 0.6); animation-delay: 1.8s; }
+        .bulb-warm-gold { background: #FDE047; box-shadow: 0 0 13px rgba(253, 224, 71, 0.85); animation-delay: 0s; }
+        .bulb-cranberry { background: #FB7185; box-shadow: 0 0 13px rgba(251, 113, 133, 0.75); animation-delay: 0.45s; }
+        .bulb-pine { background: #4ADE80; box-shadow: 0 0 13px rgba(74, 222, 128, 0.75); animation-delay: 0.9s; }
+        .bulb-champagne { background: #FDBA74; box-shadow: 0 0 13px rgba(253, 186, 116, 0.8); animation-delay: 1.35s; }
 
         @keyframes bulbTwinkle {
-            0%, 100% { opacity: 0.42; transform: scale(0.94); }
-            50% { opacity: 0.96; transform: scale(1.08); }
+            0%, 100% { opacity: 0.45; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.16); }
         }
 
         /* Przyklejany pasek zakładek przy przewijaniu */
@@ -120,26 +179,26 @@
             position: sticky;
             top: var(--header-height, 96px);
             z-index: 35;
-            background: rgba(9, 17, 32, 0.9);
+            background: linear-gradient(90deg, rgba(15, 25, 48, 0.94), rgba(24, 34, 52, 0.94), rgba(15, 36, 36, 0.94));
             backdrop-filter: blur(14px);
-            border: 1px solid rgba(252, 211, 77, 0.16);
-            box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.75);
+            border: 1px solid rgba(253, 224, 71, 0.24);
+            box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.8), 0 0 18px rgba(245, 158, 11, 0.12);
         }
 
         .glass-card {
-            background: linear-gradient(160deg, rgba(16, 26, 46, 0.9), rgba(11, 18, 34, 0.92));
+            background: linear-gradient(155deg, rgba(19, 31, 56, 0.92), rgba(12, 20, 38, 0.94));
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(253, 230, 138, 0.12);
-            box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(254, 243, 199, 0.06);
+            border: 1px solid rgba(253, 224, 71, 0.16);
+            box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(254, 249, 195, 0.09);
         }
         .holiday-hero-card {
-            background: linear-gradient(155deg, rgba(24, 30, 48, 0.92), rgba(13, 24, 38, 0.92) 60%, rgba(20, 39, 32, 0.85));
-            border-color: rgba(252, 211, 77, 0.28);
-            box-shadow: 0 16px 38px -14px rgba(0, 0, 0, 0.75), 0 0 32px rgba(245, 158, 11, 0.09);
+            background: linear-gradient(145deg, rgba(38, 28, 36, 0.92), rgba(15, 29, 46, 0.93) 52%, rgba(16, 44, 34, 0.9));
+            border-color: rgba(253, 224, 71, 0.36);
+            box-shadow: 0 18px 42px -14px rgba(0, 0, 0, 0.8), 0 0 36px rgba(245, 158, 11, 0.14);
         }
         .lotto-ball-gold {
-            background: radial-gradient(circle at 30% 28%, #FEF9C3, #F59E0B 58%, #92400E 100%);
-            box-shadow: 0 8px 22px rgba(245, 158, 11, 0.34), 0 0 14px rgba(253, 230, 138, 0.22), inset 0 -3px 6px rgba(69, 26, 3, 0.45);
+            background: radial-gradient(circle at 30% 28%, #FEF9C3, #F59E0B 56%, #92400E 100%);
+            box-shadow: 0 10px 24px rgba(245, 158, 11, 0.42), 0 0 16px rgba(253, 224, 71, 0.3), inset 0 -3px 6px rgba(69, 26, 3, 0.45);
             color: #111827;
             text-shadow: 0 1px 1px rgba(255,255,255,0.45);
         }
@@ -149,7 +208,7 @@
         }
         .lotto-ball-small-gold {
             background: radial-gradient(circle at 30% 30%, #FEF08A, #D97706 75%, #78350F 100%);
-            box-shadow: 0 3px 10px rgba(245, 158, 11, 0.4);
+            box-shadow: 0 3px 10px rgba(245, 158, 11, 0.45);
             color: #111827;
         }
         .lotto-ball-small-gray {
@@ -159,17 +218,17 @@
             opacity: 0.78;
         }
         ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #070D19; }
+        ::-webkit-scrollbar-track { background: #070E1D; }
         ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #F59E0B; }
         @keyframes pulse-glow {
-            0%, 100% { box-shadow: 0 0 16px rgba(245, 158, 11, 0.25), 0 0 8px rgba(253, 230, 138, 0.14); }
-            50% { box-shadow: 0 0 26px rgba(251, 191, 36, 0.48), 0 0 14px rgba(254, 249, 195, 0.28); }
+            0%, 100% { box-shadow: 0 0 18px rgba(245, 158, 11, 0.32), 0 0 10px rgba(253, 224, 71, 0.18); }
+            50% { box-shadow: 0 0 32px rgba(253, 224, 71, 0.6), 0 0 16px rgba(251, 113, 133, 0.22); }
         }
-        .animate-glow { animation: pulse-glow 3.6s infinite ease-in-out; }
+        .animate-glow { animation: pulse-glow 3.2s infinite ease-in-out; }
 
         @media (prefers-reduced-motion: reduce) {
-            .snowflake, .holiday-bulb, .animate-glow {
+            .snowflake, .holiday-bulb, .animate-glow, .sleigh-flyby, .sleigh-bob, .star-twinkle {
                 animation: none !important;
             }
         }
@@ -177,13 +236,58 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-gold-500 selection:text-navy-950">
 
-    <!-- Animowane tło ze spadającymi płatkami śniegu -->
-    <div id="snowLayer" aria-hidden="true"></div>
+    <!-- Świąteczne tło: gwiazdki, dużo śniegu oraz przelatujące sanie z reniferami -->
+    <div id="festiveBackdrop" aria-hidden="true">
+        <div id="starsContainer"></div>
+        <div id="snowContainer"></div>
+
+        <div class="sleigh-flyby">
+            <div class="sleigh-bob">
+                <svg viewBox="0 0 320 82" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                    <!-- Złota smuga magicznego pyłu -->
+                    <path d="M8 58 Q 55 50 96 54" stroke="#FDE047" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round" opacity="0.7"/>
+                    <circle cx="24" cy="46" r="2.2" fill="#FEF08A" opacity="0.85"/>
+                    <circle cx="48" cy="62" r="1.7" fill="#FDE047" opacity="0.7"/>
+                    <circle cx="72" cy="44" r="2.4" fill="#FFFFFF" opacity="0.8"/>
+
+                    <!-- Sanie -->
+                    <path d="M98 56 H 166 C 174 56 179 50 181 42" stroke="#FDE047" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M110 56 V 63 M 156 56 V 63" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M104 34 H 164 L 156 51 H 116 C 107 51 104 43 104 34 Z" fill="#DC2626" stroke="#FDE047" stroke-width="1.6"/>
+                    <!-- Mikołaj / worek -->
+                    <circle cx="122" cy="29" r="7" fill="#F59E0B"/>
+                    <circle cx="144" cy="26" r="6" fill="#FEF3C7"/>
+                    <path d="M138 22 L 146 15 L 151 22 Z" fill="#DC2626"/>
+
+                    <!-- Lejce -->
+                    <path d="M162 36 L 208 33 L 258 31" stroke="#FDE68A" stroke-width="1.1" stroke-dasharray="3 2" opacity="0.75"/>
+
+                    <!-- Renifer 1 (bliżej sań) -->
+                    <g transform="translate(198, 22)">
+                        <ellipse cx="14" cy="18" rx="11" ry="6.5" fill="#D97706"/>
+                        <path d="M23 15 L 30 9 L 33 12 L 26 19 Z" fill="#D97706"/>
+                        <circle cx="33.5" cy="10.5" r="2.1" fill="#FB7185"/>
+                        <path d="M27 9 L 25 3 M27 6 L 30 3 M29 10 L 32 5" stroke="#FEF08A" stroke-width="1.4" stroke-linecap="round"/>
+                        <path d="M7 23 L 4 32 M11 24 L 10 32 M19 23 L 22 32 M22 23 L 25 32" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- Renifer 2 (prowadzący) -->
+                    <g transform="translate(254, 18)">
+                        <ellipse cx="14" cy="18" rx="11" ry="6.5" fill="#F59E0B"/>
+                        <path d="M23 15 L 30 9 L 33 12 L 26 19 Z" fill="#F59E0B"/>
+                        <circle cx="33.5" cy="10.5" r="2.3" fill="#EF4444"/>
+                        <path d="M27 9 L 25 3 M27 6 L 30 3 M29 10 L 32 5" stroke="#FEF9C3" stroke-width="1.5" stroke-linecap="round"/>
+                        <path d="M7 23 L 4 32 M11 24 L 10 32 M19 23 L 22 32 M22 23 L 25 32" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/>
+                    </g>
+                </svg>
+            </div>
+        </div>
+    </div>
 
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
     <!-- Header -->
-    <header id="mainHeader" class="border-b border-amber-200/10 bg-navy-950/90 sticky top-0 z-40 backdrop-blur-md">
+    <header id="mainHeader" class="border-b border-amber-200/15 bg-navy-950/90 sticky top-0 z-40 backdrop-blur-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2 flex flex-col md:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-xl lotto-ball-gold flex items-center justify-center font-extrabold text-xl tracking-tighter relative">
@@ -195,10 +299,10 @@
                         <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
                             Lotto<span class="text-gold-400">AI</span> Analytics
                         </h1>
-                        <span class="px-2.5 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-amber-500/15 text-amber-200 border border-amber-300/25 rounded-full flex items-center gap-1">
-                            <i class="fa-solid fa-tree text-emerald-400"></i> Klimat Świąteczny
+                        <span class="px-2.5 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-rose-500/20 text-rose-200 border border-rose-300/30 rounded-full flex items-center gap-1">
+                            <i class="fa-solid fa-sleigh text-amber-300"></i> Świąteczny Klimat
                         </span>
-                        <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 rounded-full flex items-center gap-1.5">
+                        <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full flex items-center gap-1.5">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
                             Auto-Sync Live
                         </span>
@@ -217,7 +321,7 @@
                     </button>
                 </div>
 
-                <button id="btnToggleSnow" onclick="toggleSnow()" title="Włącz lub wyłącz opady śniegu" class="px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 border border-amber-300/25 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+                <button id="btnToggleSnow" onclick="toggleSnow()" title="Włącz lub wyłącz świąteczne efekty, śnieg i sanie" class="px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 border border-amber-300/30 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
                     <i class="fa-regular fa-snowflake"></i>
                     <span id="snowLabel">Śnieg: ON</span>
                 </button>
@@ -323,7 +427,7 @@
 
             <!-- MAIN HERO: Wytypowana Szóstka -->
             <div class="glass-card holiday-hero-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
-                <div class="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
+                <div class="absolute top-0 right-0 p-4 opacity-15 pointer-events-none">
                     <i class="fa-solid fa-gifts text-8xl text-gold-300"></i>
                 </div>
 
@@ -453,7 +557,7 @@
 
             <!-- MAIN HERO: Konsensus Rady Modeli II (180 dni) -->
             <div class="glass-card holiday-hero-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
-                <div class="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
+                <div class="absolute top-0 right-0 p-4 opacity-15 pointer-events-none">
                     <i class="fa-solid fa-gifts text-8xl text-gold-300"></i>
                 </div>
 
@@ -674,15 +778,15 @@
 
     </main>
 
-    <footer class="border-t border-amber-200/10 bg-navy-950/90 mt-10 py-6 relative z-10">
+    <footer class="border-t border-amber-200/15 bg-navy-950/90 mt-10 py-6 relative z-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
             <div class="flex items-center gap-2">
-                <i class="fa-solid fa-snowflake text-amber-300"></i>
+                <i class="fa-solid fa-sleigh text-amber-300"></i>
                 <span>
                     <strong>Nota statystyczna:</strong> Gry liczbowe mają charakter losowy i każde losowanie jest zdarzeniem niezależnym. Silnik służy wyłącznie do analizy statystycznej i edukacyjnej.
                 </span>
             </div>
-            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine v3.5 • Warm Holiday Edition</span>
+            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine v3.6 • Festive Live Edition</span>
         </div>
     </footer>
 
@@ -715,23 +819,42 @@
             document.documentElement.style.setProperty('--header-height', `${Math.ceil(height) + 8}px`);
         }
 
-        function initSnowfall() {
-            const snowLayer = document.getElementById('snowLayer');
-            if (!snowLayer) return;
-            snowLayer.innerHTML = '';
+        function initFestiveEffects() {
+            const starsContainer = document.getElementById('starsContainer');
+            const snowContainer = document.getElementById('snowContainer');
+            if (!starsContainer || !snowContainer) return;
 
-            const flakeCount = 34;
-            const rng = createSeededRandom(20261205);
+            starsContainer.innerHTML = '';
+            snowContainer.innerHTML = '';
 
+            const rng = createSeededRandom(20261224);
+
+            // Migoczące gwiazdki na nocnym niebie
+            for (let s = 0; s < 28; s++) {
+                const star = document.createElement('span');
+                star.className = 'star-twinkle';
+                const sSize = (1.5 + rng() * 2.5).toFixed(1);
+                star.style.width = `${sSize}px`;
+                star.style.height = `${sSize}px`;
+                star.style.top = `${(rng() * 68).toFixed(1)}%`;
+                star.style.left = `${(rng() * 100).toFixed(1)}%`;
+                star.style.animationDuration = `${(2.4 + rng() * 3.5).toFixed(2)}s`;
+                star.style.animationDelay = `${(-rng() * 5).toFixed(2)}s`;
+                starsContainer.appendChild(star);
+            }
+
+            // Więcej płatków śniegu o zróżnicowanej wielkości i prędkości
+            const flakeCount = 72;
             for (let i = 0; i < flakeCount; i++) {
                 const flake = document.createElement('span');
                 flake.className = 'snowflake';
-                const size = (2.2 + rng() * 3.8).toFixed(1);
+                const isLarge = i % 6 === 0;
+                const size = isLarge ? (5.2 + rng() * 3.4).toFixed(1) : (2.2 + rng() * 3.4).toFixed(1);
                 const leftPct = (rng() * 100).toFixed(2);
-                const fallDur = (10 + rng() * 12).toFixed(2);
-                const swayDur = (3.4 + rng() * 3.8).toFixed(2);
+                const fallDur = isLarge ? (7.5 + rng() * 7).toFixed(2) : (9.5 + rng() * 11).toFixed(2);
+                const swayDur = (2.6 + rng() * 3.4).toFixed(2);
                 const fallDelay = (-rng() * 18).toFixed(2);
-                const opacity = (0.25 + rng() * 0.42).toFixed(2);
+                const opacity = isLarge ? (0.45 + rng() * 0.45).toFixed(2) : (0.3 + rng() * 0.45).toFixed(2);
 
                 flake.style.width = `${size}px`;
                 flake.style.height = `${size}px`;
@@ -739,16 +862,16 @@
                 flake.style.opacity = opacity;
                 flake.style.animationDuration = `${fallDur}s, ${swayDur}s`;
                 flake.style.animationDelay = `${fallDelay}s, ${fallDelay}s`;
-                snowLayer.appendChild(flake);
+                snowContainer.appendChild(flake);
             }
         }
 
         function toggleSnow() {
             STATE.snowEnabled = !STATE.snowEnabled;
-            const snowLayer = document.getElementById('snowLayer');
+            const backdrop = document.getElementById('festiveBackdrop');
             const label = document.getElementById('snowLabel');
-            if (snowLayer) {
-                snowLayer.classList.toggle('snow-hidden', !STATE.snowEnabled);
+            if (backdrop) {
+                backdrop.classList.toggle('effects-hidden', !STATE.snowEnabled);
             }
             if (label) {
                 label.textContent = STATE.snowEnabled ? 'Śnieg: ON' : 'Śnieg: OFF';
@@ -765,7 +888,7 @@
             };
             const icons = {
                 success: 'fa-circle-check text-emerald-400',
-                info: 'fa-snowflake text-amber-200',
+                info: 'fa-sleigh text-amber-300',
                 error: 'fa-triangle-exclamation text-rose-400'
             };
 
@@ -1221,7 +1344,7 @@
                         label: 'Punkty Rady Modeli II (180d)',
                         data: top10.map(item => Number(item.totalBorda.toFixed(1))),
                         backgroundColor: top10.map((_, idx) => idx < 6 ? 'rgba(245, 158, 11, 0.85)' : 'rgba(56, 189, 248, 0.55)'),
-                        borderColor: top10.map((_, idx) => idx < 6 ? '#FCD34D' : '#7DD3FC'),
+                        borderColor: top10.map((_, idx) => idx < 6 ? '#FDE047' : '#7DD3FC'),
                         borderWidth: 1,
                         borderRadius: 6
                     }]
@@ -1232,8 +1355,8 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: '#0D172A',
-                            titleColor: '#FCD34D',
+                            backgroundColor: '#0E1930',
+                            titleColor: '#FDE047',
                             bodyColor: '#F8FAFC',
                             borderColor: 'rgba(255,255,255,0.1)',
                             borderWidth: 1
@@ -1785,7 +1908,7 @@
                         label: 'Punkty Rady Modeli (Borda)',
                         data: top10.map(item => Number(item.totalBorda.toFixed(1))),
                         backgroundColor: top10.map((_, idx) => idx < 6 ? 'rgba(245, 158, 11, 0.85)' : 'rgba(56, 189, 248, 0.55)'),
-                        borderColor: top10.map((_, idx) => idx < 6 ? '#FCD34D' : '#7DD3FC'),
+                        borderColor: top10.map((_, idx) => idx < 6 ? '#FDE047' : '#7DD3FC'),
                         borderWidth: 1,
                         borderRadius: 6
                     }]
@@ -1796,8 +1919,8 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: '#0D172A',
-                            titleColor: '#FCD34D',
+                            backgroundColor: '#0E1930',
+                            titleColor: '#FDE047',
                             bodyColor: '#F8FAFC',
                             borderColor: 'rgba(255,255,255,0.1)',
                             borderWidth: 1
@@ -2086,7 +2209,7 @@
         window.addEventListener('resize', syncStickyHeaderOffset);
 
         window.addEventListener('DOMContentLoaded', () => {
-            initSnowfall();
+            initFestiveEffects();
             syncStickyHeaderOffset();
             document.getElementById('manualDate').value = new Date().toISOString().split('T')[0];
             updateDaysLabel(180);
