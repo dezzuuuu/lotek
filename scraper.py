@@ -14,6 +14,28 @@ MAX_DRAWS = 360
 TARGET_BACKFILL_DRAWS = 320
 
 
+def get_poland_now() -> datetime:
+    utc_now = datetime.now(timezone.utc)
+    year = utc_now.year
+    march_last = datetime(year, 3, 31, 1, 0, tzinfo=timezone.utc)
+    march_last -= timedelta(days=(march_last.weekday() + 1) % 7)
+    oct_last = datetime(year, 10, 31, 1, 0, tzinfo=timezone.utc)
+    oct_last -= timedelta(days=(oct_last.weekday() + 1) % 7)
+    offset = timedelta(hours=2) if march_last <= utc_now < oct_last else timedelta(hours=1)
+    return utc_now + offset
+
+
+def is_future_draw(iso_date: str, draw_time: str, now_pl: datetime) -> bool:
+    try:
+        hh, mm = map(int, draw_time.split(":"))
+        draw_dt = datetime.strptime(iso_date, "%Y-%m-%d").replace(
+            hour=hh, minute=mm, tzinfo=now_pl.tzinfo
+        )
+        return draw_dt > now_pl
+    except Exception:
+        return False
+
+
 def wczytaj_istniejaca_baze():
     if not os.path.exists(DATA_FILE):
         return []
@@ -30,6 +52,69 @@ def wczytaj_istniejaca_baze():
     except Exception as e:
         print(f"Nie udało się wczytać istniejącego {DATA_FILE}: {e}")
     return []
+
+
+def parsuj_tekst_awaryjnie(html_text: str, dzis_str: str, teraz_godz: int):
+    clean_text = re.sub(r"<[^>]+>", " ", html_text)
+    clean_text = re.sub(r"&nbsp;|&#160;", " ", clean_text)
+    clean_text = re.sub(r"\s+", " ", clean_text)
+
+    date_pattern = re.compile(r"\b(\d{2}\.\d{2}\.\d{4}|\d{4}-\d{2}-\d{2})\b")
+    matches = list(date_pattern.finditer(clean_text))
+    surowe = []
+
+    for idx, m in enumerate(matches):
+        raw_date = m.group(1)
+        chunk = clean_text[m.end():matches[idx + 1].start() if idx + 1 < len(matches) else len(clean_text)]
+        prefix_ctx = clean_text[max(0, m.start() - 45):m.start()]
+
+        if "." in raw_date:
+            dd, mm, yyyy = raw_date.split(".")
+            iso_date = f"{yyyy}-{mm}-{dd}"
+        else:
+            iso_date = raw_date
+
+        godz_match = re.search(r"\b(14:00|22:00)\b", chunk) or re.search(r"\b(14:00|22:00)\b", prefix_ctx)
+        cleaned_chunk = re.sub(r"\b(?:14:00|22:00)\b", " ", chunk)
+
+        nums = []
+        for tok in re.findall(r"\b\d{1,2}\b", cleaned_chunk):
+            val = int(tok)
+            if 1 <= val <= 80 and val not in nums:
+                nums.append(val)
+            if len(nums) == 20:
+                break
+
+        if len(nums) == 20:
+            surowe.append({
+                "date": iso_date,
+                "time": godz_match.group(1) if godz_match else None,
+                "status": "published",
+                "numbers": sorted(nums),
+            })
+
+    pogrupowane = {}
+    for wpis in surowe:
+        pogrupowane.setdefault(wpis["date"], []).append(wpis)
+
+    wyniki = []
+    for d in sorted(pogrupowane.keys(), reverse=True):
+        wpisy_dnia = pogrupowane[d]
+        if len(wpisy_dnia) >= 2:
+            if not wpisy_dnia[0]["time"]:
+                wpisy_dnia[0]["time"] = "22:00"
+            if not wpisy_dnia[1]["time"]:
+                wpisy_dnia[1]["time"] = "14:00"
+            wyniki.extend(wpisy_dnia[:2])
+        else:
+            jedyny = wpisy_dnia[0]
+            if not jedyny["time"]:
+                if d == dzis_str:
+                    jedyny["time"] = "22:00" if teraz_godz >= 22 else "14:00"
+                else:
+                    jedyny["time"] = "22:00" if d < "2012-06-11" else "14:00"
+            wyniki.append(jedyny)
+    return wyniki
 
 
 def parsuj_strone(html_text, dzis_str, teraz_godz):
@@ -58,10 +143,13 @@ def parsuj_strone(html_text, dzis_str, teraz_godz):
         cleaned = re.sub(r"\b(\d{4}-\d{2}-\d{2}|\d{2}[./-]\d{2}[./-]\d{4})\b", " ", text)
         cleaned = re.sub(r"\b\d{1,2}:\d{2}\b", " ", cleaned)
 
-        nums = [
-            int(n) for n in re.findall(r"\b\d{1,2}\b", cleaned)
-            if 1 <= int(n) <= 80
-        ]
+        nums = []
+        for n in re.findall(r"\b\d{1,2}\b", cleaned):
+            val = int(n)
+            if 1 <= val <= 80 and val not in nums:
+                nums.append(val)
+            if len(nums) == 40:
+                break
 
         if len(nums) >= 15:
             if len(nums) >= 38:
@@ -85,6 +173,9 @@ def parsuj_strone(html_text, dzis_str, teraz_godz):
                     "numbers": sorted(nums[:20])
                 })
 
+    if not surowe_wpisy:
+        return parsuj_tekst_awaryjnie(html_text, dzis_str, teraz_godz)
+
     pogrupowane = {}
     for wpis in surowe_wpisy:
         pogrupowane.setdefault(wpis["date"], []).append(wpis)
@@ -101,7 +192,10 @@ def parsuj_strone(html_text, dzis_str, teraz_godz):
         else:
             jedyny = wpisy_dnia[0]
             if not jedyny["time"]:
-                jedyny["time"] = "14:00" if (d == dzis_str and teraz_godz < 22) else "22:00"
+                if d == dzis_str:
+                    jedyny["time"] = "22:00" if teraz_godz >= 22 else "14:00"
+                else:
+                    jedyny["time"] = "22:00" if d < "2012-06-11" else "14:00"
             wyniki_strony.append(jedyny)
 
     return wyniki_strony
@@ -123,14 +217,12 @@ def wyciagnij_urle_archiwum(html_text):
             draw_id = int(m.group(1))
             numery_id.append((draw_id, full_url))
 
-    # Sortuj malejąco od najnowszych paczek archiwalnych
     numery_id.sort(key=lambda x: x[0], reverse=True)
     for _, u in numery_id:
         if u not in widziane:
             widziane.add(u)
             znalezione.append(u)
 
-    # Jeśli znaleziono ID (np. 17157), dołóż kolejne paczki co -100 w dół jako zapas
     if numery_id:
         max_id = numery_id[0][0]
         for step in range(1, MAX_ARCHIVE_PAGES + 1):
@@ -145,16 +237,16 @@ def wyciagnij_urle_archiwum(html_text):
 
 
 def pobierz_wyniki_14_22():
-    pl_tz = timezone(timedelta(hours=1))
-    teraz_pl = datetime.now(pl_tz)
+    teraz_pl = get_poland_now()
     dzis_str = teraz_pl.strftime("%Y-%m-%d")
 
     headers = {
         "User-Agent": (
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
             "AppleWebKit/537.36 (KHTML, like Gecko) "
-            "Chrome/124.0.0.0 Safari/537.36"
+            "Chrome/126.0.0.0 Safari/537.36"
         ),
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "pl-PL,pl;q=0.9,en;q=0.8",
         "Referer": "https://www.multipasko.pl/",
     }
@@ -162,12 +254,14 @@ def pobierz_wyniki_14_22():
     istniejace = wczytaj_istniejaca_baze()
     unikalne = {}
     for item in istniejace:
+        if is_future_draw(item["date"], item["time"], teraz_pl):
+            continue
         klucz = f"{item['date']}_{item['time']}"
         unikalne[klucz] = {
             "date": item["date"],
             "time": item["time"],
             "status": "published",
-            "numbers": sorted(item["numbers"])[:20]
+            "numbers": sorted(set(item["numbers"]))[:20]
         }
 
     print(f"Start: w bazie jest {len(unikalne)} opublikowanych losowań.")
@@ -179,6 +273,8 @@ def pobierz_wyniki_14_22():
             wpisy_main = parsuj_strone(resp_main.text, dzis_str, teraz_pl.hour)
             nowe_main = 0
             for item in wpisy_main:
+                if is_future_draw(item["date"], item["time"], teraz_pl):
+                    continue
                 klucz = f"{item['date']}_{item['time']}"
                 if klucz not in unikalne:
                     unikalne[klucz] = item
@@ -199,6 +295,8 @@ def pobierz_wyniki_14_22():
                 wpisy_arch = parsuj_strone(resp_arch.text, dzis_str, teraz_pl.hour)
                 nowe_arch = 0
                 for item in wpisy_arch:
+                    if is_future_draw(item["date"], item["time"], teraz_pl):
+                        continue
                     klucz = f"{item['date']}_{item['time']}"
                     if klucz not in unikalne:
                         unikalne[klucz] = item
