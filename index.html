@@ -3,12 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LottoAI Analytics | Rada Modeli & Głębokie Sieci Neuronowe</title>
+    <title>LottoAI Analytics — Pełne Archiwum od 1996</title>
+
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -20,294 +24,128 @@
                     },
                     colors: {
                         navy: {
-                            950: '#070E1D',
+                            950: '#070D19',
                             900: '#0E1930',
-                            800: '#1B2B4B',
-                            700: '#293E69',
+                            800: '#162447',
+                            700: '#1F3363',
                         },
                         gold: {
-                            400: '#FDE047',
+                            300: '#FEF08A',
+                            400: '#FACC15',
                             500: '#F59E0B',
                             600: '#D97706',
+                        }
+                    },
+                    animation: {
+                        'glow': 'glow 2.5s infinite alternate',
+                    },
+                    keyframes: {
+                        glow: {
+                            '0%': { boxShadow: '0 0 10px rgba(245, 158, 11, 0.35), 0 0 20px rgba(245, 158, 11, 0.15)' },
+                            '100%': { boxShadow: '0 0 18px rgba(250, 204, 21, 0.65), 0 0 36px rgba(245, 158, 11, 0.3)' },
                         }
                     }
                 }
             }
         }
     </script>
+
     <style>
+        :root {
+            --header-height: 92px;
+        }
+
         body {
-            background-color: #070E1D;
+            background-color: #070D19;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(245, 158, 11, 0.08), transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.07), transparent 45%);
             color: #F8FAFC;
-            background-image: 
-                radial-gradient(at 15% 5%, rgba(245, 158, 11, 0.20) 0px, transparent 52%),
-                radial-gradient(at 85% 10%, rgba(22, 101, 52, 0.28) 0px, transparent 52%),
-                radial-gradient(at 50% 22%, rgba(153, 27, 27, 0.18) 0px, transparent 58%),
-                radial-gradient(at 20% 75%, rgba(30, 64, 175, 0.18) 0px, transparent 55%),
-                linear-gradient(180deg, #0B152B 0%, #070E1D 55%, #050914 100%);
             overflow-x: hidden;
         }
 
-        /* Tło z gwiazdkami, śniegiem i przelatującymi saniami */
-        #festiveBackdrop {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 20;
-            overflow: hidden;
-            transition: opacity 0.35s ease;
-        }
-        #festiveBackdrop.effects-hidden {
-            opacity: 0;
+        .glass-card {
+            background: rgba(14, 25, 48, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
-        .star-twinkle {
-            position: absolute;
-            border-radius: 9999px;
-            background: #FEF9C3;
-            box-shadow: 0 0 8px rgba(254, 249, 195, 0.75);
-            animation: starPulse 3.5s infinite ease-in-out;
-        }
-        @keyframes starPulse {
-            0%, 100% { opacity: 0.2; transform: scale(0.8); }
-            50% { opacity: 0.9; transform: scale(1.25); }
+        .lotto-ball-gold {
+            background: radial-gradient(circle at 30% 30%, #FEF08A 0%, #FACC15 45%, #D97706 100%);
+            color: #070D19;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
         }
 
-        .snowflake {
-            position: absolute;
-            top: -14px;
-            border-radius: 9999px;
-            background: radial-gradient(circle at 30% 30%, #FFFFFF, #FEF3C7 55%, rgba(255,255,255,0.65) 88%, transparent);
-            box-shadow: 0 0 9px rgba(254, 243, 199, 0.45);
-            animation-name: snowfall, snowsway;
-            animation-timing-function: linear, ease-in-out;
-            animation-iteration-count: infinite, infinite;
-            animation-direction: normal, alternate;
-        }
-        @keyframes snowfall {
-            0% { transform: translateY(-18px); }
-            100% { transform: translateY(106vh); }
-        }
-        @keyframes snowsway {
-            0% { margin-left: -24px; }
-            100% { margin-left: 24px; }
+        .lotto-ball-small {
+            background: radial-gradient(circle at 30% 30%, #334155 0%, #1E293B 70%, #0F172A 100%);
+            border: 1px solid rgba(255, 255, 255, 0.15);
         }
 
-        /* Przelatujące sanie z reniferami w tle */
-        .sleigh-flyby {
-            position: fixed;
-            top: 18%;
-            left: -340px;
-            width: 310px;
-            height: 76px;
-            pointer-events: none;
-            z-index: 22;
-            opacity: 0;
-            filter: drop-shadow(0 0 14px rgba(253, 224, 71, 0.38));
-            animation: sleighAcross 18s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
-        }
-        .sleigh-bob {
-            width: 100%;
-            height: 100%;
-            animation: sleighBob 1.9s ease-in-out infinite alternate;
-        }
-        @keyframes sleighAcross {
-            0% {
-                left: -340px;
-                top: 20%;
-                opacity: 0;
-            }
-            8% {
-                opacity: 0.72;
-            }
-            50% {
-                top: 14%;
-                opacity: 0.78;
-            }
-            92% {
-                opacity: 0.72;
-            }
-            100% {
-                left: calc(100vw + 360px);
-                top: 19%;
-                opacity: 0;
-            }
-        }
-        @keyframes sleighBob {
-            0% { transform: translateY(-4px) rotate(-2deg); }
-            100% { transform: translateY(5px) rotate(2deg); }
+        .lotto-ball-small-gold {
+            background: radial-gradient(circle at 30% 30%, #FEF08A 0%, #FACC15 50%, #D97706 100%);
+            color: #070D19;
+            border: 1px solid rgba(254, 240, 138, 0.8);
         }
 
-        /* Żywa, ciepła świąteczna girlanda lampek */
-        .holiday-lights {
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            padding: 3px 12px 7px;
-            pointer-events: none;
-            user-select: none;
-        }
-        .holiday-bulb {
-            width: 8px;
-            height: 11px;
-            border-radius: 50% 50% 45% 45%;
-            position: relative;
-            animation: bulbTwinkle 2.2s infinite ease-in-out;
-        }
-        .holiday-bulb::before {
-            content: "";
-            position: absolute;
-            top: -3px;
-            left: 2px;
-            width: 4px;
-            height: 3px;
-            background: #52525B;
-            border-radius: 1px;
-        }
-        .bulb-warm-gold { background: #FDE047; box-shadow: 0 0 13px rgba(253, 224, 71, 0.85); animation-delay: 0s; }
-        .bulb-cranberry { background: #FB7185; box-shadow: 0 0 13px rgba(251, 113, 133, 0.75); animation-delay: 0.45s; }
-        .bulb-pine { background: #4ADE80; box-shadow: 0 0 13px rgba(74, 222, 128, 0.75); animation-delay: 0.9s; }
-        .bulb-champagne { background: #FDBA74; box-shadow: 0 0 13px rgba(253, 186, 116, 0.8); animation-delay: 1.35s; }
-
-        @keyframes bulbTwinkle {
-            0%, 100% { opacity: 0.45; transform: scale(0.9); }
-            50% { opacity: 1; transform: scale(1.16); }
+        .lotto-ball-small-gray {
+            background: radial-gradient(circle at 30% 30%, #475569 0%, #334155 75%, #1E293B 100%);
+            color: #94A3B8;
+            border: 1px solid rgba(148, 163, 184, 0.25);
         }
 
-        /* Przyklejany pasek zakładek przy przewijaniu */
         .sticky-tabs-bar {
             position: sticky;
-            top: var(--header-height, 96px);
-            z-index: 35;
-            background: linear-gradient(90deg, rgba(15, 25, 48, 0.94), rgba(24, 34, 52, 0.94), rgba(15, 36, 36, 0.94));
-            backdrop-filter: blur(14px);
-            border: 1px solid rgba(253, 224, 71, 0.24);
-            box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.8), 0 0 18px rgba(245, 158, 11, 0.12);
-        }
-
-        .glass-card {
-            background: linear-gradient(155deg, rgba(19, 31, 56, 0.92), rgba(12, 20, 38, 0.94));
+            top: var(--header-height);
+            z-index: 30;
+            background: rgba(14, 25, 48, 0.92);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(253, 224, 71, 0.16);
-            box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(254, 249, 195, 0.09);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
         }
-        .holiday-hero-card {
-            background: linear-gradient(145deg, rgba(38, 28, 36, 0.92), rgba(15, 29, 46, 0.93) 52%, rgba(16, 44, 34, 0.9));
-            border-color: rgba(253, 224, 71, 0.36);
-            box-shadow: 0 18px 42px -14px rgba(0, 0, 0, 0.8), 0 0 36px rgba(245, 158, 11, 0.14);
-        }
-        .lotto-ball-gold {
-            background: radial-gradient(circle at 30% 28%, #FEF9C3, #F59E0B 56%, #92400E 100%);
-            box-shadow: 0 10px 24px rgba(245, 158, 11, 0.42), 0 0 16px rgba(253, 224, 71, 0.3), inset 0 -3px 6px rgba(69, 26, 3, 0.45);
-            color: #111827;
-            text-shadow: 0 1px 1px rgba(255,255,255,0.45);
-        }
-        .lotto-ball-small {
-            background: radial-gradient(circle at 30% 30%, #38BDF8, #0284C7 70%, #1E3A8A 100%);
-            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
-        }
-        .lotto-ball-small-gold {
-            background: radial-gradient(circle at 30% 30%, #FEF08A, #D97706 75%, #78350F 100%);
-            box-shadow: 0 3px 10px rgba(245, 158, 11, 0.45);
-            color: #111827;
-        }
-        .lotto-ball-small-gray {
-            background: radial-gradient(circle at 30% 30%, #475569, #334155 75%, #1E293B 100%);
-            border: 1px solid rgba(148, 163, 184, 0.25);
-            color: #94A3B8;
-            opacity: 0.78;
-        }
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #070E1D; }
-        ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #F59E0B; }
-        @keyframes pulse-glow {
-            0%, 100% { box-shadow: 0 0 18px rgba(245, 158, 11, 0.32), 0 0 10px rgba(253, 224, 71, 0.18); }
-            50% { box-shadow: 0 0 32px rgba(253, 224, 71, 0.6), 0 0 16px rgba(251, 113, 133, 0.22); }
-        }
-        .animate-glow { animation: pulse-glow 3.2s infinite ease-in-out; }
 
-        @media (prefers-reduced-motion: reduce) {
-            .snowflake, .holiday-bulb, .animate-glow, .sleigh-flyby, .sleigh-bob, .star-twinkle {
-                animation: none !important;
-            }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070D19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1F3363;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #F59E0B;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-gold-500 selection:text-navy-950">
-
-    <!-- Świąteczne tło: gwiazdki, dużo śniegu oraz przelatujące sanie z reniferami -->
-    <div id="festiveBackdrop" aria-hidden="true">
-        <div id="starsContainer"></div>
-        <div id="snowContainer"></div>
-
-        <div class="sleigh-flyby">
-            <div class="sleigh-bob">
-                <svg viewBox="0 0 320 82" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
-                    <!-- Złota smuga magicznego pyłu -->
-                    <path d="M8 58 Q 55 50 96 54" stroke="#FDE047" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round" opacity="0.7"/>
-                    <circle cx="24" cy="46" r="2.2" fill="#FEF08A" opacity="0.85"/>
-                    <circle cx="48" cy="62" r="1.7" fill="#FDE047" opacity="0.7"/>
-                    <circle cx="72" cy="44" r="2.4" fill="#FFFFFF" opacity="0.8"/>
-
-                    <!-- Sanie -->
-                    <path d="M98 56 H 166 C 174 56 179 50 181 42" stroke="#FDE047" stroke-width="2.6" stroke-linecap="round"/>
-                    <path d="M110 56 V 63 M 156 56 V 63" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round"/>
-                    <path d="M104 34 H 164 L 156 51 H 116 C 107 51 104 43 104 34 Z" fill="#DC2626" stroke="#FDE047" stroke-width="1.6"/>
-                    <!-- Mikołaj / worek -->
-                    <circle cx="122" cy="29" r="7" fill="#F59E0B"/>
-                    <circle cx="144" cy="26" r="6" fill="#FEF3C7"/>
-                    <path d="M138 22 L 146 15 L 151 22 Z" fill="#DC2626"/>
-
-                    <!-- Lejce -->
-                    <path d="M162 36 L 208 33 L 258 31" stroke="#FDE68A" stroke-width="1.1" stroke-dasharray="3 2" opacity="0.75"/>
-
-                    <!-- Renifer 1 (bliżej sań) -->
-                    <g transform="translate(198, 22)">
-                        <ellipse cx="14" cy="18" rx="11" ry="6.5" fill="#D97706"/>
-                        <path d="M23 15 L 30 9 L 33 12 L 26 19 Z" fill="#D97706"/>
-                        <circle cx="33.5" cy="10.5" r="2.1" fill="#FB7185"/>
-                        <path d="M27 9 L 25 3 M27 6 L 30 3 M29 10 L 32 5" stroke="#FEF08A" stroke-width="1.4" stroke-linecap="round"/>
-                        <path d="M7 23 L 4 32 M11 24 L 10 32 M19 23 L 22 32 M22 23 L 25 32" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
-                    </g>
-
-                    <!-- Renifer 2 (prowadzący) -->
-                    <g transform="translate(254, 18)">
-                        <ellipse cx="14" cy="18" rx="11" ry="6.5" fill="#F59E0B"/>
-                        <path d="M23 15 L 30 9 L 33 12 L 26 19 Z" fill="#F59E0B"/>
-                        <circle cx="33.5" cy="10.5" r="2.3" fill="#EF4444"/>
-                        <path d="M27 9 L 25 3 M27 6 L 30 3 M29 10 L 32 5" stroke="#FEF9C3" stroke-width="1.5" stroke-linecap="round"/>
-                        <path d="M7 23 L 4 32 M11 24 L 10 32 M19 23 L 22 32 M22 23 L 25 32" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/>
-                    </g>
-                </svg>
-            </div>
-        </div>
-    </div>
+<body class="min-h-screen flex flex-col">
 
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
     <!-- Header -->
     <header id="mainHeader" class="border-b border-amber-200/15 bg-navy-950/90 sticky top-0 z-40 backdrop-blur-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-xl lotto-ball-gold flex items-center justify-center font-extrabold text-xl tracking-tighter relative">
                     AI
-                    <i class="fa-solid fa-star text-[10px] text-amber-900 absolute -top-1 -right-1 bg-amber-200 rounded-full p-0.5 shadow"></i>
                 </div>
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
                             Lotto<span class="text-gold-400">AI</span> Analytics
                         </h1>
-                        <span class="px-2.5 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-rose-500/20 text-rose-200 border border-rose-300/30 rounded-full flex items-center gap-1">
-                            <i class="fa-solid fa-sleigh text-amber-300"></i> Świąteczny Klimat
+                        <span class="px-2.5 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-amber-500/20 text-amber-200 border border-amber-300/30 rounded-full">
+                            Archiwum od 1996
                         </span>
                         <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full flex items-center gap-1.5">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                            Auto-Sync Live
+                            Auto-Sync
                         </span>
                     </div>
-                    <p class="text-xs text-slate-400">Zsynchronizowany Silnik Predykcji • Rada Modeli II (180d) • Weryfikacja Trafień • Baza 14:00 & 22:00</p>
+                    <p class="text-xs text-slate-400">Pełne Archiwum Multipasko od 18.03.1996 • Modele AI &amp; Weryfikacja Trafień</p>
                 </div>
             </div>
 
@@ -321,37 +159,10 @@
                     </button>
                 </div>
 
-                <button id="btnToggleSnow" onclick="toggleSnow()" title="Włącz lub wyłącz świąteczne efekty, śnieg i sanie" class="px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 border border-amber-300/30 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
-                    <i class="fa-regular fa-snowflake"></i>
-                    <span id="snowLabel">Śnieg: ON</span>
-                </button>
-
                 <button onclick="syncAllSectionsFromRepo(true)" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-gold-500/40 text-gold-400 text-xs font-semibold flex items-center gap-2 transition active:scale-95">
                     <i id="syncIcon" class="fa-solid fa-rotate"></i>
-                    <span>Odśwież Wszystkie Sekcje</span>
+                    <span>Odśwież Bazę</span>
                 </button>
-            </div>
-        </div>
-
-        <!-- Świąteczny sznur lampek -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="holiday-lights" aria-hidden="true">
-                <span class="holiday-bulb bulb-warm-gold"></span>
-                <span class="holiday-bulb bulb-cranberry"></span>
-                <span class="holiday-bulb bulb-pine"></span>
-                <span class="holiday-bulb bulb-champagne"></span>
-                <span class="holiday-bulb bulb-warm-gold"></span>
-                <span class="holiday-bulb bulb-cranberry"></span>
-                <span class="holiday-bulb bulb-pine"></span>
-                <span class="holiday-bulb bulb-champagne"></span>
-                <span class="holiday-bulb bulb-warm-gold"></span>
-                <span class="holiday-bulb bulb-cranberry"></span>
-                <span class="holiday-bulb bulb-pine"></span>
-                <span class="holiday-bulb bulb-champagne"></span>
-                <span class="holiday-bulb bulb-warm-gold"></span>
-                <span class="holiday-bulb bulb-cranberry"></span>
-                <span class="holiday-bulb bulb-pine"></span>
-                <span class="holiday-bulb bulb-champagne"></span>
             </div>
         </div>
     </header>
@@ -363,18 +174,18 @@
         <nav aria-label="Sekcje aplikacji" class="sticky-tabs-bar rounded-2xl p-2 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap gap-2">
                 <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-gold-500 text-navy-950 flex items-center gap-2 transition">
-                    <i class="fa-solid fa-chart-line"></i> Panel Predykcyjny & Backtest
+                    <i class="fa-solid fa-chart-line"></i> Panel Predykcyjny
                 </button>
                 <button onclick="switchTab('models180')" id="tab-models180" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900/90 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition">
-                    <i class="fa-solid fa-layer-group text-gold-400"></i> Rada Modeli II (180d)
+                    <i class="fa-solid fa-layer-group text-gold-400"></i> Rada Modeli II
                     <span class="ml-1 px-1.5 py-0.5 text-[10px] font-mono rounded bg-amber-500/20 text-gold-300 border border-gold-500/30">4 Modele</span>
                 </button>
                 <button onclick="switchTab('hits')" id="tab-hits" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900/90 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition">
-                    <i class="fa-solid fa-bullseye text-gold-400"></i> Skuteczność Typów (Trafienia)
+                    <i class="fa-solid fa-bullseye text-gold-400"></i> Skuteczność Typów
                     <span id="navHitsBadge" class="ml-1 px-1.5 py-0.5 text-[10px] font-mono rounded bg-gold-500/20 text-gold-300 border border-gold-500/30">--</span>
                 </button>
                 <button onclick="switchTab('data')" id="tab-data" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900/90 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition">
-                    <i class="fa-solid fa-database"></i> Baza Losowań (14:00 & 22:00)
+                    <i class="fa-solid fa-database"></i> Baza Losowań
                     <span id="navDrawsBadge" class="ml-1 px-1.5 py-0.5 text-[10px] font-mono rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">--</span>
                 </button>
             </div>
@@ -387,16 +198,20 @@
 
         <!-- ==================== TAB 1: DASHBOARD ==================== -->
         <div id="view-dashboard" class="space-y-6">
-            
-            <!-- Control Bar -->
             <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-center justify-between gap-4">
                 <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full lg:w-auto">
                     <div>
-                        <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold block">Głębokość Bazy Historycznej</span>
+                        <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold block">Zakres Danych Historycznych</span>
                         <div class="flex items-center gap-3 mt-1">
-                            <input type="range" id="daysSlider" min="15" max="180" step="15" value="180" oninput="updateDaysLabel(this.value)" onchange="recalculateAllSections()" class="w-40 sm:w-52 accent-gold-500 cursor-pointer">
-                            <span id="daysLabel" class="font-mono text-sm font-bold text-gold-400 bg-navy-950 px-2.5 py-1 rounded-lg border border-gold-500/30">
-                                180 dni (do 360 losowań)
+                            <select id="scopeSelect" onchange="onScopeChange(this.value)" class="bg-navy-950 border border-gold-500/40 text-sm font-bold rounded-lg px-3 py-1.5 text-gold-400 focus:outline-none focus:border-gold-400">
+                                <option value="ALL_TIME" selected>Cała baza od 1996 (100% historii)</option>
+                                <option value="3650">Ostatnie 10 lat (3650 dni)</option>
+                                <option value="1825">Ostatnie 5 lat (1825 dni)</option>
+                                <option value="365">Ostatni 1 rok (365 dni)</option>
+                                <option value="180">Ostatnie 180 dni</option>
+                            </select>
+                            <span id="daysLabel" class="font-mono text-xs font-bold text-slate-300 bg-navy-950 px-2.5 py-1.5 rounded-lg border border-white/10">
+                                --
                             </span>
                         </div>
                     </div>
@@ -416,7 +231,7 @@
                 <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-end">
                     <div id="backtestBadge" class="text-xs font-mono text-sky-300 flex items-center gap-1.5 bg-sky-950/60 border border-sky-500/30 px-3 py-1.5 rounded-lg">
                         <i class="fa-solid fa-flask-vial text-sky-400"></i>
-                        <span>Backtest (ost. 20 los.): <strong>--</strong> śr. trafień</span>
+                        <span>Backtest: <strong>--</strong></span>
                     </div>
                     <div id="lastSyncBadge" class="text-xs font-mono text-emerald-400 flex items-center gap-1.5 bg-emerald-950/50 border border-emerald-500/30 px-3 py-1.5 rounded-lg">
                         <i class="fa-solid fa-clock-rotate-left text-emerald-400"></i>
@@ -425,22 +240,17 @@
                 </div>
             </div>
 
-            <!-- MAIN HERO: Wytypowana Szóstka -->
-            <div class="glass-card holiday-hero-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
-                <div class="absolute top-0 right-0 p-4 opacity-15 pointer-events-none">
-                    <i class="fa-solid fa-gifts text-8xl text-gold-300"></i>
-                </div>
-
+            <div class="glass-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-6">
                     <div>
                         <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-gold-400 mb-1">
-                            <i class="fa-solid fa-star"></i> Konsensus Rady Modeli (Metoda Bordy • Stałe Wagi AI)
+                            <i class="fa-solid fa-star"></i> Konsensus Rady Modeli • Metoda Bordy
                         </span>
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
                             Wytypowana Najbardziej Prawdopodobna Szóstka
                         </h2>
                         <p id="datasetSummaryText" class="text-xs text-slate-400 mt-1">
-                            Analizowana próba: ładowanie bazy losowań...
+                            Analizowana próba: ładowanie pełnej bazy losowań...
                         </p>
                     </div>
                     <div class="text-left md:text-right bg-navy-950/80 border border-gold-500/25 px-4 py-2.5 rounded-xl">
@@ -449,44 +259,40 @@
                     </div>
                 </div>
 
-                <!-- 6 Złotych Kul -->
-                <div id="predictedBallsContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 my-6">
-                </div>
+                <div id="predictedBallsContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 my-6"></div>
 
-                <!-- Pasek Architektury Modeli -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-white/10 text-xs">
                     <div class="bg-navy-950/70 p-3 rounded-xl border border-white/5">
                         <div class="flex items-center justify-between text-gold-400 font-semibold mb-1">
                             <span><i class="fa-solid fa-network-wired mr-1"></i> Deterministyczna Sieć MLP</span>
-                            <span class="font-mono">Waga: 30%</span>
+                            <span class="font-mono">30%</span>
                         </div>
-                        <p class="text-slate-400 text-[11px]">Uczona na pełnej dostępnej historii ze stałym ziarnem wag — brak losowego skakania liczb przy odświeżaniu.</p>
+                        <p class="text-slate-400 text-[11px]">Sieć neuronowa uczona na bazie historycznej ze stałym ziarnem.</p>
                     </div>
                     <div class="bg-navy-950/70 p-3 rounded-xl border border-white/5">
                         <div class="flex items-center justify-between text-sky-400 font-semibold mb-1">
                             <span><i class="fa-solid fa-diagram-project mr-1"></i> Łańcuchy Markowa II rz.</span>
-                            <span class="font-mono">Waga: 25%</span>
+                            <span class="font-mono">25%</span>
                         </div>
-                        <p class="text-slate-400 text-[11px]">Analizuje przejścia nie tylko z ostatniego losowania, ale z 2 ostatnich sesji (14:00 i 22:00).</p>
+                        <p class="text-slate-400 text-[11px]">Macierz przejść między kolejnymi losowaniami.</p>
                     </div>
                     <div class="bg-navy-950/70 p-3 rounded-xl border border-white/5">
                         <div class="flex items-center justify-between text-emerald-400 font-semibold mb-1">
-                            <span><i class="fa-solid fa-fire mr-1"></i> Częstość & Mean Reversion</span>
-                            <span class="font-mono">Waga: 25%</span>
+                            <span><i class="fa-solid fa-fire mr-1"></i> Częstość &amp; Mean Reversion</span>
+                            <span class="font-mono">25%</span>
                         </div>
-                        <p class="text-slate-400 text-[11px]">Równoważy stabilną częstość z dużego okna z odchyleniem liczb zalegających.</p>
+                        <p class="text-slate-400 text-[11px]">Łączy częstość występowania z serią nieobecności.</p>
                     </div>
                     <div class="bg-navy-950/70 p-3 rounded-xl border border-white/5">
                         <div class="flex items-center justify-between text-purple-400 font-semibold mb-1">
                             <span><i class="fa-solid fa-link mr-1"></i> Korelacja Par (Lift)</span>
-                            <span class="font-mono">Waga: 20%</span>
+                            <span class="font-mono">20%</span>
                         </div>
-                        <p class="text-slate-400 text-[11px]">Wykrywa pary liczb występujące razem częściej, niż wynikałoby to z ich indywidualnej częstości.</p>
+                        <p class="text-slate-400 text-[11px]">Wykrywa pary liczb współwystępujące częściej niż losowo.</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Charts & Heatmap Grid -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col justify-between">
                     <div>
@@ -494,7 +300,7 @@
                             <i class="fa-solid fa-ranking-star text-gold-400"></i>
                             Ranking Top 10 (Punkty Bordy)
                         </h3>
-                        <p class="text-xs text-slate-400 mb-4">Stabilny wynik konsensusu wszystkich 4 algorytmów</p>
+                        <p class="text-xs text-slate-400 mb-4">Wynik konsensusu na wybranej bazie historycznej</p>
                     </div>
                     <div class="relative h-64 w-full">
                         <canvas id="bordaChart"></canvas>
@@ -506,7 +312,7 @@
                         <div>
                             <h3 class="text-base font-bold text-white flex items-center gap-2">
                                 <i class="fa-solid fa-border-all text-gold-400"></i>
-                                Mapa Ciepła Liczb (Rozkład w Pełnej Bazie)
+                                Mapa Ciepła Liczb
                             </h3>
                             <p class="text-xs text-slate-400">Złota obwódka oznacza liczby wytypowane do finałowej 6-tki</p>
                         </div>
@@ -516,19 +322,17 @@
                             <span class="px-2 py-0.5 rounded bg-amber-600/40 text-amber-300 border border-amber-500/50">Gorące</span>
                         </div>
                     </div>
-                    <div id="heatmapGrid" class="grid grid-cols-8 sm:grid-cols-10 gap-1.5">
-                    </div>
+                    <div id="heatmapGrid" class="grid grid-cols-8 sm:grid-cols-10 gap-1.5"></div>
                 </div>
             </div>
 
-            <!-- Szczegółowa Tabela -->
             <div class="glass-card rounded-2xl p-5 overflow-hidden">
                 <div class="mb-4">
                     <h3 class="text-base font-bold text-white flex items-center gap-2">
                         <i class="fa-solid fa-table-list text-gold-400"></i>
-                        Szczegółowa Macierz Głosowania Rady Modeli (Top 12 Kandydatów)
+                        Szczegółowa Macierz Głosowania Rady Modeli (Top 12)
                     </h3>
-                    <p class="text-xs text-slate-400">Punktacja Bordy dla każdego z modeli na podstawie pobranej bazy wyników</p>
+                    <p class="text-xs text-slate-400">Punktacja Bordy oraz pozycja (#) w każdym z 4 modeli</p>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
@@ -537,41 +341,32 @@
                                 <th class="py-3 px-3">Poz.</th>
                                 <th class="py-3 px-3">Liczba</th>
                                 <th class="py-3 px-3 text-gold-400">Suma Bordy</th>
-                                <th class="py-3 px-3">Sieć MLP (AI)</th>
-                                <th class="py-3 px-3">Markow (14/22)</th>
-                                <th class="py-3 px-3">Częstość / Reversion</th>
-                                <th class="py-3 px-3">Korelacja Par</th>
-                                <th class="py-3 px-3">Trafienia w bazie</th>
-                                <th class="py-3 px-3">Ostatnio padła</th>
+                                <th class="py-3 px-3">Sieć MLP</th>
+                                <th class="py-3 px-3">Markow</th>
+                                <th class="py-3 px-3">Częstość</th>
+                                <th class="py-3 px-3">Pary</th>
+                                <th class="py-3 px-3">Trafienia</th>
+                                <th class="py-3 px-3">Ostatnio</th>
                             </tr>
                         </thead>
-                        <tbody id="bordaTableBody" class="divide-y divide-white/5 text-sm">
-                        </tbody>
+                        <tbody id="bordaTableBody" class="divide-y divide-white/5 text-sm"></tbody>
                     </table>
                 </div>
             </div>
         </div>
 
-        <!-- ==================== TAB 2: RADA MODELI II (180 DNI) ==================== -->
+        <!-- ==================== TAB 2: RADA MODELI II ==================== -->
         <div id="view-models180" class="hidden space-y-6">
-
-            <!-- MAIN HERO: Konsensus Rady Modeli II (180 dni) -->
-            <div class="glass-card holiday-hero-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
-                <div class="absolute top-0 right-0 p-4 opacity-15 pointer-events-none">
-                    <i class="fa-solid fa-gifts text-8xl text-gold-300"></i>
-                </div>
-
+            <div class="glass-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-6">
                     <div>
                         <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-gold-400 mb-1">
-                            <i class="fa-solid fa-calendar-check"></i> Okno 180 Ostatnich Dni • Sesje 14:00 & 22:00 • Auto-Odświeżanie po Losowaniu
+                            <i class="fa-solid fa-calendar-check"></i> Bayes + Extra Trees + k-NN + Kształt
                         </span>
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
-                            Rada Modeli II — Najbardziej Prawdopodobna Szóstka (180d)
+                            Rada Modeli II — Najbardziej Prawdopodobna Szóstka
                         </h2>
-                        <p id="m180SummaryText" class="text-xs text-slate-400 mt-1">
-                            Analiza 180 dni: ładowanie bazy losowań...
-                        </p>
+                        <p id="m180SummaryText" class="text-xs text-slate-400 mt-1">Ładowanie bazy...</p>
                     </div>
                     <div class="text-left md:text-right bg-navy-950/80 border border-gold-500/25 px-4 py-2.5 rounded-xl">
                         <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Następne analizowane losowanie:</span>
@@ -579,24 +374,18 @@
                     </div>
                 </div>
 
-                <!-- 6 Złotych Kul Konsensusu 180d -->
-                <div id="m180PredictedBallsContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 my-6">
-                </div>
-
-                <!-- 4 Karty Nowych Modeli — każdy ze swoją 6-tką liczb -->
-                <div id="m180IndividualModelsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-white/10">
-                </div>
+                <div id="m180PredictedBallsContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 my-6"></div>
+                <div id="m180IndividualModelsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-white/10"></div>
             </div>
 
-            <!-- Charts & Heatmap Grid (180d) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col justify-between">
                     <div>
                         <h3 class="text-base font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-ranking-star text-gold-400"></i>
-                            Ranking Top 10 (Rada Modeli II • 180d)
+                            Ranking Top 10 (Rada Modeli II)
                         </h3>
-                        <p class="text-xs text-slate-400 mb-4">Łączna punktacja Bordy 4 nowych modeli z 180 dni</p>
+                        <p class="text-xs text-slate-400 mb-4">Łączna punktacja Bordy 4 modeli</p>
                     </div>
                     <div class="relative h-64 w-full">
                         <canvas id="m180BordaChart"></canvas>
@@ -604,33 +393,23 @@
                 </div>
 
                 <div class="lg:col-span-7 glass-card rounded-2xl p-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                        <div>
-                            <h3 class="text-base font-bold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-border-all text-gold-400"></i>
-                                Mapa Ciepła Liczb (Okres 180 Dni)
-                            </h3>
-                            <p class="text-xs text-slate-400">Złota obwódka oznacza liczby wytypowane do szóstki konsensusu (180d)</p>
-                        </div>
-                        <div class="flex items-center gap-2 text-[11px] font-mono">
-                            <span class="px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-700/40">Zimne</span>
-                            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600/40">Neutralne</span>
-                            <span class="px-2 py-0.5 rounded bg-amber-600/40 text-amber-300 border border-amber-500/50">Gorące</span>
-                        </div>
+                    <div class="mb-4">
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-border-all text-gold-400"></i>
+                            Mapa Ciepła Liczb
+                        </h3>
+                        <p class="text-xs text-slate-400">Złota obwódka oznacza liczby wytypowane do szóstki konsensusu</p>
                     </div>
-                    <div id="m180HeatmapGrid" class="grid grid-cols-8 sm:grid-cols-10 gap-1.5">
-                    </div>
+                    <div id="m180HeatmapGrid" class="grid grid-cols-8 sm:grid-cols-10 gap-1.5"></div>
                 </div>
             </div>
 
-            <!-- Szczegółowa Tabela 4 Nowych Modeli -->
             <div class="glass-card rounded-2xl p-5 overflow-hidden">
                 <div class="mb-4">
                     <h3 class="text-base font-bold text-white flex items-center gap-2">
                         <i class="fa-solid fa-table-list text-gold-400"></i>
-                        Macierz Głosowania Nowych Modeli (Top 12 Kandydatów • 180d)
+                        Macierz Głosowania Modeli (Top 12)
                     </h3>
-                    <p class="text-xs text-slate-400">Punktacja Bordy: Bayes częstościowy, Extra Trees multi-output, Dni analogowe (k-NN) oraz Model kształtu</p>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
@@ -639,49 +418,44 @@
                                 <th class="py-3 px-3">Poz.</th>
                                 <th class="py-3 px-3">Liczba</th>
                                 <th class="py-3 px-3 text-gold-400">Suma Bordy</th>
-                                <th class="py-3 px-3">Bayes Częst.</th>
+                                <th class="py-3 px-3">Bayes</th>
                                 <th class="py-3 px-3">Extra Trees</th>
-                                <th class="py-3 px-3">Dni Anal. (k-NN)</th>
-                                <th class="py-3 px-3">Model Kształtu</th>
-                                <th class="py-3 px-3">Trafienia (180d)</th>
-                                <th class="py-3 px-3">Ostatnio padła</th>
+                                <th class="py-3 px-3">k-NN</th>
+                                <th class="py-3 px-3">Kształt</th>
+                                <th class="py-3 px-3">Trafienia</th>
+                                <th class="py-3 px-3">Ostatnio</th>
                             </tr>
                         </thead>
-                        <tbody id="m180BordaTableBody" class="divide-y divide-white/5 text-sm">
-                        </tbody>
+                        <tbody id="m180BordaTableBody" class="divide-y divide-white/5 text-sm"></tbody>
                     </table>
                 </div>
             </div>
         </div>
 
-        <!-- ==================== TAB 3: SKUTECZNOŚĆ TYPÓW (TRAFIENIA) ==================== -->
+        <!-- ==================== TAB 3: SKUTECZNOŚĆ TYPÓW ==================== -->
         <div id="view-hits" class="hidden space-y-6">
-            
-            <!-- Karty podsumowujące skuteczność -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="glass-card rounded-2xl p-4 border-gold-500/20">
-                    <span class="text-xs text-slate-400 block">Zweryfikowane losowania w puli</span>
+                <div class="glass-card rounded-2xl p-4">
+                    <span class="text-xs text-slate-400 block">Zweryfikowane losowania</span>
                     <div id="hitsTotalEvaluated" class="text-2xl font-extrabold font-mono text-white mt-1">0</div>
-                    <span class="text-[11px] text-slate-400 mt-1 block">Sesje 14:00 oraz 22:00</span>
                 </div>
-                <div class="glass-card rounded-2xl p-4 border-gold-500/20">
-                    <span class="text-xs text-slate-400 block">Łącznie trafionych (Złote kule)</span>
+                <div class="glass-card rounded-2xl p-4">
+                    <span class="text-xs text-slate-400 block">Łącznie trafionych kul</span>
                     <div id="hitsTotalMatched" class="text-2xl font-extrabold font-mono text-gold-400 mt-1">0</div>
-                    <span id="hitsHitRatePct" class="text-[11px] text-emerald-400 mt-1 block">Skuteczność kul: 0.0%</span>
+                    <span id="hitsHitRatePct" class="text-[11px] text-emerald-400 mt-1 block">0.0%</span>
                 </div>
-                <div class="glass-card rounded-2xl p-4 border-gold-500/20">
-                    <span class="text-xs text-slate-400 block">Średnia trafień na losowanie</span>
+                <div class="glass-card rounded-2xl p-4">
+                    <span class="text-xs text-slate-400 block">Średnia na losowanie</span>
                     <div id="hitsAvgPerDraw" class="text-2xl font-extrabold font-mono text-sky-400 mt-1">0.00 / 6</div>
-                    <span class="text-[11px] text-slate-400 mt-1 block">Wartość oczekiwana losowa: <span id="hitsExpectedRandom">1.50</span></span>
+                    <span class="text-[11px] text-slate-400 mt-1 block">Losowo: <span id="hitsExpectedRandom">1.50</span></span>
                 </div>
-                <div class="glass-card rounded-2xl p-4 border-gold-500/20">
-                    <span class="text-xs text-slate-400 block">Najlepszy wynik w puli</span>
+                <div class="glass-card rounded-2xl p-4">
+                    <span class="text-xs text-slate-400 block">Najlepszy wynik</span>
                     <div id="hitsBestDrawScore" class="text-2xl font-extrabold font-mono text-emerald-400 mt-1">0 / 6</div>
                     <span id="hitsBestDrawDate" class="text-[11px] text-slate-400 mt-1 block">--</span>
                 </div>
             </div>
 
-            <!-- Główna lista porównawcza typowanej 6-tki z wynikami -->
             <div class="glass-card rounded-2xl p-5 sm:p-6">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-4 mb-5">
                     <div>
@@ -689,69 +463,65 @@
                             <i class="fa-solid fa-bullseye text-gold-400"></i>
                             Historia Typowanej Szóstki vs Rzeczywiste Wyniki
                         </h2>
-                        <p class="text-xs text-slate-400 mt-1">
-                            Zsynchronizowane z Panelu Predykcyjnego: aktualny typ oczekuje na górze, a po losowaniu zamienia się w złote i szare kule.
-                        </p>
+                        <p class="text-xs text-slate-400 mt-1">Symulacja krocząca (walk-forward) na danych historycznych.</p>
                     </div>
-
-                    <div class="flex flex-wrap items-center gap-3 text-xs">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gold-500/15 border border-gold-500/40 text-gold-300 font-semibold">
-                            <span class="w-3 h-3 rounded-full lotto-ball-small-gold inline-block"></span>
-                            Trafiona (weszła)
-                        </span>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-600/40 text-slate-400 font-semibold">
-                            <span class="w-3 h-3 rounded-full lotto-ball-small-gray inline-block"></span>
-                            Nietrafiona (nie weszła)
-                        </span>
-                        <div class="flex gap-1 ml-1">
-                            <button onclick="setHitsSessionFilter('ALL')" id="hitsFilter-ALL" class="px-2.5 py-1 rounded-lg bg-gold-500 text-navy-950 font-bold">Wszystkie</button>
-                            <button onclick="setHitsSessionFilter('14:00')" id="hitsFilter-14:00" class="px-2.5 py-1 rounded-lg bg-navy-800 text-sky-400 border border-white/10">14:00</button>
-                            <button onclick="setHitsSessionFilter('22:00')" id="hitsFilter-22:00" class="px-2.5 py-1 rounded-lg bg-navy-800 text-gold-400 border border-white/10">22:00</button>
-                        </div>
+                    <div class="flex gap-1">
+                        <button onclick="setHitsSessionFilter('ALL')" id="hitsFilter-ALL" class="px-2.5 py-1 rounded-lg bg-gold-500 text-navy-950 font-bold text-xs">Wszystkie</button>
+                        <button onclick="setHitsSessionFilter('14:00')" id="hitsFilter-14:00" class="px-2.5 py-1 rounded-lg bg-navy-800 text-sky-400 border border-white/10 text-xs">14:00</button>
+                        <button onclick="setHitsSessionFilter('22:00')" id="hitsFilter-22:00" class="px-2.5 py-1 rounded-lg bg-navy-800 text-gold-400 border border-white/10 text-xs">22:00</button>
                     </div>
                 </div>
-
-                <div id="hitsHistoryContainer" class="space-y-3 max-h-[620px] overflow-y-auto pr-1">
-                </div>
+                <div id="hitsHistoryContainer" class="space-y-3 max-h-[620px] overflow-y-auto pr-1"></div>
             </div>
         </div>
 
         <!-- ==================== TAB 4: BAZA DANYCH ==================== -->
         <div id="view-data" class="hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+                <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-5">
                     <div>
                         <h3 class="text-base font-bold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-paste text-gold-400"></i>
-                            Ręczne Dodanie Wyniku (14:00 lub 22:00)
+                            <i class="fa-solid fa-file-import text-gold-400"></i>
+                            Import Bazy JSON
                         </h3>
                         <p class="text-xs text-slate-400 mt-1">
-                            Po dodaniu wyniku automatycznie przelicza się nowa złota szóstka, data kolejnego losowania oraz historia trafień.
+                            Umieść <code class="text-gold-300">wyniki_lotto_pelna_baza.json</code> obok <code class="text-slate-300">index.html</code> lub wgraj ręcznie:
                         </p>
+                        <label class="mt-3 flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-navy-800 hover:bg-navy-700 border border-gold-500/40 text-gold-300 font-semibold text-xs cursor-pointer transition">
+                            <i class="fa-solid fa-upload"></i>
+                            <span>Wybierz plik JSON</span>
+                            <input type="file" accept=".json,application/json" onchange="handleJsonFileUpload(event)" class="hidden">
+                        </label>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="text-xs text-slate-400 block mb-1">Data losowania</label>
-                            <input type="date" id="manualDate" class="w-full bg-navy-950 border border-white/15 rounded-xl px-3 py-2 text-sm text-white">
+                    <hr class="border-white/10">
+
+                    <div class="space-y-3">
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-paste text-gold-400"></i>
+                            Ręczne Dodanie Wyniku
+                        </h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Data</label>
+                                <input type="date" id="manualDate" class="w-full bg-navy-950 border border-white/15 rounded-xl px-3 py-2 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Godzina</label>
+                                <select id="manualTime" class="w-full bg-navy-950 border border-white/15 rounded-xl px-3 py-2 text-sm text-white">
+                                    <option value="14:00">14:00</option>
+                                    <option value="22:00">22:00</option>
+                                </select>
+                            </div>
                         </div>
                         <div>
-                            <label class="text-xs text-slate-400 block mb-1">Godzina losowania</label>
-                            <select id="manualTime" class="w-full bg-navy-950 border border-white/15 rounded-xl px-3 py-2 text-sm text-white">
-                                <option value="14:00">14:00 (Popołudniowe)</option>
-                                <option value="22:00">22:00 (Wieczorne)</option>
-                            </select>
+                            <label class="text-xs text-slate-400 block mb-1">Liczby</label>
+                            <textarea id="rawPasteInput" rows="3" placeholder="Np. 4, 11, 19, 23, 34, 42..." class="w-full bg-navy-950 border border-white/15 rounded-xl p-3 text-sm font-mono text-white"></textarea>
                         </div>
+                        <button onclick="parseAndAddManualDraw()" class="w-full py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm transition">
+                            <i class="fa-solid fa-plus mr-1"></i> Dodaj Wynik
+                        </button>
                     </div>
-
-                    <div>
-                        <label class="text-xs text-slate-400 block mb-1">Liczby (oddzielone przecinkiem lub spacją)</label>
-                        <textarea id="rawPasteInput" rows="4" placeholder="Np. 4, 11, 19, 23, 34, 42, 51, 58, 63, 70..." class="w-full bg-navy-950 border border-white/15 rounded-xl p-3 text-sm font-mono text-white focus:outline-none focus:border-gold-500"></textarea>
-                    </div>
-
-                    <button onclick="parseAndAddManualDraw()" class="w-full py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm transition">
-                        <i class="fa-solid fa-plus mr-1"></i> Dodaj Wynik i Zaktualizuj Wszystko
-                    </button>
                 </div>
 
                 <div class="lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col">
@@ -761,7 +531,7 @@
                                 <i class="fa-solid fa-clock-rotate-left text-gold-400"></i>
                                 Historia Losowań (<span id="totalDrawsCount">0</span>)
                             </h3>
-                            <p class="text-xs text-slate-400">Harmonogram dzienny: 14:00 oraz 22:00</p>
+                            <p class="text-xs text-slate-400">Podgląd najnowszych 150 wpisów z bazy</p>
                         </div>
                         <div class="flex gap-1.5 text-xs">
                             <button onclick="filterHistoryTable('ALL')" id="histFilter-ALL" class="px-2.5 py-1 rounded-lg bg-gold-500 text-navy-950 font-bold">Wszystkie</button>
@@ -769,24 +539,16 @@
                             <button onclick="filterHistoryTable('22:00')" id="histFilter-22:00" class="px-2.5 py-1 rounded-lg bg-navy-800 text-gold-400 border border-white/10">22:00</button>
                         </div>
                     </div>
-
-                    <div class="overflow-y-auto max-h-[460px] pr-1 space-y-2" id="historyListContainer">
-                    </div>
+                    <div class="overflow-y-auto max-h-[480px] pr-1 space-y-2" id="historyListContainer"></div>
                 </div>
             </div>
         </div>
-
     </main>
 
-    <footer class="border-t border-amber-200/15 bg-navy-950/90 mt-10 py-6 relative z-10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-            <div class="flex items-center gap-2">
-                <i class="fa-solid fa-sleigh text-amber-300"></i>
-                <span>
-                    <strong>Nota statystyczna:</strong> Gry liczbowe mają charakter losowy i każde losowanie jest zdarzeniem niezależnym. Silnik służy wyłącznie do analizy statystycznej i edukacyjnej.
-                </span>
-            </div>
-            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine v3.6 • Festive Live Edition</span>
+    <footer class="border-t border-white/10 bg-navy-950/90 mt-10 py-6 text-xs text-slate-400">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <span>Gry liczbowe mają charakter losowy. Silnik ma charakter wyłącznie analityczno-edukacyjny.</span>
+            <span class="font-mono text-slate-500">LottoAI Engine v4.0</span>
         </div>
     </footer>
 
@@ -794,17 +556,15 @@
         const STATE = {
             gameType: 'MULTI',
             draws: [],
-            windowDays: 180,
+            scopeMode: 'ALL_TIME',
             sessionFilter: 'ALL',
             historyFilter: 'ALL',
             hitsSessionFilter: 'ALL',
             bordaChartInstance: null,
             m180ChartInstance: null,
-            lastResults: [],
             currentTop6: [],
-            nextTargetDraw: null,
             lastDataSignature: '',
-            snowEnabled: true
+            dataSourceLabel: 'Ładowanie...'
         };
 
         const GAME_CONFIG = {
@@ -815,89 +575,22 @@
         function syncStickyHeaderOffset() {
             const header = document.getElementById('mainHeader');
             if (!header) return;
-            const height = header.getBoundingClientRect().height;
-            document.documentElement.style.setProperty('--header-height', `${Math.ceil(height) + 8}px`);
-        }
-
-        function initFestiveEffects() {
-            const starsContainer = document.getElementById('starsContainer');
-            const snowContainer = document.getElementById('snowContainer');
-            if (!starsContainer || !snowContainer) return;
-
-            starsContainer.innerHTML = '';
-            snowContainer.innerHTML = '';
-
-            const rng = createSeededRandom(20261224);
-
-            // Migoczące gwiazdki na nocnym niebie
-            for (let s = 0; s < 28; s++) {
-                const star = document.createElement('span');
-                star.className = 'star-twinkle';
-                const sSize = (1.5 + rng() * 2.5).toFixed(1);
-                star.style.width = `${sSize}px`;
-                star.style.height = `${sSize}px`;
-                star.style.top = `${(rng() * 68).toFixed(1)}%`;
-                star.style.left = `${(rng() * 100).toFixed(1)}%`;
-                star.style.animationDuration = `${(2.4 + rng() * 3.5).toFixed(2)}s`;
-                star.style.animationDelay = `${(-rng() * 5).toFixed(2)}s`;
-                starsContainer.appendChild(star);
-            }
-
-            // Więcej płatków śniegu o zróżnicowanej wielkości i prędkości
-            const flakeCount = 72;
-            for (let i = 0; i < flakeCount; i++) {
-                const flake = document.createElement('span');
-                flake.className = 'snowflake';
-                const isLarge = i % 6 === 0;
-                const size = isLarge ? (5.2 + rng() * 3.4).toFixed(1) : (2.2 + rng() * 3.4).toFixed(1);
-                const leftPct = (rng() * 100).toFixed(2);
-                const fallDur = isLarge ? (7.5 + rng() * 7).toFixed(2) : (9.5 + rng() * 11).toFixed(2);
-                const swayDur = (2.6 + rng() * 3.4).toFixed(2);
-                const fallDelay = (-rng() * 18).toFixed(2);
-                const opacity = isLarge ? (0.45 + rng() * 0.45).toFixed(2) : (0.3 + rng() * 0.45).toFixed(2);
-
-                flake.style.width = `${size}px`;
-                flake.style.height = `${size}px`;
-                flake.style.left = `${leftPct}%`;
-                flake.style.opacity = opacity;
-                flake.style.animationDuration = `${fallDur}s, ${swayDur}s`;
-                flake.style.animationDelay = `${fallDelay}s, ${fallDelay}s`;
-                snowContainer.appendChild(flake);
-            }
-        }
-
-        function toggleSnow() {
-            STATE.snowEnabled = !STATE.snowEnabled;
-            const backdrop = document.getElementById('festiveBackdrop');
-            const label = document.getElementById('snowLabel');
-            if (backdrop) {
-                backdrop.classList.toggle('effects-hidden', !STATE.snowEnabled);
-            }
-            if (label) {
-                label.textContent = STATE.snowEnabled ? 'Śnieg: ON' : 'Śnieg: OFF';
-            }
+            document.documentElement.style.setProperty('--header-height', `${Math.ceil(header.getBoundingClientRect().height) + 8}px`);
         }
 
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
-            const colors = {
+            const styles = {
                 success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
                 info: 'bg-navy-900/95 border-gold-500/50 text-gold-200',
                 error: 'bg-rose-950/95 border-rose-500/50 text-rose-200'
             };
-            const icons = {
-                success: 'fa-circle-check text-emerald-400',
-                info: 'fa-sleigh text-amber-300',
-                error: 'fa-triangle-exclamation text-rose-400'
-            };
-
-            toast.className = `pointer-events-auto border backdrop-blur-md px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-xs font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type]}`;
-            toast.innerHTML = `<i class="fa-solid ${icons[type]} text-base"></i><span>${message}</span>`;
+            toast.className = `pointer-events-auto border backdrop-blur-md px-4 py-3 rounded-xl shadow-xl text-xs font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+            toast.textContent = message;
             container.appendChild(toast);
-            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
             setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
+                toast.classList.add('opacity-0');
                 setTimeout(() => toast.remove(), 300);
             }, 3500);
         }
@@ -915,14 +608,15 @@
 
         function computeDatasetSeed(draws) {
             let hash = 2166136261;
-            for (let i = 0; i < draws.length; i++) {
+            const step = Math.max(1, Math.floor(draws.length / 600));
+            for (let i = 0; i < draws.length; i += step) {
                 const nums = draws[i].numbers;
                 for (let j = 0; j < nums.length; j++) {
                     hash ^= nums[j] + (i * 31);
                     hash = Math.imul(hash, 16777619);
                 }
             }
-            return hash >>> 0;
+            return (hash ^ draws.length) >>> 0;
         }
 
         function addDaysToIsoDate(isoDate, daysToAdd) {
@@ -932,80 +626,251 @@
         }
 
         function computeNextUpcomingDraw(publishedDraws, sessionFilter = 'ALL') {
-            if (!publishedDraws || publishedDraws.length === 0) {
-                const today = new Date().toISOString().split('T')[0];
-                return { date: today, time: sessionFilter === '22:00' ? '22:00' : '14:00' };
+            if (!publishedDraws.length) {
+                return { date: new Date().toISOString().split('T')[0], time: sessionFilter === '22:00' ? '22:00' : '14:00' };
             }
-
             const latest = publishedDraws[0];
-
             if (sessionFilter === '14:00') {
                 const latest14 = publishedDraws.find(d => d.time === '14:00') || latest;
                 return { date: addDaysToIsoDate(latest14.date, 1), time: '14:00' };
             }
-
             if (sessionFilter === '22:00') {
                 const latest22 = publishedDraws.find(d => d.time === '22:00') || latest;
-                if (latest.time === '14:00' && latest.date > latest22.date) {
-                    return { date: latest.date, time: '22:00' };
-                }
+                if (latest.time === '14:00' && latest.date > latest22.date) return { date: latest.date, time: '22:00' };
                 return { date: addDaysToIsoDate(latest22.date, 1), time: '22:00' };
             }
-
-            if (latest.time === '14:00') {
-                return { date: latest.date, time: '22:00' };
-            } else {
-                return { date: addDaysToIsoDate(latest.date, 1), time: '14:00' };
-            }
+            return latest.time === '14:00'
+                ? { date: latest.date, time: '22:00' }
+                : { date: addDaysToIsoDate(latest.date, 1), time: '14:00' };
         }
 
-        function getLast180DaysDraws(publishedDraws, sessionFilter = 'ALL') {
-            const maxDraws180 = 180 * (sessionFilter === 'ALL' ? 2 : 1);
-            let draws180 = publishedDraws.filter(d => {
-                if (sessionFilter === 'ALL') return true;
-                return d.time === sessionFilter;
-            }).slice(0, maxDraws180);
-
-            if (draws180.length < 4) {
-                draws180 = publishedDraws.slice(0, Math.max(4, publishedDraws.length));
-            }
-            return draws180;
+        function filterDrawsByScope(publishedDraws, scopeMode, sessionFilter) {
+            const bySession = publishedDraws.filter(d => sessionFilter === 'ALL' || d.time === sessionFilter);
+            if (scopeMode === 'ALL_TIME' || !bySession.length) return bySession;
+            const days = Number(scopeMode);
+            const newestDate = new Date(bySession[0].date + 'T12:00:00');
+            const cutoff = new Date(newestDate);
+            cutoff.setDate(cutoff.getDate() - days);
+            const cutoffIso = cutoff.toISOString().split('T')[0];
+            const scoped = bySession.filter(d => d.date >= cutoffIso);
+            return scoped.length >= 4 ? scoped : bySession;
         }
 
-        function calculateModels180Ensemble(draws180, maxNum, drawSize) {
-            const chronoDraws = [...draws180].reverse();
-            const nDraws = draws180.length;
-            const seed = computeDatasetSeed(chronoDraws) ^ 0x9E3779B9;
+        function getBordaData(scoreArray, maxNum) {
+            const items = [];
+            for (let n = 1; n <= maxNum; n++) items.push({ n, val: scoreArray[n] });
+            items.sort((a, b) => a.val - b.val || b.n - a.n);
+            const points = new Array(maxNum + 1).fill(0);
+            const ranks = new Array(maxNum + 1).fill(0);
+            items.forEach((item, idx) => {
+                points[item.n] = idx + 1;
+                ranks[item.n] = maxNum - idx;
+            });
+            return { points, ranks };
+        }
+
+        function trainAndPredictMLP(chronoDraws, maxNum, seed, hiddenSize = 32, epochs = 16) {
+            const rng = createSeededRandom(seed);
+            const lr = 0.05;
+            const W1 = Array.from({ length: hiddenSize }, () => Array.from({ length: maxNum }, () => (rng() - 0.5) * Math.sqrt(2 / maxNum)));
+            const b1 = new Array(hiddenSize).fill(0);
+            const W2 = Array.from({ length: maxNum }, () => Array.from({ length: hiddenSize }, () => (rng() - 0.5) * Math.sqrt(2 / hiddenSize)));
+            const b2 = new Array(maxNum).fill(0);
+
+            let sampledDraws = chronoDraws;
+            if (chronoDraws.length > 2600) {
+                const older = chronoDraws.slice(0, chronoDraws.length - 600);
+                const recent = chronoDraws.slice(chronoDraws.length - 600);
+                const step = Math.max(1, Math.floor(older.length / 1800));
+                const sampledOlder = [];
+                for (let i = 0; i < older.length; i += step) sampledOlder.push(older[i]);
+                sampledDraws = sampledOlder.concat(recent);
+            }
+
+            const vectors = sampledDraws.map(draw => {
+                const vec = new Uint8Array(maxNum);
+                for (const num of draw.numbers) vec[num - 1] = 1;
+                return vec;
+            });
+
+            const lastOriginalVec = new Uint8Array(maxNum);
+            for (const num of chronoDraws[chronoDraws.length - 1].numbers) lastOriginalVec[num - 1] = 1;
+
+            for (let ep = 0; ep < epochs; ep++) {
+                for (let t = 0; t < vectors.length - 1; t++) {
+                    const x = vectors[t];
+                    const target = vectors[t + 1];
+                    const h = new Float32Array(hiddenSize);
+                    for (let i = 0; i < hiddenSize; i++) {
+                        let sum = b1[i];
+                        const wRow = W1[i];
+                        for (let j = 0; j < maxNum; j++) if (x[j]) sum += wRow[j];
+                        h[i] = sum > 0 ? sum : 0.01 * sum;
+                    }
+                    const dOut = new Float32Array(maxNum);
+                    for (let k = 0; k < maxNum; k++) {
+                        let sum = b2[k];
+                        const wRow = W2[k];
+                        for (let i = 0; i < hiddenSize; i++) sum += wRow[i] * h[i];
+                        const sig = 1 / (1 + Math.exp(-Math.max(-15, Math.min(15, sum))));
+                        dOut[k] = sig - target[k];
+                    }
+                    const dH = new Float32Array(hiddenSize);
+                    for (let i = 0; i < hiddenSize; i++) {
+                        let errSum = 0;
+                        const hi = h[i];
+                        for (let k = 0; k < maxNum; k++) {
+                            errSum += dOut[k] * W2[k][i];
+                            W2[k][i] -= lr * dOut[k] * hi;
+                        }
+                        dH[i] = errSum * (hi > 0 ? 1 : 0.01);
+                    }
+                    for (let i = 0; i < hiddenSize; i++) {
+                        const dhi = lr * dH[i];
+                        b1[i] -= dhi;
+                        const wRow = W1[i];
+                        for (let j = 0; j < maxNum; j++) if (x[j]) wRow[j] -= dhi;
+                    }
+                }
+            }
+
+            const hFinal = new Float32Array(hiddenSize);
+            for (let i = 0; i < hiddenSize; i++) {
+                let sum = b1[i];
+                const wRow = W1[i];
+                for (let j = 0; j < maxNum; j++) if (lastOriginalVec[j]) sum += wRow[j];
+                hFinal[i] = sum > 0 ? sum : 0.01 * sum;
+            }
+
+            const predictions = new Array(maxNum + 1).fill(0);
+            for (let k = 0; k < maxNum; k++) {
+                let sum = b2[k];
+                const wRow = W2[k];
+                for (let i = 0; i < hiddenSize; i++) sum += wRow[i] * hFinal[i];
+                predictions[k + 1] = 1 / (1 + Math.exp(-sum));
+            }
+            return predictions;
+        }
+
+        function calculateUnifiedEnsemble(filteredDraws, maxNum, drawSize, useFullMLP = true) {
+            const nDraws = filteredDraws.length;
+            const chronoDraws = [...filteredDraws].reverse();
+            const seed = computeDatasetSeed(chronoDraws);
 
             const freqCounts = new Array(maxNum + 1).fill(0);
             const lastSeenAgo = new Array(maxNum + 1).fill(nDraws);
 
-            draws180.forEach((draw, idx) => {
-                draw.numbers.forEach(num => {
+            for (let idx = 0; idx < nDraws; idx++) {
+                for (const num of filteredDraws[idx].numbers) {
                     freqCounts[num]++;
-                    if (lastSeenAgo[num] === nDraws) {
-                        lastSeenAgo[num] = idx;
+                    if (lastSeenAgo[num] === nDraws) lastSeenAgo[num] = idx;
+                }
+            }
+
+            const expectedFreq = (nDraws * drawSize) / maxNum;
+            const freqScores = new Array(maxNum + 1).fill(0);
+            for (let n = 1; n <= maxNum; n++) {
+                const hotScore = freqCounts[n] / (expectedFreq || 1);
+                const overdueScore = Math.min(lastSeenAgo[n] / (maxNum / drawSize), 2.2);
+                freqScores[n] = (hotScore * 0.65) + (overdueScore * 0.35);
+            }
+
+            const mlpScores = trainAndPredictMLP(chronoDraws, maxNum, seed, useFullMLP ? 32 : 20, useFullMLP ? 16 : 8);
+
+            const stride = maxNum + 1;
+            const transitionMatrix = new Uint32Array(stride * stride);
+            for (let t = 0; t < chronoDraws.length - 1; t++) {
+                for (const x of chronoDraws[t].numbers) {
+                    const rowOffset = x * stride;
+                    for (const y of chronoDraws[t + 1].numbers) transitionMatrix[rowOffset + y]++;
+                }
+            }
+
+            const markovScores = new Array(maxNum + 1).fill(0);
+            const last1 = chronoDraws[chronoDraws.length - 1].numbers;
+            const last2 = chronoDraws.length >= 2 ? chronoDraws[chronoDraws.length - 2].numbers : [];
+            for (let y = 1; y <= maxNum; y++) {
+                let probSum = 0;
+                for (const x of last1) probSum += 0.7 * (transitionMatrix[x * stride + y] / ((freqCounts[x] * drawSize) || 1));
+                for (const x of last2) probSum += 0.3 * (transitionMatrix[x * stride + y] / ((freqCounts[x] * drawSize) || 1));
+                markovScores[y] = probSum;
+            }
+
+            const pairMatrix = new Uint32Array(stride * stride);
+            for (const draw of chronoDraws) {
+                const nums = draw.numbers;
+                for (let i = 0; i < nums.length; i++) {
+                    for (let j = i + 1; j < nums.length; j++) {
+                        pairMatrix[nums[i] * stride + nums[j]]++;
+                        pairMatrix[nums[j] * stride + nums[i]]++;
                     }
+                }
+            }
+
+            const pairScores = new Array(maxNum + 1).fill(0);
+            for (let n = 1; n <= maxNum; n++) {
+                const liftVals = [];
+                const rowOffset = n * stride;
+                for (let m = 1; m <= maxNum; m++) {
+                    if (n === m) continue;
+                    const expectedPair = (freqCounts[n] * freqCounts[m]) / (nDraws || 1);
+                    liftVals.push(pairMatrix[rowOffset + m] / (expectedPair + 0.5));
+                }
+                liftVals.sort((a, b) => b - a);
+                pairScores[n] = liftVals.slice(0, 6).reduce((acc, v) => acc + v, 0);
+            }
+
+            const bMLP = getBordaData(mlpScores, maxNum);
+            const bMarkov = getBordaData(markovScores, maxNum);
+            const bFreq = getBordaData(freqScores, maxNum);
+            const bPairs = getBordaData(pairScores, maxNum);
+
+            const combined = [];
+            for (let n = 1; n <= maxNum; n++) {
+                const totalBorda = bMLP.points[n] * 0.30 + bMarkov.points[n] * 0.25 + bFreq.points[n] * 0.25 + bPairs.points[n] * 0.20;
+                combined.push({
+                    number: n,
+                    totalBorda,
+                    mlpPts: bMLP.points[n], mlpRank: bMLP.ranks[n],
+                    markovPts: bMarkov.points[n], markovRank: bMarkov.ranks[n],
+                    freqPts: bFreq.points[n], freqRank: bFreq.ranks[n],
+                    pairPts: bPairs.points[n], pairRank: bPairs.ranks[n],
+                    hits: freqCounts[n],
+                    lastSeenAgo: lastSeenAgo[n]
                 });
-            });
+            }
+            combined.sort((a, b) => b.totalBorda - a.totalBorda || a.number - b.number);
+            return combined;
+        }
+
+        function calculateFullArchiveEnsembleII(fullDraws, maxNum, drawSize) {
+            const nDraws = fullDraws.length;
+            const chronoDraws = [...fullDraws].reverse();
+            const seed = computeDatasetSeed(chronoDraws) ^ 0x9E3779B9;
+
+            const freqCounts = new Array(maxNum + 1).fill(0);
+            const lastSeenAgo = new Array(maxNum + 1).fill(nDraws);
+            for (let idx = 0; idx < nDraws; idx++) {
+                for (const num of fullDraws[idx].numbers) {
+                    freqCounts[num]++;
+                    if (lastSeenAgo[num] === nDraws) lastSeenAgo[num] = idx;
+                }
+            }
 
             const recentLastSet = new Set(chronoDraws[chronoDraws.length - 1].numbers);
-
-            const priorStrength = 12;
+            const priorStrength = 25;
             const priorProb = drawSize / maxNum;
             const bayesScores = new Array(maxNum + 1).fill(0);
             for (let n = 1; n <= maxNum; n++) {
                 const posteriorMean = (freqCounts[n] + priorStrength * priorProb) / (nDraws + priorStrength);
-                const recencyFactor = recentLastSet.has(n) ? 1.06 : 1.0;
-                bayesScores[n] = posteriorMean * recencyFactor;
+                bayesScores[n] = posteriorMean * (recentLastSet.has(n) ? 1.04 : 1.0);
             }
 
             const rngET = createSeededRandom(seed ^ 0x517CC1B7);
-            const numTrees = 28;
+            const numTrees = 32;
             const etScores = new Array(maxNum + 1).fill(0);
-
-            const features = new Array(maxNum + 1);
             const maxFreq = Math.max(...freqCounts, 1);
+            const features = new Array(maxNum + 1);
             for (let n = 1; n <= maxNum; n++) {
                 features[n] = [
                     freqCounts[n] / maxFreq,
@@ -1015,114 +880,92 @@
                 ];
             }
 
-            const halfIdx = Math.max(1, Math.floor(draws180.length / 2));
+            const halfIdx = Math.max(1, Math.floor(nDraws / 2));
             const firstHalfFreq = new Array(maxNum + 1).fill(0);
             const secondHalfFreq = new Array(maxNum + 1).fill(0);
-            draws180.forEach((d, idx) => {
-                d.numbers.forEach(num => {
+            for (let idx = 0; idx < nDraws; idx++) {
+                for (const num of fullDraws[idx].numbers) {
                     if (idx < halfIdx) secondHalfFreq[num]++;
                     else firstHalfFreq[num]++;
-                });
-            });
+                }
+            }
 
             for (let t = 0; t < numTrees; t++) {
                 const featIdx = Math.floor(rngET() * 4);
                 const splitVal = rngET();
                 const useSecondHalf = (t % 2 === 0);
-
-                let leftSum = 0, leftCnt = 0;
-                let rightSum = 0, rightCnt = 0;
-
+                let leftSum = 0, leftCnt = 0, rightSum = 0, rightCnt = 0;
                 for (let n = 1; n <= maxNum; n++) {
-                    const targetVal = useSecondHalf
-                        ? (secondHalfFreq[n] / Math.max(1, halfIdx))
-                        : (firstHalfFreq[n] / Math.max(1, nDraws - halfIdx));
-
-                    if (features[n][featIdx] <= splitVal) {
-                        leftSum += targetVal;
-                        leftCnt++;
-                    } else {
-                        rightSum += targetVal;
-                        rightCnt++;
-                    }
+                    const targetVal = useSecondHalf ? (secondHalfFreq[n] / Math.max(1, halfIdx)) : (firstHalfFreq[n] / Math.max(1, nDraws - halfIdx));
+                    if (features[n][featIdx] <= splitVal) { leftSum += targetVal; leftCnt++; }
+                    else { rightSum += targetVal; rightCnt++; }
                 }
-
-                const leftMean = leftCnt > 0 ? leftSum / leftCnt : 0;
-                const rightMean = rightCnt > 0 ? rightSum / rightCnt : 0;
-
+                const leftMean = leftCnt ? leftSum / leftCnt : 0;
+                const rightMean = rightCnt ? rightSum / rightCnt : 0;
                 for (let n = 1; n <= maxNum; n++) {
                     etScores[n] += (features[n][featIdx] <= splitVal ? leftMean : rightMean) / numTrees;
                 }
             }
 
             const knnScores = new Array(maxNum + 1).fill(0);
-            const vecs = chronoDraws.map(d => {
-                const v = new Float32Array(maxNum + 1);
-                d.numbers.forEach(num => { v[num] = 1; });
-                return v;
-            });
-
-            const currentVec = vecs[vecs.length - 1];
-            const analogCandidates = [];
-
-            for (let i = 0; i < vecs.length - 1; i++) {
-                let dot = 0;
-                for (let n = 1; n <= maxNum; n++) {
-                    dot += currentVec[n] * vecs[i][n];
+            const lowMasks = new Uint32Array(nDraws);
+            const midMasks = new Uint32Array(nDraws);
+            const highMasks = new Uint32Array(nDraws);
+            for (let i = 0; i < nDraws; i++) {
+                let lo = 0, mi = 0, hi = 0;
+                for (const num of chronoDraws[i].numbers) {
+                    const b = num - 1;
+                    if (b < 30) lo |= (1 << b);
+                    else if (b < 60) mi |= (1 << (b - 30));
+                    else hi |= (1 << (b - 60));
                 }
-                const similarity = dot / Math.max(1, drawSize);
-                analogCandidates.push({ nextIdx: i + 1, similarity });
+                lowMasks[i] = lo; midMasks[i] = mi; highMasks[i] = hi;
             }
-
-            analogCandidates.sort((a, b) => b.similarity - a.similarity);
-            const topKNeighbors = analogCandidates.slice(0, Math.min(8, analogCandidates.length));
-
-            topKNeighbors.forEach((nb, rankIdx) => {
-                const weight = (nb.similarity + 0.05) / (rankIdx + 1);
-                const nextDrawNums = vecs[nb.nextIdx];
-                for (let n = 1; n <= maxNum; n++) {
-                    if (nextDrawNums[n] > 0) {
-                        knnScores[n] += weight;
-                    }
+            const popcnt32 = (v) => {
+                v = v - ((v >>> 1) & 0x55555555);
+                v = (v & 0x33333333) + ((v >>> 2) & 0x33333333);
+                return (((v + (v >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24;
+            };
+            const lastIdx = nDraws - 1;
+            const topNeighbors = [];
+            for (let i = 0; i < lastIdx; i++) {
+                const matches = popcnt32(lowMasks[lastIdx] & lowMasks[i]) + popcnt32(midMasks[lastIdx] & midMasks[i]) + popcnt32(highMasks[lastIdx] & highMasks[i]);
+                if (topNeighbors.length < 15 || matches > topNeighbors[topNeighbors.length - 1].matches) {
+                    topNeighbors.push({ nextIdx: i + 1, matches });
+                    topNeighbors.sort((a, b) => b.matches - a.matches);
+                    if (topNeighbors.length > 15) topNeighbors.pop();
                 }
+            }
+            topNeighbors.forEach((nb, rankIdx) => {
+                const weight = ((nb.matches / Math.max(1, drawSize)) + 0.05) / (rankIdx + 1);
+                for (const num of chronoDraws[nb.nextIdx].numbers) knnScores[num] += weight;
             });
 
             const shapeScores = new Array(maxNum + 1).fill(0);
             const numBuckets = 4;
             const bucketSize = Math.ceil(maxNum / numBuckets);
-
-            let evenShareSum = 0;
-            const bucketShareSum = new Array(numBuckets).fill(0);
-
-            draws180.forEach(d => {
-                const evenCnt = d.numbers.filter(x => x % 2 === 0).length;
-                evenShareSum += evenCnt / Math.max(1, d.numbers.length);
-
-                const bCounts = new Array(numBuckets).fill(0);
-                d.numbers.forEach(x => {
-                    const bIdx = Math.min(numBuckets - 1, Math.floor((x - 1) / bucketSize));
-                    bCounts[bIdx]++;
-                });
-                for (let b = 0; b < numBuckets; b++) {
-                    bucketShareSum[b] += bCounts[b] / Math.max(1, d.numbers.length);
+            let evenTotal = 0, totalNumbersDrawn = 0;
+            const bucketTotals = new Array(numBuckets).fill(0);
+            for (const draw of fullDraws) {
+                for (const x of draw.numbers) {
+                    totalNumbersDrawn++;
+                    if (x % 2 === 0) evenTotal++;
+                    bucketTotals[Math.min(numBuckets - 1, Math.floor((x - 1) / bucketSize))]++;
                 }
-            });
-
-            const targetEvenShare = evenShareSum / Math.max(1, nDraws);
+            }
+            const targetEvenShare = evenTotal / Math.max(1, totalNumbersDrawn);
             for (let n = 1; n <= maxNum; n++) {
-                const isEven = n % 2 === 0 ? 1 : 0;
-                const parityAffinity = 1 - Math.abs(targetEvenShare - (isEven ? 0.65 : 0.35));
-                const bIdx = Math.min(numBuckets - 1, Math.floor((n - 1) / bucketSize));
-                const bucketAffinity = bucketShareSum[bIdx] / Math.max(1, nDraws);
-                shapeScores[n] = (parityAffinity * 0.55) + (bucketAffinity * 0.45);
+                const parityAffinity = 1 - Math.abs(targetEvenShare - (n % 2 === 0 ? 0.65 : 0.35));
+                const bucketAffinity = bucketTotals[Math.min(numBuckets - 1, Math.floor((n - 1) / bucketSize))] / Math.max(1, totalNumbersDrawn);
+                shapeScores[n] = parityAffinity * 0.55 + bucketAffinity * 0.45;
             }
 
-            const rankBayes = getBordaPoints(bayesScores, maxNum);
-            const rankET = getBordaPoints(etScores, maxNum);
-            const rankKNN = getBordaPoints(knnScores, maxNum);
-            const rankShape = getBordaPoints(shapeScores, maxNum);
+            const bBayes = getBordaData(bayesScores, maxNum);
+            const bET = getBordaData(etScores, maxNum);
+            const bKNN = getBordaData(knnScores, maxNum);
+            const bShape = getBordaData(shapeScores, maxNum);
 
-            const pickTop6FromPoints = (ptsArr) => {
+            const pickTop6 = (ptsArr) => {
                 const arr = [];
                 for (let n = 1; n <= maxNum; n++) arr.push({ n, pts: ptsArr[n] });
                 arr.sort((a, b) => b.pts - a.pts || a.n - b.n);
@@ -1130,112 +973,152 @@
             };
 
             const individualModels = [
-                {
-                    id: 'bayes',
-                    name: 'Bayes częstościowy',
-                    weightLabel: 'Waga: 25%',
-                    icon: 'fa-scale-balanced',
-                    colorClass: 'text-emerald-400',
-                    desc: 'Rozkład a posteriori (Beta-Binomial) na 180 dniach z korektą na ostatnie losowanie.',
-                    top6: pickTop6FromPoints(rankBayes)
-                },
-                {
-                    id: 'et',
-                    name: 'Extra Trees multi-output',
-                    weightLabel: 'Waga: 30%',
-                    icon: 'fa-tree',
-                    colorClass: 'text-gold-400',
-                    desc: 'Zespół losowych drzew uczony na cechach z 180 dni do jednoczesnej oceny wszystkich liczb.',
-                    top6: pickTop6FromPoints(rankET)
-                },
-                {
-                    id: 'knn',
-                    name: 'Dni analogowe (k-NN)',
-                    weightLabel: 'Waga: 25%',
-                    icon: 'fa-clone',
-                    colorClass: 'text-sky-400',
-                    desc: 'Szuka w bazie 180 dni najbardziej zbliżonych losowań i premiuje liczby z kolejnych kroków.',
-                    top6: pickTop6FromPoints(rankKNN)
-                },
-                {
-                    id: 'shape',
-                    name: 'Model kształtu',
-                    weightLabel: 'Waga: 20%',
-                    icon: 'fa-shapes',
-                    colorClass: 'text-purple-400',
-                    desc: 'Analizuje kształt rozkładu (parzystość oraz udział przedziałów liczb) z ostatnich 180 dni.',
-                    top6: pickTop6FromPoints(rankShape)
-                }
+                { id: 'bayes', name: 'Bayes częstościowy', weightLabel: '25%', icon: 'fa-scale-balanced', colorClass: 'text-emerald-400', desc: `Beta-Binomial na ${nDraws.toLocaleString('pl-PL')} losowaniach.`, top6: pickTop6(bBayes.points) },
+                { id: 'et', name: 'Extra Trees multi-output', weightLabel: '30%', icon: 'fa-tree', colorClass: 'text-gold-400', desc: `Zespół 32 drzew na ${nDraws.toLocaleString('pl-PL')} losowaniach.`, top6: pickTop6(bET.points) },
+                { id: 'knn', name: 'Dni analogowe (k-NN)', weightLabel: '25%', icon: 'fa-clone', colorClass: 'text-sky-400', desc: '15 najbardziej zbliżonych losowań w bazie.', top6: pickTop6(bKNN.points) },
+                { id: 'shape', name: 'Model kształtu', weightLabel: '20%', icon: 'fa-shapes', colorClass: 'text-purple-400', desc: 'Rozkład parzystości i przedziałów.', top6: pickTop6(bShape.points) }
             ];
 
             const results = [];
             for (let n = 1; n <= maxNum; n++) {
-                const totalBorda = (
-                    rankBayes[n] * 0.25 +
-                    rankET[n] * 0.30 +
-                    rankKNN[n] * 0.25 +
-                    rankShape[n] * 0.20
-                );
-
+                const totalBorda = bBayes.points[n] * 0.25 + bET.points[n] * 0.30 + bKNN.points[n] * 0.25 + bShape.points[n] * 0.20;
                 results.push({
-                    number: n,
-                    totalBorda,
-                    bayesPts: rankBayes[n],
-                    etPts: rankET[n],
-                    knnPts: rankKNN[n],
-                    shapePts: rankShape[n],
-                    hits: freqCounts[n],
-                    lastSeenAgo: lastSeenAgo[n]
+                    number: n, totalBorda,
+                    bayesPts: bBayes.points[n], bayesRank: bBayes.ranks[n],
+                    etPts: bET.points[n], etRank: bET.ranks[n],
+                    knnPts: bKNN.points[n], knnRank: bKNN.ranks[n],
+                    shapePts: bShape.points[n], shapeRank: bShape.ranks[n],
+                    hits: freqCounts[n], lastSeenAgo: lastSeenAgo[n]
                 });
             }
-
             results.sort((a, b) => b.totalBorda - a.totalBorda || a.number - b.number);
+            return { results, top6: results.slice(0, 6).map(x => x.number).sort((a, b) => a - b), individualModels };
+        }
 
-            return {
-                results,
-                top6: results.slice(0, 6).map(x => x.number).sort((a, b) => a - b),
-                individualModels
-            };
+        function renderBarChart(canvasId, existingInstance, top10, label) {
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            if (existingInstance) existingInstance.destroy();
+            return new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: top10.map(item => `Liczba ${item.number}`),
+                    datasets: [{
+                        label,
+                        data: top10.map(item => Number(item.totalBorda.toFixed(1))),
+                        backgroundColor: top10.map((_, idx) => idx < 6 ? 'rgba(245, 158, 11, 0.85)' : 'rgba(56, 189, 248, 0.55)'),
+                        borderColor: top10.map((_, idx) => idx < 6 ? '#FDE047' : '#7DD3FC'),
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 11 } } },
+                        x: { grid: { display: false }, ticks: { color: '#CBD5E1', font: { size: 11, weight: '600' } } }
+                    }
+                }
+            });
+        }
+
+        function renderHeatmap(containerId, results, top6Set) {
+            const grid = document.getElementById(containerId);
+            grid.innerHTML = '';
+            const byNum = [...results].sort((a, b) => a.number - b.number);
+            const maxHits = Math.max(...byNum.map(r => r.hits), 1);
+            const minHits = Math.min(...byNum.map(r => r.hits));
+            byNum.forEach(item => {
+                const ratio = (item.hits - minHits) / (maxHits - minHits || 1);
+                let bgClass = 'bg-navy-900/90 text-slate-300 border-white/10';
+                if (ratio > 0.72) bgClass = 'bg-amber-600/40 text-amber-200 border-amber-500/50';
+                else if (ratio < 0.28) bgClass = 'bg-blue-950/80 text-blue-300 border-blue-700/40';
+                const ring = top6Set.has(item.number) ? 'ring-2 ring-gold-400 bg-gold-500/20 text-gold-300 font-extrabold scale-105 z-10' : '';
+                const cell = document.createElement('div');
+                cell.className = `aspect-square rounded-lg border flex flex-col items-center justify-center ${bgClass} ${ring}`;
+                cell.innerHTML = `<span class="text-xs sm:text-sm font-bold leading-none">${item.number}</span><span class="text-[9px] font-mono opacity-75 mt-0.5">${item.hits}x</span>`;
+                grid.appendChild(cell);
+            });
+        }
+
+        function updateDashboardUI(results, maxNum, totalSampleDraws) {
+            const top6 = results.slice(0, 6).sort((a, b) => a.number - b.number);
+            const top6Set = new Set(top6.map(item => item.number));
+            const ballsContainer = document.getElementById('predictedBallsContainer');
+            ballsContainer.innerHTML = '';
+
+            top6.forEach((item, idx) => {
+                const pct = Math.min(99, Math.round((item.totalBorda / maxNum) * 100));
+                const card = document.createElement('div');
+                card.className = 'bg-navy-950/90 border border-gold-500/30 rounded-2xl p-4 flex flex-col items-center justify-center';
+                card.innerHTML = `
+                    <span class="text-[10px] font-mono uppercase text-slate-400 mb-2">Kula #${idx + 1}</span>
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full lotto-ball-gold animate-glow flex items-center justify-center text-2xl sm:text-3xl font-extrabold mb-3">${item.number}</div>
+                    <div class="w-full text-center">
+                        <div class="text-xs font-mono font-bold text-gold-400">${item.totalBorda.toFixed(1)} pkt</div>
+                        <div class="w-full bg-navy-800 h-1.5 rounded-full mt-1.5 overflow-hidden">
+                            <div class="bg-gradient-to-r from-gold-600 to-gold-400 h-full rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                        <span class="text-[10px] font-mono text-slate-400 mt-1.5 block">MLP:#${item.mlpRank} • M:#${item.markovRank} • Cz:#${item.freqRank} • P:#${item.pairRank}</span>
+                    </div>
+                `;
+                ballsContainer.appendChild(card);
+            });
+
+            renderHeatmap('heatmapGrid', results, top6Set);
+
+            const tbody = document.getElementById('bordaTableBody');
+            tbody.innerHTML = '';
+            results.slice(0, 12).forEach((item, idx) => {
+                const isTop6 = idx < 6;
+                const tr = document.createElement('tr');
+                tr.className = isTop6 ? 'bg-gold-500/5' : '';
+                tr.innerHTML = `
+                    <td class="py-2.5 px-3 font-mono text-xs ${isTop6 ? 'text-gold-400 font-bold' : 'text-slate-400'}">#${idx + 1}</td>
+                    <td class="py-2.5 px-3"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-extrabold ${isTop6 ? 'lotto-ball-small-gold' : 'lotto-ball-small text-white'}">${item.number}</span></td>
+                    <td class="py-2.5 px-3 font-mono font-bold text-gold-400">${item.totalBorda.toFixed(2)}</td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-slate-300">${item.mlpPts} <span class="text-slate-500">(#${item.mlpRank})</span></td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-sky-300">${item.markovPts} <span class="text-slate-500">(#${item.markovRank})</span></td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-emerald-300">${item.freqPts} <span class="text-slate-500">(#${item.freqRank})</span></td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-purple-300">${item.pairPts} <span class="text-slate-500">(#${item.pairRank})</span></td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-white">${item.hits.toLocaleString('pl-PL')} / ${totalSampleDraws.toLocaleString('pl-PL')}</td>
+                    <td class="py-2.5 px-3 text-xs text-slate-400">${item.lastSeenAgo === 0 ? 'Ostatnie' : `${item.lastSeenAgo} los. temu`}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            STATE.bordaChartInstance = renderBarChart('bordaChart', STATE.bordaChartInstance, results.slice(0, 10), 'Punkty Bordy');
         }
 
         function renderModels180Tab(publishedDraws) {
             const cfg = GAME_CONFIG[STATE.gameType];
-            const maxNum = cfg.maxNum;
-            const drawSize = cfg.drawSize;
-
-            const draws180 = getLast180DaysDraws(publishedDraws, STATE.sessionFilter);
-            if (!draws180 || draws180.length === 0) return;
+            const scopedDraws = filterDrawsByScope(publishedDraws, STATE.scopeMode, STATE.sessionFilter);
+            if (!scopedDraws.length) return;
 
             const nextDraw = computeNextUpcomingDraw(publishedDraws, STATE.sessionFilter);
-            document.getElementById('m180NextDrawTarget').textContent = `${nextDraw.date}, godz. ${nextDraw.time} (oczekuje)`;
+            document.getElementById('m180NextDrawTarget').textContent = `${nextDraw.date}, godz. ${nextDraw.time}`;
+            document.getElementById('m180SummaryText').textContent = `Analizowana baza: ${scopedDraws.length.toLocaleString('pl-PL')} losowań (${scopedDraws[scopedDraws.length - 1].date} → ${scopedDraws[0].date})`;
 
-            const chrono180 = [...draws180].reverse();
-            document.getElementById('m180SummaryText').textContent =
-                `Okno 180 dni: ${draws180.length} losowań (zakres dat: ${chrono180[0].date} → ${chrono180[chrono180.length - 1].date})`;
-
-            const ensemble = calculateModels180Ensemble(draws180, maxNum, drawSize);
-            const top6 = ensemble.top6;
-            const top6Set = new Set(top6);
+            const ensemble = calculateFullArchiveEnsembleII(scopedDraws, cfg.maxNum, cfg.drawSize);
+            const top6Set = new Set(ensemble.top6);
 
             const ballsContainer = document.getElementById('m180PredictedBallsContainer');
             ballsContainer.innerHTML = '';
-
-            top6.forEach((num, idx) => {
+            ensemble.top6.forEach((num, idx) => {
                 const item = ensemble.results.find(r => r.number === num);
-                const confidencePct = Math.min(99, Math.round((item.totalBorda / maxNum) * 100));
+                const pct = Math.min(99, Math.round((item.totalBorda / cfg.maxNum) * 100));
                 const card = document.createElement('div');
-                card.className = 'bg-navy-950/90 border border-gold-500/30 rounded-2xl p-4 flex flex-col items-center justify-center relative group hover:border-gold-400 transition';
+                card.className = 'bg-navy-950/90 border border-gold-500/30 rounded-2xl p-4 flex flex-col items-center justify-center';
                 card.innerHTML = `
                     <span class="text-[10px] font-mono uppercase text-slate-400 mb-2">Kula #${idx + 1}</span>
-                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full lotto-ball-gold animate-glow flex items-center justify-center text-2xl sm:text-3xl font-extrabold mb-3 transform group-hover:scale-110 transition">
-                        ${item.number}
-                    </div>
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full lotto-ball-gold animate-glow flex items-center justify-center text-2xl sm:text-3xl font-extrabold mb-3">${item.number}</div>
                     <div class="w-full text-center">
                         <div class="text-xs font-mono font-bold text-gold-400">${item.totalBorda.toFixed(1)} pkt</div>
                         <div class="w-full bg-navy-800 h-1.5 rounded-full mt-1.5 overflow-hidden">
-                            <div class="bg-gradient-to-r from-gold-600 to-gold-400 h-full rounded-full" style="width: ${confidencePct}%"></div>
+                            <div class="bg-gradient-to-r from-gold-600 to-gold-400 h-full rounded-full" style="width: ${pct}%"></div>
                         </div>
-                        <span class="text-[10px] text-slate-400 mt-1 block">Indeks Bordy: ${confidencePct}%</span>
+                        <span class="text-[10px] font-mono text-slate-400 mt-1.5 block">B:#${item.bayesRank} • ET:#${item.etRank} • kNN:#${item.knnRank} • K:#${item.shapeRank}</span>
                     </div>
                 `;
                 ballsContainer.appendChild(card);
@@ -1243,828 +1126,201 @@
 
             const modelsGrid = document.getElementById('m180IndividualModelsGrid');
             modelsGrid.innerHTML = '';
-
             ensemble.individualModels.forEach(model => {
                 const ballsHtml = model.top6.map(n => {
-                    const inConsensus = top6Set.has(n);
-                    const cls = inConsensus
-                        ? 'lotto-ball-small-gold font-extrabold ring-2 ring-gold-300/60'
-                        : 'bg-navy-800 text-slate-200 border border-white/15 font-bold';
+                    const cls = top6Set.has(n) ? 'lotto-ball-small-gold font-extrabold ring-2 ring-gold-300/60' : 'bg-navy-800 text-slate-200 border border-white/15 font-bold';
                     return `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-mono ${cls}">${n}</span>`;
                 }).join('');
-
                 const card = document.createElement('div');
-                card.className = 'bg-navy-950/80 border border-white/10 rounded-2xl p-4 flex flex-col justify-between gap-3';
+                card.className = 'bg-navy-950/80 border border-white/10 rounded-2xl p-4 space-y-3';
                 card.innerHTML = `
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-1">
-                            <span class="text-sm font-bold ${model.colorClass}">
-                                <i class="fa-solid ${model.icon} mr-1.5"></i>${model.name}
-                            </span>
-                            <span class="text-[11px] font-mono text-slate-400 bg-navy-900 px-2 py-0.5 rounded border border-white/10">${model.weightLabel}</span>
-                        </div>
-                        <p class="text-[11px] text-slate-400">${model.desc}</p>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-bold ${model.colorClass}"><i class="fa-solid ${model.icon} mr-1.5"></i>${model.name}</span>
+                        <span class="text-[11px] font-mono text-slate-400 bg-navy-900 px-2 py-0.5 rounded border border-white/10">${model.weightLabel}</span>
                     </div>
-                    <div>
-                        <span class="text-[10px] font-mono uppercase text-slate-400 block mb-2">Typ modelu na najbliższe losowanie (6 liczb):</span>
-                        <div class="flex items-center gap-1.5 flex-wrap">${ballsHtml}</div>
-                    </div>
+                    <p class="text-[11px] text-slate-400">${model.desc}</p>
+                    <div class="flex items-center gap-1.5 flex-wrap">${ballsHtml}</div>
                 `;
                 modelsGrid.appendChild(card);
             });
 
-            const heatmapGrid = document.getElementById('m180HeatmapGrid');
-            heatmapGrid.innerHTML = '';
-            const byNumber = [...ensemble.results].sort((a, b) => a.number - b.number);
-            const maxHits = Math.max(...byNumber.map(r => r.hits), 1);
-            const minHits = Math.min(...byNumber.map(r => r.hits));
-
-            byNumber.forEach(item => {
-                const ratio = (item.hits - minHits) / (maxHits - minHits || 1);
-                let bgClass = 'bg-navy-900/90 text-slate-300 border-white/10';
-                if (ratio > 0.72) bgClass = 'bg-amber-600/40 text-amber-200 border-amber-500/50';
-                else if (ratio < 0.28) bgClass = 'bg-blue-950/80 text-blue-300 border-blue-700/40';
-
-                const isSelected = top6Set.has(item.number);
-                const selectedRing = isSelected ? 'ring-2 ring-gold-400 bg-gold-500/20 text-gold-300 font-extrabold scale-105 z-10' : '';
-
-                const cell = document.createElement('div');
-                cell.className = `aspect-square rounded-lg border flex flex-col items-center justify-center cursor-default transition hover:scale-105 ${bgClass} ${selectedRing}`;
-                cell.title = `Liczba ${item.number}: ${item.hits} trafień (180d) | Borda: ${item.totalBorda.toFixed(1)} pkt`;
-                cell.innerHTML = `
-                    <span class="text-xs sm:text-sm font-bold leading-none">${item.number}</span>
-                    <span class="text-[9px] font-mono opacity-75 mt-0.5">${item.hits}x</span>
-                `;
-                heatmapGrid.appendChild(cell);
-            });
+            renderHeatmap('m180HeatmapGrid', ensemble.results, top6Set);
 
             const tbody = document.getElementById('m180BordaTableBody');
             tbody.innerHTML = '';
             ensemble.results.slice(0, 12).forEach((item, idx) => {
                 const isTop6 = idx < 6;
                 const tr = document.createElement('tr');
-                tr.className = isTop6 ? 'bg-gold-500/5 hover:bg-gold-500/10 transition' : 'hover:bg-white/5 transition';
-
-                const lastSeenText = item.lastSeenAgo === 0
-                    ? '<span class="text-emerald-400 font-semibold">Ostatnie losowanie</span>'
-                    : `${item.lastSeenAgo} los. temu`;
-
+                tr.className = isTop6 ? 'bg-gold-500/5' : '';
                 tr.innerHTML = `
-                    <td class="py-2.5 px-3 font-mono text-xs ${isTop6 ? 'text-gold-400 font-bold' : 'text-slate-400'}">
-                        #${idx + 1} ${isTop6 ? '<i class="fa-solid fa-star text-[10px] ml-1"></i>' : ''}
-                    </td>
-                    <td class="py-2.5 px-3">
-                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-extrabold ${isTop6 ? 'lotto-ball-small-gold' : 'lotto-ball-small text-white'}">
-                            ${item.number}
-                        </span>
-                    </td>
+                    <td class="py-2.5 px-3 font-mono text-xs ${isTop6 ? 'text-gold-400 font-bold' : 'text-slate-400'}">#${idx + 1}</td>
+                    <td class="py-2.5 px-3"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-extrabold ${isTop6 ? 'lotto-ball-small-gold' : 'lotto-ball-small text-white'}">${item.number}</span></td>
                     <td class="py-2.5 px-3 font-mono font-bold text-gold-400">${item.totalBorda.toFixed(2)}</td>
-                    <td class="py-2.5 px-3 font-mono text-xs text-emerald-300">${item.bayesPts} pkt</td>
-                    <td class="py-2.5 px-3 font-mono text-xs text-gold-300">${item.etPts} pkt</td>
-                    <td class="py-2.5 px-3 font-mono text-xs text-sky-300">${item.knnPts} pkt</td>
-                    <td class="py-2.5 px-3 font-mono text-xs text-purple-300">${item.shapePts} pkt</td>
-                    <td class="py-2.5 px-3 font-mono text-xs text-white">${item.hits} / ${draws180.length}</td>
-                    <td class="py-2.5 px-3 text-xs text-slate-400">${lastSeenText}</td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-emerald-300">${item.bayesPts} <span class="text-slate-500">(#${item.bayesRank})</span></td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-gold-300">${item.etPts} <span class="text-slate-500">(#${item.etRank})</span></td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-sky-300">${item.knnPts} <span class="text-slate-500">(#${item.knnRank})</span></td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-purple-300">${item.shapePts} <span class="text-slate-500">(#${item.shapeRank})</span></td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-white">${item.hits.toLocaleString('pl-PL')} / ${scopedDraws.length.toLocaleString('pl-PL')}</td>
+                    <td class="py-2.5 px-3 text-xs text-slate-400">${item.lastSeenAgo === 0 ? 'Ostatnie' : `${item.lastSeenAgo} los. temu`}</td>
                 `;
                 tbody.appendChild(tr);
             });
 
-            renderModels180Chart(ensemble.results.slice(0, 10));
+            STATE.m180ChartInstance = renderBarChart('m180BordaChart', STATE.m180ChartInstance, ensemble.results.slice(0, 10), 'Punkty Rady Modeli II');
         }
 
-        function renderModels180Chart(top10) {
-            const ctx = document.getElementById('m180BordaChart').getContext('2d');
-            if (STATE.m180ChartInstance) STATE.m180ChartInstance.destroy();
+        function renderHitsVerificationTab(publishedAllInput = null) {
+            const cfg = GAME_CONFIG[STATE.gameType];
+            const publishedAll = publishedAllInput || STATE.draws
+                .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6)
+                .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
 
-            STATE.m180ChartInstance = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: top10.map(item => `Liczba ${item.number}`),
-                    datasets: [{
-                        label: 'Punkty Rady Modeli II (180d)',
-                        data: top10.map(item => Number(item.totalBorda.toFixed(1))),
-                        backgroundColor: top10.map((_, idx) => idx < 6 ? 'rgba(245, 158, 11, 0.85)' : 'rgba(56, 189, 248, 0.55)'),
-                        borderColor: top10.map((_, idx) => idx < 6 ? '#FDE047' : '#7DD3FC'),
-                        borderWidth: 1,
-                        borderRadius: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: '#0E1930',
-                            titleColor: '#FDE047',
-                            bodyColor: '#F8FAFC',
-                            borderColor: 'rgba(255,255,255,0.1)',
-                            borderWidth: 1
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            grid: { color: 'rgba(255, 255, 255, 0.06)' },
-                            ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 11 } }
-                        },
-                        x: {
-                            grid: { display: false },
-                            ticks: { color: '#CBD5E1', font: { family: 'Inter', size: 11, weight: '600' } }
-                        }
-                    }
-                }
+            const sessionScoped = publishedAll.filter(d => STATE.hitsSessionFilter === 'ALL' || d.time === STATE.hitsSessionFilter);
+            const maxEval = Math.min(25, Math.max(0, sessionScoped.length - 10));
+            const records = [];
+            let totalMatched = 0, bestScore = -1, bestLabel = '--';
+
+            for (let idx = 0; idx < maxEval; idx++) {
+                const target = sessionScoped[idx];
+                const prior = filterDrawsByScope(sessionScoped.slice(idx + 1), STATE.scopeMode, 'ALL');
+                if (prior.length < 4) break;
+                const pred6 = calculateUnifiedEnsemble(prior, cfg.maxNum, cfg.drawSize, false).slice(0, 6).map(x => x.number).sort((a, b) => a - b);
+                const actualSet = new Set(target.numbers);
+                const hits = pred6.filter(n => actualSet.has(n)).length;
+                totalMatched += hits;
+                if (hits > bestScore) { bestScore = hits; bestLabel = `${target.date} (${target.time})`; }
+                records.push({ date: target.date, time: target.time, pred6, actualSet, hits });
+            }
+
+            const avgHits = records.length ? totalMatched / records.length : 0;
+            const pct = records.length ? (totalMatched / (records.length * 6)) * 100 : 0;
+            const expRand = (6 * cfg.drawSize) / cfg.maxNum;
+
+            document.getElementById('hitsTotalEvaluated').textContent = records.length;
+            document.getElementById('hitsTotalMatched').textContent = `${totalMatched} / ${records.length * 6}`;
+            document.getElementById('hitsHitRatePct').textContent = `${pct.toFixed(1)}%`;
+            document.getElementById('hitsAvgPerDraw').textContent = `${avgHits.toFixed(2)} / 6`;
+            document.getElementById('hitsExpectedRandom').textContent = expRand.toFixed(2);
+            document.getElementById('hitsBestDrawScore').textContent = `${Math.max(0, bestScore)} / 6`;
+            document.getElementById('hitsBestDrawDate').textContent = bestLabel;
+            document.getElementById('navHitsBadge').textContent = `${avgHits.toFixed(2)}/6`;
+            document.getElementById('backtestBadge').innerHTML = `<i class="fa-solid fa-flask-vial text-sky-400"></i><span>Backtest (ost. ${records.length}): <strong>${avgHits.toFixed(2)} / 6</strong></span>`;
+
+            const container = document.getElementById('hitsHistoryContainer');
+            container.innerHTML = '';
+            records.forEach(rec => {
+                const ballsHtml = rec.pred6.map(num => {
+                    const hit = rec.actualSet.has(num);
+                    return `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-mono ${hit ? 'lotto-ball-small-gold font-extrabold' : 'lotto-ball-small-gray'}">${num}</span>`;
+                }).join('');
+                const row = document.createElement('div');
+                row.className = 'bg-navy-950/80 border border-white/5 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <span class="font-mono text-xs font-semibold text-slate-300">${rec.date}</span>
+                        <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-navy-800 text-gold-300 border border-white/10">${rec.time}</span>
+                        <span class="px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold bg-gold-500/15 text-gold-300 border border-gold-500/30">Trafiono: ${rec.hits} / 6</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-wrap">${ballsHtml}</div>
+                `;
+                container.appendChild(row);
             });
-        }
-
-        function calculateUnifiedEnsemble(filteredDraws, maxNum, drawSize, useFullMLP = true) {
-            const chronoDraws = [...filteredDraws].reverse();
-            const seed = computeDatasetSeed(chronoDraws);
-
-            const freqCounts = new Array(maxNum + 1).fill(0);
-            const lastSeenAgo = new Array(maxNum + 1).fill(filteredDraws.length);
-
-            filteredDraws.forEach((draw, idx) => {
-                draw.numbers.forEach(num => {
-                    freqCounts[num]++;
-                    if (lastSeenAgo[num] === filteredDraws.length) {
-                        lastSeenAgo[num] = idx;
-                    }
-                });
-            });
-
-            const expectedFreq = (filteredDraws.length * drawSize) / maxNum;
-            const freqScores = new Array(maxNum + 1).fill(0);
-            for (let n = 1; n <= maxNum; n++) {
-                const hotScore = freqCounts[n] / (expectedFreq || 1);
-                const overdueScore = Math.min(lastSeenAgo[n] / (maxNum / drawSize), 2.2);
-                freqScores[n] = (hotScore * 0.65) + (overdueScore * 0.35);
-            }
-
-            const epochs = useFullMLP ? 24 : 10;
-            const hiddenSize = useFullMLP ? 32 : 20;
-            const mlpScores = trainAndPredictMLP(chronoDraws, maxNum, seed, hiddenSize, epochs);
-
-            const transitionMatrix = Array.from({ length: maxNum + 1 }, () => new Array(maxNum + 1).fill(0));
-            for (let t = 0; t < chronoDraws.length - 1; t++) {
-                const currentNums = chronoDraws[t].numbers;
-                const nextNums = chronoDraws[t + 1].numbers;
-                for (const x of currentNums) {
-                    for (const y of nextNums) {
-                        transitionMatrix[x][y] += 1;
-                    }
-                }
-            }
-
-            const markovScores = new Array(maxNum + 1).fill(0);
-            const last1 = chronoDraws[chronoDraws.length - 1].numbers;
-            const last2 = chronoDraws.length >= 2 ? chronoDraws[chronoDraws.length - 2].numbers : [];
-
-            for (let y = 1; y <= maxNum; y++) {
-                let probSum = 0;
-                for (const x of last1) {
-                    probSum += 0.7 * (transitionMatrix[x][y] / ((freqCounts[x] * drawSize) || 1));
-                }
-                for (const x of last2) {
-                    probSum += 0.3 * (transitionMatrix[x][y] / ((freqCounts[x] * drawSize) || 1));
-                }
-                markovScores[y] = probSum;
-            }
-
-            const pairMatrix = Array.from({ length: maxNum + 1 }, () => new Array(maxNum + 1).fill(0));
-            for (const draw of chronoDraws) {
-                const nums = draw.numbers;
-                for (let i = 0; i < nums.length; i++) {
-                    for (let j = i + 1; j < nums.length; j++) {
-                        pairMatrix[nums[i]][nums[j]]++;
-                        pairMatrix[nums[j]][nums[i]]++;
-                    }
-                }
-            }
-            const pairScores = new Array(maxNum + 1).fill(0);
-            for (let n = 1; n <= maxNum; n++) {
-                const liftVals = [];
-                for (let m = 1; m <= maxNum; m++) {
-                    if (n === m) continue;
-                    const expectedPair = (freqCounts[n] * freqCounts[m]) / (filteredDraws.length || 1);
-                    liftVals.push(pairMatrix[n][m] / (expectedPair + 0.5));
-                }
-                liftVals.sort((a, b) => b - a);
-                pairScores[n] = liftVals.slice(0, 6).reduce((acc, v) => acc + v, 0);
-            }
-
-            const rankMLP = getBordaPoints(mlpScores, maxNum);
-            const rankMarkov = getBordaPoints(markovScores, maxNum);
-            const rankFreq = getBordaPoints(freqScores, maxNum);
-            const rankPairs = getBordaPoints(pairScores, maxNum);
-
-            const combinedResults = [];
-            for (let n = 1; n <= maxNum; n++) {
-                const totalBorda = (
-                    rankMLP[n] * 0.30 +
-                    rankMarkov[n] * 0.25 +
-                    rankFreq[n] * 0.25 +
-                    rankPairs[n] * 0.20
-                );
-
-                combinedResults.push({
-                    number: n,
-                    totalBorda,
-                    mlpPts: rankMLP[n],
-                    markovPts: rankMarkov[n],
-                    freqPts: rankFreq[n],
-                    pairPts: rankPairs[n],
-                    hits: freqCounts[n],
-                    lastSeenAgo: lastSeenAgo[n]
-                });
-            }
-
-            combinedResults.sort((a, b) => b.totalBorda - a.totalBorda || a.number - b.number);
-            return combinedResults;
         }
 
         function recalculateAllSections() {
             const cfg = GAME_CONFIG[STATE.gameType];
-            const maxNum = cfg.maxNum;
-
             const publishedDraws = STATE.draws
                 .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6)
                 .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
 
-            document.getElementById('navDrawsBadge').textContent = publishedDraws.length;
+            document.getElementById('navDrawsBadge').textContent = publishedDraws.length.toLocaleString('pl-PL');
+            const filteredDraws = filterDrawsByScope(publishedDraws, STATE.scopeMode, STATE.sessionFilter);
+            if (!filteredDraws.length) return;
 
-            const maxDraws = STATE.windowDays * (STATE.sessionFilter === 'ALL' ? 2 : 1);
-            let filteredDraws = publishedDraws.filter(d => {
-                if (STATE.sessionFilter === 'ALL') return true;
-                return d.time === STATE.sessionFilter;
-            }).slice(0, maxDraws);
-
-            if (filteredDraws.length < 4) {
-                filteredDraws = publishedDraws.slice(0, Math.max(4, publishedDraws.length));
-            }
-
-            if (filteredDraws.length === 0) return;
-
+            document.getElementById('daysLabel').textContent = `${filteredDraws.length.toLocaleString('pl-PL')} losowań`;
             const nextDraw = computeNextUpcomingDraw(publishedDraws, STATE.sessionFilter);
-            STATE.nextTargetDraw = nextDraw;
-            document.getElementById('nextDrawTarget').textContent = `${nextDraw.date}, godz. ${nextDraw.time} (oczekuje)`;
+            document.getElementById('nextDrawTarget').textContent = `${nextDraw.date}, godz. ${nextDraw.time}`;
 
-            const combinedResults = calculateUnifiedEnsemble(filteredDraws, maxNum, cfg.drawSize, true);
-            STATE.lastResults = combinedResults;
-            STATE.currentTop6 = combinedResults.slice(0, 6).map(x => x.number).sort((a, b) => a - b);
+            const results = calculateUnifiedEnsemble(filteredDraws, cfg.maxNum, cfg.drawSize, true);
+            STATE.currentTop6 = results.slice(0, 6).map(x => x.number).sort((a, b) => a - b);
 
-            const oldestDate = filteredDraws[filteredDraws.length - 1].date;
-            const newestDate = filteredDraws[0].date;
             document.getElementById('datasetSummaryText').textContent =
-                `Analizowana próba: ${filteredDraws.length} opublikowanych losowań (zakres dat: ${oldestDate} → ${newestDate})`;
+                `Próba: ${filteredDraws.length.toLocaleString('pl-PL')} losowań (${filteredDraws[filteredDraws.length - 1].date} → ${filteredDraws[0].date}) • ${STATE.dataSourceLabel}`;
 
-            updateDashboardUI(combinedResults, maxNum, filteredDraws.length);
+            updateDashboardUI(results, cfg.maxNum, filteredDraws.length);
             renderModels180Tab(publishedDraws);
             renderHitsVerificationTab(publishedDraws);
             renderHistoryList();
         }
 
-        function renderHitsVerificationTab(publishedAllInput = null) {
-            const cfg = GAME_CONFIG[STATE.gameType];
-            const maxNum = cfg.maxNum;
-            const drawSize = cfg.drawSize;
-
-            const publishedAll = publishedAllInput || STATE.draws
-                .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6)
-                .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
-
-            const sessionScopedPublished = publishedAll.filter(d => {
-                if (STATE.hitsSessionFilter === 'ALL') return true;
-                return d.time === STATE.hitsSessionFilter;
-            });
-
-            const maxHistoryToEvaluate = Math.min(35, Math.max(0, sessionScopedPublished.length - 6));
-            const evaluatedRecords = [];
-
-            let totalMatchedBalls = 0;
-            let bestScore = -1;
-            let bestDrawLabel = '--';
-
-            const lookbackWindow = STATE.windowDays * (STATE.hitsSessionFilter === 'ALL' ? 2 : 1);
-
-            for (let idx = 0; idx < maxHistoryToEvaluate; idx++) {
-                const targetDraw = sessionScopedPublished[idx];
-                const priorSlice = sessionScopedPublished.slice(idx + 1, idx + 1 + lookbackWindow);
-                if (priorSlice.length < 4) break;
-
-                const rankingBeforeDraw = calculateUnifiedEnsemble(priorSlice, maxNum, drawSize, false);
-                const predicted6 = rankingBeforeDraw.slice(0, 6).map(x => x.number).sort((a, b) => a - b);
-                const actualSet = new Set(targetDraw.numbers);
-
-                let hitsInDraw = 0;
-                predicted6.forEach(num => {
-                    if (actualSet.has(num)) hitsInDraw++;
-                });
-
-                totalMatchedBalls += hitsInDraw;
-                if (hitsInDraw > bestScore) {
-                    bestScore = hitsInDraw;
-                    bestDrawLabel = `${targetDraw.date} (${targetDraw.time})`;
-                }
-
-                evaluatedRecords.push({
-                    date: targetDraw.date,
-                    time: targetDraw.time,
-                    predicted6,
-                    actualSet,
-                    hitsCount: hitsInDraw
-                });
-            }
-
-            const evalCount = evaluatedRecords.length;
-            const avgHits = evalCount > 0 ? (totalMatchedBalls / evalCount) : 0;
-            const hitRatePct = evalCount > 0 ? ((totalMatchedBalls / (evalCount * 6)) * 100) : 0;
-            const expectedRandom = (6 * drawSize) / maxNum;
-
-            document.getElementById('hitsTotalEvaluated').textContent = evalCount;
-            document.getElementById('hitsTotalMatched').textContent = `${totalMatchedBalls} / ${evalCount * 6}`;
-            document.getElementById('hitsHitRatePct').textContent = `Skuteczność kul: ${hitRatePct.toFixed(1)}%`;
-            document.getElementById('hitsAvgPerDraw').textContent = `${avgHits.toFixed(2)} / 6`;
-            document.getElementById('hitsExpectedRandom').textContent = expectedRandom.toFixed(2);
-            document.getElementById('hitsBestDrawScore').textContent = bestScore >= 0 ? `${bestScore} / 6` : '0 / 6';
-            document.getElementById('hitsBestDrawDate').textContent = bestDrawLabel;
-
-            document.getElementById('navHitsBadge').textContent = `${avgHits.toFixed(2)}/6`;
-            document.getElementById('backtestBadge').innerHTML =
-                `<i class="fa-solid fa-flask-vial text-sky-400"></i><span>Backtest (ost. ${evalCount} los.): <strong>${avgHits.toFixed(2)} / 6</strong> śr. trafień</span>`;
-
-            const container = document.getElementById('hitsHistoryContainer');
-            container.innerHTML = '';
-
-            const nextUpcoming = computeNextUpcomingDraw(publishedAll, STATE.hitsSessionFilter);
-            const upcomingPrior = sessionScopedPublished.slice(0, lookbackWindow);
-            let upcomingTop6 = STATE.currentTop6;
-            if (STATE.hitsSessionFilter !== STATE.sessionFilter && upcomingPrior.length >= 4) {
-                upcomingTop6 = calculateUnifiedEnsemble(upcomingPrior, maxNum, drawSize, true)
-                    .slice(0, 6).map(x => x.number).sort((a, b) => a - b);
-            }
-
-            if (upcomingTop6 && upcomingTop6.length === 6) {
-                const timeBadge = nextUpcoming.time === '14:00'
-                    ? 'bg-sky-950 text-sky-300 border-sky-500/30'
-                    : 'bg-amber-950 text-gold-400 border-gold-500/30';
-
-                const pendingBallsHtml = upcomingTop6.map(n => `
-                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-navy-800 border border-gold-500/50 text-gold-300 font-mono text-xs font-bold shadow">
-                        ${n}
-                    </span>
-                `).join('');
-
-                const pendingRow = document.createElement('div');
-                pendingRow.className = 'bg-navy-950/95 border border-gold-500/40 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
-                pendingRow.innerHTML = `
-                    <div class="flex items-center gap-2.5 flex-wrap">
-                        <span class="font-mono text-xs font-bold text-white">${nextUpcoming.date}</span>
-                        <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold border ${timeBadge}">${nextUpcoming.time}</span>
-                        <span class="px-2.5 py-0.5 rounded-full bg-gold-500/15 text-gold-300 border border-gold-500/30 text-[11px] font-mono">
-                            <i class="fa-regular fa-clock mr-1"></i> Wyniki wkrótce (aktywny typ)
-                        </span>
-                    </div>
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                        ${pendingBallsHtml}
-                    </div>
-                `;
-                container.appendChild(pendingRow);
-            }
-
-            evaluatedRecords.forEach(rec => {
-                const timeBadge = rec.time === '14:00'
-                    ? 'bg-sky-950 text-sky-300 border-sky-500/30'
-                    : 'bg-amber-950 text-gold-400 border-gold-500/30';
-
-                const scoreBadgeClass = rec.hitsCount >= 3
-                    ? 'bg-emerald-950 text-emerald-300 border-emerald-500/40'
-                    : rec.hitsCount >= 1
-                        ? 'bg-gold-500/15 text-gold-300 border-gold-500/30'
-                        : 'bg-slate-800 text-slate-400 border-white/10';
-
-                const ballsHtml = rec.predicted6.map(num => {
-                    const isHit = rec.actualSet.has(num);
-                    const ballClass = isHit
-                        ? 'lotto-ball-small-gold font-extrabold ring-2 ring-gold-300/70'
-                        : 'lotto-ball-small-gray font-semibold';
-                    const titleText = isHit
-                        ? `Liczba ${num}: TRAFIONA (weszła w losowaniu)`
-                        : `Liczba ${num}: NIETRAFIONA (nie weszła)`;
-
-                    return `
-                        <span title="${titleText}" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-mono transition transform hover:scale-110 ${ballClass}">
-                            ${num}
-                        </span>
-                    `;
-                }).join('');
-
-                const row = document.createElement('div');
-                row.className = 'bg-navy-950/80 border border-white/5 hover:border-white/15 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition';
-                row.innerHTML = `
-                    <div class="flex items-center gap-2.5 flex-wrap">
-                        <span class="font-mono text-xs font-semibold text-slate-300">${rec.date}</span>
-                        <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold border ${timeBadge}">${rec.time}</span>
-                        <span class="px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold border ${scoreBadgeClass}">
-                            Trafiono: ${rec.hitsCount} / 6
-                        </span>
-                    </div>
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                        ${ballsHtml}
-                    </div>
-                `;
-                container.appendChild(row);
-            });
-        }
-
-        function onGlobalSessionChange(sessionVal) {
-            STATE.sessionFilter = sessionVal;
-            STATE.hitsSessionFilter = sessionVal;
-            STATE.historyFilter = sessionVal;
-
-            updateDaysLabel(STATE.windowDays);
-            syncFilterButtonStyles('hitsFilter', sessionVal);
-            syncFilterButtonStyles('histFilter', sessionVal);
-            recalculateAllSections();
-        }
-
-        function syncFilterButtonStyles(prefix, activeSession) {
-            ['ALL', '14:00', '22:00'].forEach(s => {
-                const btn = document.getElementById(`${prefix}-${s}`);
-                if (!btn) return;
-                if (s === activeSession) {
-                    btn.className = 'px-2.5 py-1 rounded-lg bg-gold-500 text-navy-950 font-bold';
-                } else {
-                    const textColor = s === '14:00' ? 'text-sky-400' : s === '22:00' ? 'text-gold-400' : 'text-white';
-                    btn.className = `px-2.5 py-1 rounded-lg bg-navy-800 ${textColor} border border-white/10`;
-                }
-            });
-        }
-
-        function setHitsSessionFilter(session) {
-            STATE.hitsSessionFilter = session;
-            syncFilterButtonStyles('hitsFilter', session);
-            renderHitsVerificationTab();
-        }
-
-        function filterHistoryTable(filter) {
-            STATE.historyFilter = filter;
-            syncFilterButtonStyles('histFilter', filter);
-            renderHistoryList();
-        }
-
-        function getBordaPoints(scoreArray, maxNum) {
-            const items = [];
-            for (let n = 1; n <= maxNum; n++) {
-                items.push({ n, val: scoreArray[n] });
-            }
-            items.sort((a, b) => a.val - b.val || b.n - a.n);
-            const points = new Array(maxNum + 1).fill(0);
-            items.forEach((item, idx) => {
-                points[item.n] = idx + 1;
-            });
-            return points;
-        }
-
-        function trainAndPredictMLP(chronoDraws, maxNum, seed, hiddenSize = 32, epochs = 24) {
-            const rng = createSeededRandom(seed);
-            const lr = 0.06;
-
-            const W1 = Array.from({ length: hiddenSize }, () =>
-                Array.from({ length: maxNum }, () => (rng() - 0.5) * Math.sqrt(2 / maxNum))
-            );
-            const b1 = new Array(hiddenSize).fill(0);
-
-            const W2 = Array.from({ length: maxNum }, () =>
-                Array.from({ length: hiddenSize }, () => (rng() - 0.5) * Math.sqrt(2 / hiddenSize))
-            );
-            const b2 = new Array(maxNum).fill(0);
-
-            const vectors = chronoDraws.map(draw => {
-                const vec = new Array(maxNum).fill(0);
-                draw.numbers.forEach(num => { vec[num - 1] = 1; });
-                return vec;
-            });
-
-            for (let ep = 0; ep < epochs; ep++) {
-                for (let t = 0; t < vectors.length - 1; t++) {
-                    const x = vectors[t];
-                    const target = vectors[t + 1];
-
-                    const h = new Array(hiddenSize).fill(0);
-                    for (let i = 0; i < hiddenSize; i++) {
-                        let sum = b1[i];
-                        for (let j = 0; j < maxNum; j++) {
-                            if (x[j] > 0) sum += W1[i][j];
-                        }
-                        h[i] = sum > 0 ? sum : 0.01 * sum;
-                    }
-
-                    const dOut = new Array(maxNum).fill(0);
-                    for (let k = 0; k < maxNum; k++) {
-                        let sum = b2[k];
-                        for (let i = 0; i < hiddenSize; i++) {
-                            sum += W2[k][i] * h[i];
-                        }
-                        const sig = 1 / (1 + Math.exp(-Math.max(-15, Math.min(15, sum))));
-                        dOut[k] = sig - target[k];
-                    }
-
-                    const dH = new Array(hiddenSize).fill(0);
-                    for (let i = 0; i < hiddenSize; i++) {
-                        let errSum = 0;
-                        for (let k = 0; k < maxNum; k++) {
-                            errSum += dOut[k] * W2[k][i];
-                            W2[k][i] -= lr * dOut[k] * h[i];
-                        }
-                        dH[i] = errSum * (h[i] > 0 ? 1 : 0.01);
-                    }
-
-                    for (let i = 0; i < hiddenSize; i++) {
-                        b1[i] -= lr * dH[i];
-                        for (let j = 0; j < maxNum; j++) {
-                            if (x[j] > 0) W1[i][j] -= lr * dH[i];
-                        }
-                    }
-                }
-            }
-
-            const lastVec = vectors[vectors.length - 1];
-            const hFinal = new Array(hiddenSize).fill(0);
-            for (let i = 0; i < hiddenSize; i++) {
-                let sum = b1[i];
-                for (let j = 0; j < maxNum; j++) {
-                    if (lastVec[j] > 0) sum += W1[i][j];
-                }
-                hFinal[i] = sum > 0 ? sum : 0.01 * sum;
-            }
-
-            const predictions = new Array(maxNum + 1).fill(0);
-            for (let k = 0; k < maxNum; k++) {
-                let sum = b2[k];
-                for (let i = 0; i < hiddenSize; i++) {
-                    sum += W2[k][i] * hFinal[i];
-                }
-                predictions[k + 1] = 1 / (1 + Math.exp(-sum));
-            }
-            return predictions;
-        }
-
-        function updateDashboardUI(results, maxNum, totalSampleDraws) {
-            const top6 = results.slice(0, 6).sort((a, b) => a.number - b.number);
-            const top6Set = new Set(top6.map(item => item.number));
-
-            const ballsContainer = document.getElementById('predictedBallsContainer');
-            ballsContainer.innerHTML = '';
-
-            top6.forEach((item, idx) => {
-                const confidencePct = Math.min(99, Math.round((item.totalBorda / maxNum) * 100));
-                const card = document.createElement('div');
-                card.className = 'bg-navy-950/90 border border-gold-500/30 rounded-2xl p-4 flex flex-col items-center justify-center relative group hover:border-gold-400 transition';
-                card.innerHTML = `
-                    <span class="text-[10px] font-mono uppercase text-slate-400 mb-2">Kula #${idx + 1}</span>
-                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full lotto-ball-gold animate-glow flex items-center justify-center text-2xl sm:text-3xl font-extrabold mb-3 transform group-hover:scale-110 transition">
-                        ${item.number}
-                    </div>
-                    <div class="w-full text-center">
-                        <div class="text-xs font-mono font-bold text-gold-400">${item.totalBorda.toFixed(1)} pkt</div>
-                        <div class="w-full bg-navy-800 h-1.5 rounded-full mt-1.5 overflow-hidden">
-                            <div class="bg-gradient-to-r from-gold-600 to-gold-400 h-full rounded-full" style="width: ${confidencePct}%"></div>
-                        </div>
-                        <span class="text-[10px] text-slate-400 mt-1 block">Indeks Bordy: ${confidencePct}%</span>
-                    </div>
-                `;
-                ballsContainer.appendChild(card);
-            });
-
-            const heatmapGrid = document.getElementById('heatmapGrid');
-            heatmapGrid.innerHTML = '';
-            const byNumber = [...results].sort((a, b) => a.number - b.number);
-            const maxHits = Math.max(...byNumber.map(r => r.hits), 1);
-            const minHits = Math.min(...byNumber.map(r => r.hits));
-
-            byNumber.forEach(item => {
-                const ratio = (item.hits - minHits) / (maxHits - minHits || 1);
-                let bgClass = 'bg-navy-900/90 text-slate-300 border-white/10';
-                if (ratio > 0.72) bgClass = 'bg-amber-600/40 text-amber-200 border-amber-500/50';
-                else if (ratio < 0.28) bgClass = 'bg-blue-950/80 text-blue-300 border-blue-700/40';
-
-                const isSelected = top6Set.has(item.number);
-                const selectedRing = isSelected ? 'ring-2 ring-gold-400 bg-gold-500/20 text-gold-300 font-extrabold scale-105 z-10' : '';
-
-                const cell = document.createElement('div');
-                cell.className = `aspect-square rounded-lg border flex flex-col items-center justify-center cursor-default transition hover:scale-105 ${bgClass} ${selectedRing}`;
-                cell.title = `Liczba ${item.number}: ${item.hits} trafień | Borda: ${item.totalBorda.toFixed(1)} pkt`;
-                cell.innerHTML = `
-                    <span class="text-xs sm:text-sm font-bold leading-none">${item.number}</span>
-                    <span class="text-[9px] font-mono opacity-75 mt-0.5">${item.hits}x</span>
-                `;
-                heatmapGrid.appendChild(cell);
-            });
-
-            const tbody = document.getElementById('bordaTableBody');
-            tbody.innerHTML = '';
-            results.slice(0, 12).forEach((item, idx) => {
-                const isTop6 = idx < 6;
-                const tr = document.createElement('tr');
-                tr.className = isTop6 ? 'bg-gold-500/5 hover:bg-gold-500/10 transition' : 'hover:bg-white/5 transition';
-                
-                const lastSeenText = item.lastSeenAgo === 0 
-                    ? '<span class="text-emerald-400 font-semibold">Ostatnie losowanie</span>' 
-                    : `${item.lastSeenAgo} los. temu`;
-
-                tr.innerHTML = `
-                    <td class="py-2.5 px-3 font-mono text-xs ${isTop6 ? 'text-gold-400 font-bold' : 'text-slate-400'}">
-                        #${idx + 1} ${isTop6 ? '<i class="fa-solid fa-star text-[10px] ml-1"></i>' : ''}
-                    </td>
-                    <td class="py-2.5 px-3">
-                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-extrabold ${isTop6 ? 'lotto-ball-small-gold' : 'lotto-ball-small text-white'}">
-                            ${item.number}
-                        </span>
-                    </td>
-                    <td class="py-2.5 px-3 font-mono font-bold text-gold-400">${item.totalBorda.toFixed(2)}</td>
-                    <td class="py-2.5 px-3 font-mono text-xs text-slate-300">${item.mlpPts} pkt</td>
-                    <td class="py-2.5 px-3 font-mono text-xs text-sky-300">${item.markovPts} pkt</td>
-                    <td class="py-2.5 px-3 font-mono text-xs text-emerald-300">${item.freqPts} pkt</td>
-                    <td class="py-2.5 px-3 font-mono text-xs text-purple-300">${item.pairPts} pkt</td>
-                    <td class="py-2.5 px-3 font-mono text-xs text-white">${item.hits} / ${totalSampleDraws}</td>
-                    <td class="py-2.5 px-3 text-xs text-slate-400">${lastSeenText}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-
-            renderBordaChart(results.slice(0, 10));
-        }
-
-        function renderBordaChart(top10) {
-            const ctx = document.getElementById('bordaChart').getContext('2d');
-            if (STATE.bordaChartInstance) STATE.bordaChartInstance.destroy();
-
-            STATE.bordaChartInstance = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: top10.map(item => `Liczba ${item.number}`),
-                    datasets: [{
-                        label: 'Punkty Rady Modeli (Borda)',
-                        data: top10.map(item => Number(item.totalBorda.toFixed(1))),
-                        backgroundColor: top10.map((_, idx) => idx < 6 ? 'rgba(245, 158, 11, 0.85)' : 'rgba(56, 189, 248, 0.55)'),
-                        borderColor: top10.map((_, idx) => idx < 6 ? '#FDE047' : '#7DD3FC'),
-                        borderWidth: 1,
-                        borderRadius: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: '#0E1930',
-                            titleColor: '#FDE047',
-                            bodyColor: '#F8FAFC',
-                            borderColor: 'rgba(255,255,255,0.1)',
-                            borderWidth: 1
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            grid: { color: 'rgba(255, 255, 255, 0.06)' },
-                            ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 11 } }
-                        },
-                        x: {
-                            grid: { display: false },
-                            ticks: { color: '#CBD5E1', font: { family: 'Inter', size: 11, weight: '600' } }
-                        }
-                    }
-                }
-            });
-        }
-
         function renderHistoryList() {
             const container = document.getElementById('historyListContainer');
-            const filtered = STATE.draws.filter(d => {
-                if (STATE.historyFilter === 'ALL') return true;
-                return d.time === STATE.historyFilter;
-            });
-
-            document.getElementById('totalDrawsCount').textContent = filtered.length;
+            const filtered = STATE.draws.filter(d => STATE.historyFilter === 'ALL' || d.time === STATE.historyFilter);
+            document.getElementById('totalDrawsCount').textContent = filtered.length.toLocaleString('pl-PL');
             container.innerHTML = '';
 
-            filtered.slice(0, 120).forEach(draw => {
-                const timeBadge = draw.time === '14:00'
-                    ? 'bg-sky-950 text-sky-300 border-sky-500/30'
-                    : 'bg-amber-950 text-gold-400 border-gold-500/30';
-
-                let contentHtml = '';
-                if (draw.status === 'pending' || !draw.numbers || draw.numbers.length === 0) {
-                    contentHtml = `
-                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-slate-800/80 border border-gold-500/30 text-gold-300 text-xs font-mono">
-                            <i class="fa-regular fa-clock"></i>
-                            ${draw.message || 'Wyniki wkrótce'}
-                        </span>
-                    `;
-                } else {
-                    contentHtml = draw.numbers.map(n => `
-                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full lotto-ball-small text-[11px] font-bold text-white">
-                            ${n}
-                        </span>
-                    `).join('');
-                }
-
+            filtered.slice(0, 150).forEach(draw => {
+                const ballsHtml = (draw.numbers || []).map(n => `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full lotto-ball-small text-[11px] font-bold text-white">${n}</span>`).join('');
                 const row = document.createElement('div');
                 row.className = 'bg-navy-950/80 border border-white/5 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
                 row.innerHTML = `
-                    <div class="flex items-center gap-2 shrink-0">
+                    <div class="flex items-center gap-2">
                         <span class="font-mono text-xs font-semibold text-slate-300">${draw.date}</span>
-                        <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold border ${timeBadge}">
-                            ${draw.time}
-                        </span>
+                        <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-navy-800 text-gold-300 border border-white/10">${draw.time}</span>
                     </div>
-                    <div class="flex flex-wrap gap-1 items-center">
-                        ${contentHtml}
-                    </div>
+                    <div class="flex flex-wrap gap-1">${ballsHtml}</div>
                 `;
                 container.appendChild(row);
             });
         }
 
-        function ensurePendingPlaceholders(drawsList) {
-            const publishedOnly = drawsList
-                .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6)
+        function normalizeRawDrawArray(data, maxNum) {
+            return data
+                .filter(item => Array.isArray(item.numbers) && item.numbers.length >= 6)
+                .map((item, idx) => ({
+                    id: item.id || `${item.date}-${item.time}-${idx}`,
+                    date: item.date,
+                    time: item.time === '14:00' ? '14:00' : '22:00',
+                    status: 'published',
+                    numbers: Array.from(new Set(item.numbers.map(Number).filter(n => n >= 1 && n <= maxNum))).sort((a, b) => a - b)
+                }))
                 .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+        }
 
-            const result = [...publishedOnly];
-            if (publishedOnly.length > 0) {
-                const latest = publishedOnly[0];
-                const nextDayStr = addDaysToIsoDate(latest.date, 1);
-
-                const pending14Date = nextDayStr;
-                const pending22Date = latest.time === '14:00' ? latest.date : nextDayStr;
-
-                result.unshift({
-                    id: `${pending14Date}-14:00-pending`,
-                    date: pending14Date,
-                    time: '14:00',
-                    status: 'pending',
-                    message: 'Wyniki wkrótce',
-                    numbers: []
-                });
-
-                result.unshift({
-                    id: `${pending22Date}-22:00-pending`,
-                    date: pending22Date,
-                    time: '22:00',
-                    status: 'pending',
-                    message: 'Wyniki wkrótce',
-                    numbers: []
-                });
-
-                result.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
-            }
-            return result;
+        function handleJsonFileUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!Array.isArray(parsed) || !parsed.length) return showToast('Niepoprawny format JSON.', 'error');
+                    STATE.draws = normalizeRawDrawArray(parsed, GAME_CONFIG[STATE.gameType].maxNum);
+                    STATE.dataSourceLabel = `Plik: ${file.name}`;
+                    recalculateAllSections();
+                    showToast(`Załadowano ${STATE.draws.length.toLocaleString('pl-PL')} losowań.`, 'success');
+                } catch (err) {
+                    showToast('Błąd JSON: ' + err.message, 'error');
+                }
+            };
+            reader.readAsText(file, 'utf-8');
         }
 
         function parseAndAddManualDraw() {
             const cfg = GAME_CONFIG[STATE.gameType];
             const dateVal = document.getElementById('manualDate').value || new Date().toISOString().split('T')[0];
             const timeVal = document.getElementById('manualTime').value;
-            const rawText = document.getElementById('rawPasteInput').value;
+            const matches = document.getElementById('rawPasteInput').value.match(/\d+/g);
+            if (!matches) return showToast('Podaj liczby.', 'error');
+            const nums = Array.from(new Set(matches.map(Number).filter(n => n >= 1 && n <= cfg.maxNum))).sort((a, b) => a - b);
+            if (nums.length < 6) return showToast(`Podaj co najmniej 6 liczb (1–${cfg.maxNum}).`, 'error');
 
-            const matches = rawText.match(/\d+/g);
-            if (!matches) {
-                showToast('Nie znaleziono żadnych poprawnych liczb.', 'error');
-                return;
-            }
-
-            const validNumbers = Array.from(new Set(
-                matches.map(Number).filter(n => n >= 1 && n <= cfg.maxNum)
-            )).sort((a, b) => a - b);
-
-            if (validNumbers.length < 6) {
-                showToast(`Podaj co najmniej 6 unikalnych liczb z zakresu 1–${cfg.maxNum}.`, 'error');
-                return;
-            }
-
-            const existingPublished = STATE.draws.filter(
-                d => d.status === 'published' && !(d.date === dateVal && d.time === timeVal)
-            );
-
-            existingPublished.unshift({
-                id: `${dateVal}-${timeVal}-${Date.now()}`,
-                date: dateVal,
-                time: timeVal,
-                status: 'published',
-                numbers: validNumbers.slice(0, cfg.drawSize)
-            });
-
-            STATE.draws = ensurePendingPlaceholders(existingPublished);
-            STATE.lastDataSignature = JSON.stringify(STATE.draws.filter(d => d.status === 'published').slice(0, 5));
-
+            const rest = STATE.draws.filter(d => !(d.date === dateVal && d.time === timeVal));
+            rest.unshift({ id: `${dateVal}-${timeVal}-${Date.now()}`, date: dateVal, time: timeVal, status: 'published', numbers: nums.slice(0, cfg.drawSize) });
+            STATE.draws = rest.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
             document.getElementById('rawPasteInput').value = '';
             recalculateAllSections();
-            switchTab('models180');
-            showToast(`Zapisano losowanie (${dateVal} ${timeVal}) i przeliczono wszystkie sekcje!`, 'success');
+            showToast(`Dodano losowanie ${dateVal} ${timeVal}.`, 'success');
         }
 
         function generateFallbackData(days = 180) {
@@ -2072,152 +1328,89 @@
             const rng = createSeededRandom(STATE.gameType === 'MULTI' ? 14222026 : 6492026);
             const draws = [];
             const now = new Date();
-
             for (let d = days; d >= 0; d--) {
-                const dateObj = new Date(now);
-                dateObj.setDate(now.getDate() - d);
-                const dateStr = dateObj.toISOString().split('T')[0];
-
+                const dt = new Date(now);
+                dt.setDate(now.getDate() - d);
+                const dateStr = dt.toISOString().split('T')[0];
                 for (const time of ['14:00', '22:00']) {
-                    if (d === 0 && time === '22:00' && now.getHours() < 22) continue;
                     const picked = new Set();
-                    while (picked.size < cfg.drawSize) {
-                        picked.add(Math.floor(rng() * cfg.maxNum) + 1);
-                    }
-                    draws.push({
-                        id: `${dateStr}-${time}`,
-                        date: dateStr,
-                        time: time,
-                        status: 'published',
-                        numbers: Array.from(picked).sort((a, b) => a - b)
-                    });
+                    while (picked.size < cfg.drawSize) picked.add(Math.floor(rng() * cfg.maxNum) + 1);
+                    draws.push({ id: `${dateStr}-${time}`, date: dateStr, time, status: 'published', numbers: Array.from(picked).sort((a, b) => a - b) });
                 }
             }
-            return ensurePendingPlaceholders(draws);
+            STATE.dataSourceLabel = 'Dane przykładowe (brak pliku JSON)';
+            return draws.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
         }
 
         function switchGame(game) {
             STATE.gameType = game;
-            STATE.lastDataSignature = '';
-            const btnMulti = document.getElementById('btnGameMulti');
-            const btnLotto = document.getElementById('btnGameLotto');
-
-            if (game === 'MULTI') {
-                btnMulti.className = 'px-3 py-1.5 rounded-lg bg-gold-500 text-navy-950 font-bold transition';
-                btnLotto.className = 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition';
-                syncAllSectionsFromRepo(false);
-            } else {
-                btnLotto.className = 'px-3 py-1.5 rounded-lg bg-gold-500 text-navy-950 font-bold transition';
-                btnMulti.className = 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition';
-                STATE.draws = generateFallbackData(180);
+            document.getElementById('btnGameMulti').className = game === 'MULTI' ? 'px-3 py-1.5 rounded-lg bg-gold-500 text-navy-950 font-bold transition' : 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition';
+            document.getElementById('btnGameLotto').className = game === 'LOTTO' ? 'px-3 py-1.5 rounded-lg bg-gold-500 text-navy-950 font-bold transition' : 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition';
+            if (game === 'MULTI') syncAllSectionsFromRepo(false);
+            else {
+                STATE.draws = generateFallbackData(365);
                 recalculateAllSections();
             }
-            showToast(`Przełączono grę na: ${GAME_CONFIG[game].name}`, 'info');
         }
 
         function switchTab(tabName) {
             ['dashboard', 'models180', 'hits', 'data'].forEach(t => {
                 document.getElementById(`view-${t}`).classList.add('hidden');
-                const btn = document.getElementById(`tab-${t}`);
-                btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900/90 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition';
+                document.getElementById(`tab-${t}`).className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900/90 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition';
             });
-
             document.getElementById(`view-${tabName}`).classList.remove('hidden');
-            const activeBtn = document.getElementById(`tab-${tabName}`);
-            activeBtn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-gold-500 text-navy-950 flex items-center gap-2 transition';
-
-            if (tabName === 'models180') {
-                const publishedDraws = STATE.draws
-                    .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6)
-                    .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
-                renderModels180Tab(publishedDraws);
-            }
+            document.getElementById(`tab-${tabName}`).className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-gold-500 text-navy-950 flex items-center gap-2 transition';
             syncStickyHeaderOffset();
         }
 
-        function updateDaysLabel(val) {
-            STATE.windowDays = Number(val);
-            const drawsCount = STATE.windowDays * (STATE.sessionFilter === 'ALL' ? 2 : 1);
-            document.getElementById('daysLabel').textContent = `${val} dni (do ${drawsCount} losowań)`;
+        function onScopeChange(val) { STATE.scopeMode = val; recalculateAllSections(); }
+        function onGlobalSessionChange(val) {
+            STATE.sessionFilter = val; STATE.hitsSessionFilter = val; STATE.historyFilter = val;
+            recalculateAllSections();
         }
+        function setHitsSessionFilter(val) { STATE.hitsSessionFilter = val; renderHitsVerificationTab(); }
+        function filterHistoryTable(val) { STATE.historyFilter = val; renderHistoryList(); }
 
-        function updateLastSyncTimestamp() {
-            const now = new Date();
-            const hh = String(now.getHours()).padStart(2, '0');
-            const mm = String(now.getMinutes()).padStart(2, '0');
-            const ss = String(now.getSeconds()).padStart(2, '0');
-            document.getElementById('lastSyncBadge').innerHTML =
-                `<i class="fa-solid fa-clock-rotate-left text-emerald-400"></i><span>Ostatnia synchr.: ${hh}:${mm}:${ss}</span>`;
-        }
-
-        async function syncAllSectionsFromRepo(manualClick = false, silentBackground = false) {
+        async function syncAllSectionsFromRepo(manualClick = false) {
             if (STATE.gameType !== 'MULTI') return;
             const icon = document.getElementById('syncIcon');
             if (manualClick && icon) icon.classList.add('fa-spin');
 
-            try {
-                const res = await fetch(`./wyniki_lotto_30dni.json?t=${Date.now()}`, { cache: "no-store" });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const data = await res.json();
+            const candidates = [
+                { url: `./wyniki_lotto_pelna_baza.json?t=${Date.now()}`, label: 'Pełna Baza JSON' },
+                { url: `./wyniki_lotto_30dni.json?t=${Date.now()}`, label: 'Baza JSON (30 dni)' }
+            ];
 
-                if (Array.isArray(data) && data.length > 0) {
-                    const maxNum = GAME_CONFIG.MULTI.maxNum;
-                    const normalized = data.map((item, idx) => {
-                        const isPending = item.status === 'pending' || !Array.isArray(item.numbers) || item.numbers.length < 6;
-                        return {
-                            id: item.id || `${item.date || 'draw'}-${item.time || '22:00'}-${idx}`,
-                            date: item.date || new Date().toISOString().split('T')[0],
-                            time: item.time === '14:00' ? '14:00' : '22:00',
-                            status: isPending ? 'pending' : 'published',
-                            message: item.message || 'Wyniki wkrótce',
-                            numbers: isPending ? [] : Array.from(new Set(item.numbers.map(Number).filter(n => n >= 1 && n <= maxNum))).sort((a, b) => a - b)
-                        };
-                    });
-
-                    const fullSyncedList = ensurePendingPlaceholders(normalized);
-                    const newSignature = JSON.stringify(fullSyncedList.filter(d => d.status === 'published').slice(0, 6));
-
-                    updateLastSyncTimestamp();
-
-                    if (newSignature !== STATE.lastDataSignature || manualClick) {
-                        const hadPreviousData = STATE.lastDataSignature !== '';
-                        STATE.lastDataSignature = newSignature;
-                        STATE.draws = fullSyncedList;
+            for (const c of candidates) {
+                try {
+                    const res = await fetch(c.url, { cache: 'no-store' });
+                    if (!res.ok) continue;
+                    const data = await res.json();
+                    if (Array.isArray(data) && data.length) {
+                        STATE.draws = normalizeRawDrawArray(data, GAME_CONFIG.MULTI.maxNum);
+                        STATE.dataSourceLabel = c.label;
+                        const now = new Date();
+                        document.getElementById('lastSyncBadge').innerHTML = `<i class="fa-solid fa-clock-rotate-left text-emerald-400"></i><span>Synchr.: ${now.toTimeString().slice(0, 8)}</span>`;
                         recalculateAllSections();
-
-                        if (manualClick) {
-                            const pubCount = fullSyncedList.filter(d => d.status === 'published').length;
-                            showToast(`Zsynchronizowano wszystkie sekcje (${pubCount} opublikowanych losowań).`, 'success');
-                        } else if (hadPreviousData && silentBackground) {
-                            showToast('Wykryto nowe wyniki losowania! Zaktualizowano wszystkie modele, szóstki i bazę.', 'success');
-                        }
+                        if (manualClick) showToast(`Zsynchronizowano ${STATE.draws.length.toLocaleString('pl-PL')} losowań.`, 'success');
+                        if (icon) icon.classList.remove('fa-spin');
+                        return;
                     }
-                    if (icon) icon.classList.remove('fa-spin');
-                    return;
-                }
-            } catch (err) {
-                console.warn("Błąd synchronizacji JSON:", err);
+                } catch (_) {}
             }
 
             if (icon) icon.classList.remove('fa-spin');
-            if (STATE.draws.length === 0) {
+            if (!STATE.draws.length) {
                 STATE.draws = generateFallbackData(180);
                 recalculateAllSections();
             }
         }
 
         window.addEventListener('resize', syncStickyHeaderOffset);
-
         window.addEventListener('DOMContentLoaded', () => {
-            initFestiveEffects();
             syncStickyHeaderOffset();
             document.getElementById('manualDate').value = new Date().toISOString().split('T')[0];
-            updateDaysLabel(180);
-            syncAllSectionsFromRepo(false, false);
-
-            setInterval(() => {
-                syncAllSectionsFromRepo(false, true);
-            }, 60000);
+            syncAllSectionsFromRepo(false);
         });
     </script>
 </body>
