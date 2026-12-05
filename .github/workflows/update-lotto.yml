@@ -53,16 +53,61 @@ jobs:
       - name: Zainstaluj biblioteki
         run: pip install requests beautifulsoup4
 
-      - name: Uruchom scraper
-        run: python scraper.py
+      - name: Zbuduj bazę od 1996 (jeśli jeszcze nie istnieje)
+        run: |
+          if [ ! -f wyniki_lotto_pelna_baza.json ] && [ -f pobierz_pelna_baze.py ]; then
+            python pobierz_pelna_baze.py
+          fi
 
-      - name: Wyślij zaktualizowany plik JSON na GitHuba
+      - name: Uruchom scraper (ostatnie 30 dni)
+        run: |
+          if [ -f scraper.py ]; then
+            python scraper.py
+          fi
+
+      - name: Scal nowe wyniki ze scrapera do pełnej bazy od 1996
+        run: |
+          python - << 'EOF'
+          import json
+          from pathlib import Path
+
+          full_path = Path("wyniki_lotto_pelna_baza.json")
+          recent_path = Path("wyniki_lotto_30dni.json")
+
+          if full_path.exists() and recent_path.exists():
+              full_data = json.loads(full_path.read_text(encoding="utf-8"))
+              recent_data = json.loads(recent_path.read_text(encoding="utf-8"))
+
+              by_key = {}
+              for item in full_data:
+                  if isinstance(item.get("numbers"), list) and len(item["numbers"]) >= 6:
+                      key = f"{item.get('date')}-{item.get('time', '22:00')}"
+                      by_key[key] = item
+
+              for item in recent_data:
+                  if item.get("status") == "published" and isinstance(item.get("numbers"), list) and len(item["numbers"]) >= 6:
+                      key = f"{item.get('date')}-{item.get('time', '22:00')}"
+                      by_key[key] = {
+                          "id": item.get("id", key),
+                          "drawNo": item.get("drawNo") or by_key.get(key, {}).get("drawNo"),
+                          "date": item.get("date"),
+                          "time": item.get("time", "22:00"),
+                          "status": "published",
+                          "numbers": sorted(set(int(n) for n in item["numbers"])),
+                      }
+
+              merged = sorted(by_key.values(), key=lambda x: f"{x['date']} {x['time']}", reverse=True)
+              full_path.write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
+              print(f"Scalono bazę: łącznie {len(merged)} losowań.")
+          EOF
+
+      - name: Wyślij zaktualizowane pliki JSON na GitHuba
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add wyniki_lotto_30dni.json
+          git add wyniki_lotto_30dni.json wyniki_lotto_pelna_baza.json 2>/dev/null || true
           if ! git diff --staged --quiet; then
-            git commit -m "Auto-aktualizacja wyników losowań"
+            git commit -m "Auto-aktualizacja wyników losowań (pełna baza + 30 dni)"
             git pull --rebase origin main
             git push origin main
           fi
