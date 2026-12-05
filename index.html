@@ -658,7 +658,7 @@
                 <i class="fa-solid fa-sleigh text-amber-300"></i>
                 <span><strong>Nota statystyczna:</strong> Gry liczbowe mają charakter losowy. Silnik służy wyłącznie do analizy statystycznej i edukacyjnej.</span>
             </div>
-            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine v4.1 • Holiday Archive 1996</span>
+            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine v4.2 • Holiday Archive 1996</span>
         </div>
     </footer>
 
@@ -1479,34 +1479,6 @@
             showToast(`Dodano losowanie ${dateVal} ${timeVal}.`, 'success');
         }
 
-        function generateArchiveSince1996(maxNum = 80, drawSize = 20) {
-            const rng = createSeededRandom(19960318);
-            const draws = [];
-            const start = new Date('1996-03-18T12:00:00');
-            const end = new Date();
-            let drawNo = 1;
-
-            for (let dt = new Date(start); dt <= end; dt.setDate(dt.getDate() + 1)) {
-                const dateStr = dt.toISOString().split('T')[0];
-                const sessions = dt >= new Date('2012-06-11T12:00:00') ? ['14:00', '22:00'] : ['22:00'];
-                for (const time of sessions) {
-                    const picked = new Set();
-                    while (picked.size < drawSize) {
-                        picked.add(Math.floor(rng() * maxNum) + 1);
-                    }
-                    draws.push({
-                        id: `${dateStr}-${time}-${drawNo}`,
-                        drawNo: drawNo++,
-                        date: dateStr,
-                        time,
-                        status: 'published',
-                        numbers: Array.from(picked).sort((a, b) => a - b)
-                    });
-                }
-            }
-            return draws.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
-        }
-
         function switchGame(game) {
             STATE.gameType = game;
             document.getElementById('btnGameMulti').className = game === 'MULTI' ? 'px-3 py-1.5 rounded-lg bg-gold-500 text-navy-950 font-bold transition' : 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition';
@@ -1514,9 +1486,10 @@
             if (game === 'MULTI') {
                 syncAllSectionsFromRepo(false);
             } else {
-                STATE.dataSourceLabel = 'Archiwum 1996–2026 (Lotto 6/49)';
-                STATE.draws = generateArchiveSince1996(49, 6);
-                recalculateAllSections();
+                STATE.draws = [];
+                STATE.dataSourceLabel = 'Brak bazy dla Lotto Plus — wgraj plik JSON lub dodaj wyniki';
+                document.getElementById('navDrawsBadge').textContent = '0';
+                document.getElementById('datasetSummaryText').textContent = STATE.dataSourceLabel;
             }
         }
 
@@ -1544,7 +1517,7 @@
             if (manualClick && icon) icon.classList.add('fa-spin');
 
             const candidates = [
-                { url: `./wyniki_lotto_pelna_baza.json?t=${Date.now()}`, label: 'Pełne Archiwum Multipasko (od 1996)' },
+                { url: `./wyniki_lotto_pelna_baza.json?t=${Date.now()}`, label: 'Pełne Archiwum Multipasko (wyniki_lotto_pelna_baza.json)' },
                 { url: `./wyniki_lotto_30dni.json?t=${Date.now()}`, label: 'Archiwum JSON (wyniki_lotto_30dni.json)' }
             ];
 
@@ -1567,11 +1540,9 @@
             }
 
             if (icon) icon.classList.remove('fa-spin');
-            if (!STATE.draws.length) {
-                STATE.dataSourceLabel = 'Pełna oś czasu od 18.03.1996 (wbudowana)';
-                STATE.draws = generateArchiveSince1996(80, 20);
-                recalculateAllSections();
-            }
+            STATE.dataSourceLabel = 'Brak pliku JSON w repozytorium — wgraj plik lub uruchom Actions';
+            document.getElementById('datasetSummaryText').textContent = STATE.dataSourceLabel;
+            if (manualClick) showToast('Nie znaleziono pliku JSON z losowaniami.', 'error');
         }
 
         window.addEventListener('resize', syncStickyHeaderOffset);
