@@ -102,7 +102,7 @@
                             Auto-Sync Live
                         </span>
                     </div>
-                    <p class="text-xs text-slate-400">Zsynchronizowany Silnik Predykcji • Weryfikacja Trafień • Baza 14:00 & 22:00</p>
+                    <p class="text-xs text-slate-400">Zsynchronizowany Silnik Predykcji • Rada Modeli II (180d) • Weryfikacja Trafień • Baza 14:00 & 22:00</p>
                 </div>
             </div>
 
@@ -131,6 +131,10 @@
         <div class="flex flex-wrap gap-2 border-b border-white/10 pb-3">
             <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-gold-500 text-navy-950 flex items-center gap-2 transition">
                 <i class="fa-solid fa-chart-line"></i> Panel Predykcyjny & Backtest
+            </button>
+            <button onclick="switchTab('models180')" id="tab-models180" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition">
+                <i class="fa-solid fa-layer-group text-gold-400"></i> Rada Modeli II (180d)
+                <span class="ml-1 px-1.5 py-0.5 text-[10px] font-mono rounded bg-amber-500/20 text-gold-300 border border-gold-500/30">4 Modele</span>
             </button>
             <button onclick="switchTab('hits')" id="tab-hits" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition">
                 <i class="fa-solid fa-bullseye text-gold-400"></i> Skuteczność Typów (Trafienia)
@@ -309,7 +313,109 @@
             </div>
         </div>
 
-        <!-- ==================== TAB 2: SKUTECZNOŚĆ TYPÓW (TRAFIENIA) ==================== -->
+        <!-- ==================== TAB 2: RADA MODELI II (180 DNI) ==================== -->
+        <div id="view-models180" class="hidden space-y-6">
+
+            <!-- MAIN HERO: Konsensus Rady Modeli II (180 dni) -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 border-gold-500/30 relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
+                    <i class="fa-solid fa-layer-group text-8xl text-gold-400"></i>
+                </div>
+
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-6">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-gold-400 mb-1">
+                            <i class="fa-solid fa-calendar-check"></i> Okno 180 Ostatnich Dni • Sesje 14:00 & 22:00 • Auto-Odświeżanie po Losowaniu
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+                            Rada Modeli II — Najbardziej Prawdopodobna Szóstka (180d)
+                        </h2>
+                        <p id="m180SummaryText" class="text-xs text-slate-400 mt-1">
+                            Analiza 180 dni: ładowanie bazy losowań...
+                        </p>
+                    </div>
+                    <div class="text-left md:text-right bg-navy-950/80 border border-gold-500/25 px-4 py-2.5 rounded-xl">
+                        <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Następne analizowane losowanie:</span>
+                        <span id="m180NextDrawTarget" class="font-mono text-sm sm:text-base font-bold text-gold-400">--</span>
+                    </div>
+                </div>
+
+                <!-- 6 Złotych Kul Konsensusu 180d -->
+                <div id="m180PredictedBallsContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 my-6">
+                </div>
+
+                <!-- 4 Karty Nowych Modeli — każdy ze swoją 6-tką liczb -->
+                <div id="m180IndividualModelsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-white/10">
+                </div>
+            </div>
+
+            <!-- Charts & Heatmap Grid (180d) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-ranking-star text-gold-400"></i>
+                            Ranking Top 10 (Rada Modeli II • 180d)
+                        </h3>
+                        <p class="text-xs text-slate-400 mb-4">Łączna punktacja Bordy 4 nowych modeli z 180 dni</p>
+                    </div>
+                    <div class="relative h-64 w-full">
+                        <canvas id="m180BordaChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 glass-card rounded-2xl p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-border-all text-gold-400"></i>
+                                Mapa Ciepła Liczb (Okres 180 Dni)
+                            </h3>
+                            <p class="text-xs text-slate-400">Złota obwódka oznacza liczby wytypowane do szóstki konsensusu (180d)</p>
+                        </div>
+                        <div class="flex items-center gap-2 text-[11px] font-mono">
+                            <span class="px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-700/40">Zimne</span>
+                            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600/40">Neutralne</span>
+                            <span class="px-2 py-0.5 rounded bg-amber-600/40 text-amber-300 border border-amber-500/50">Gorące</span>
+                        </div>
+                    </div>
+                    <div id="m180HeatmapGrid" class="grid grid-cols-8 sm:grid-cols-10 gap-1.5">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Szczegółowa Tabela 4 Nowych Modeli -->
+            <div class="glass-card rounded-2xl p-5 overflow-hidden">
+                <div class="mb-4">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-table-list text-gold-400"></i>
+                        Macierz Głosowania Nowych Modeli (Top 12 Kandydatów • 180d)
+                    </h3>
+                    <p class="text-xs text-slate-400">Punktacja Bordy: Bayes częstościowy, Extra Trees multi-output, Dni analogowe (k-NN) oraz Model kształtu</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-white/10 text-[11px] font-mono uppercase text-slate-400 bg-navy-950/50">
+                                <th class="py-3 px-3">Poz.</th>
+                                <th class="py-3 px-3">Liczba</th>
+                                <th class="py-3 px-3 text-gold-400">Suma Bordy</th>
+                                <th class="py-3 px-3">Bayes Częst.</th>
+                                <th class="py-3 px-3">Extra Trees</th>
+                                <th class="py-3 px-3">Dni Anal. (k-NN)</th>
+                                <th class="py-3 px-3">Model Kształtu</th>
+                                <th class="py-3 px-3">Trafienia (180d)</th>
+                                <th class="py-3 px-3">Ostatnio padła</th>
+                            </tr>
+                        </thead>
+                        <tbody id="m180BordaTableBody" class="divide-y divide-white/5 text-sm">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 3: SKUTECZNOŚĆ TYPÓW (TRAFIENIA) ==================== -->
         <div id="view-hits" class="hidden space-y-6">
             
             <!-- Karty podsumowujące skuteczność -->
@@ -371,7 +477,7 @@
             </div>
         </div>
 
-        <!-- ==================== TAB 3: BAZA DANYCH ==================== -->
+        <!-- ==================== TAB 4: BAZA DANYCH ==================== -->
         <div id="view-data" class="hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
@@ -441,7 +547,7 @@
                     <strong>Nota statystyczna:</strong> Gry liczbowe mają charakter losowy i każde losowanie jest zdarzeniem niezależnym. Silnik służy wyłącznie do analizy statystycznej i edukacyjnej.
                 </span>
             </div>
-            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine v3.2 • Unified Auto-Sync</span>
+            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine v3.3 • Rada Modeli II (180d)</span>
         </div>
     </footer>
 
@@ -454,6 +560,7 @@
             historyFilter: 'ALL',
             hitsSessionFilter: 'ALL',
             bordaChartInstance: null,
+            m180ChartInstance: null,
             lastResults: [],
             currentTop6: [],
             nextTargetDraw: null,
@@ -527,7 +634,6 @@
                 return { date: today, time: sessionFilter === '22:00' ? '22:00' : '14:00' };
             }
 
-            // Najnowsze opublikowane losowanie (posortowane malejąco)
             const latest = publishedDraws[0];
 
             if (sessionFilter === '14:00') {
@@ -537,14 +643,12 @@
 
             if (sessionFilter === '22:00') {
                 const latest22 = publishedDraws.find(d => d.time === '22:00') || latest;
-                // Jeśli dzisiejsze 14:00 już było, a 22:00 jeszcze nie, to najbliższe 22:00 jest dziś
                 if (latest.time === '14:00' && latest.date > latest22.date) {
                     return { date: latest.date, time: '22:00' };
                 }
                 return { date: addDaysToIsoDate(latest22.date, 1), time: '22:00' };
             }
 
-            // Tryb ALL (14:00 i 22:00): po 14:00 następuje 22:00 tego samego dnia, a po 22:00 -> 14:00 następnego dnia
             if (latest.time === '14:00') {
                 return { date: latest.date, time: '22:00' };
             } else {
@@ -553,14 +657,456 @@
         }
 
         /**
+         * POBIERA ZBIÓR LOSOWAŃ Z OSTATNICH 180 DNI (lub do 360 losowań przy 14:00 i 22:00)
+         */
+        function getLast180DaysDraws(publishedDraws, sessionFilter = 'ALL') {
+            const maxDraws180 = 180 * (sessionFilter === 'ALL' ? 2 : 1);
+            let draws180 = publishedDraws.filter(d => {
+                if (sessionFilter === 'ALL') return true;
+                return d.time === sessionFilter;
+            }).slice(0, maxDraws180);
+
+            if (draws180.length < 4) {
+                draws180 = publishedDraws.slice(0, Math.max(4, publishedDraws.length));
+            }
+            return draws180;
+        }
+
+        /**
+         * NOWY SILNIK RADY MODELI II (180 DNI):
+         * 1. Bayes częstościowy
+         * 2. Extra Trees multi-output
+         * 3. Dni analogowe (k-NN)
+         * 4. Model kształtu
+         * Każdy model wyznacza swoją Top 6 liczb oraz punkty Bordy.
+         */
+        function calculateModels180Ensemble(draws180, maxNum, drawSize) {
+            const chronoDraws = [...draws180].reverse();
+            const nDraws = draws180.length;
+            const seed = computeDatasetSeed(chronoDraws) ^ 0x9E3779B9;
+
+            const freqCounts = new Array(maxNum + 1).fill(0);
+            const lastSeenAgo = new Array(maxNum + 1).fill(nDraws);
+
+            draws180.forEach((draw, idx) => {
+                draw.numbers.forEach(num => {
+                    freqCounts[num]++;
+                    if (lastSeenAgo[num] === nDraws) {
+                        lastSeenAgo[num] = idx;
+                    }
+                });
+            });
+
+            const recentLastSet = new Set(chronoDraws[chronoDraws.length - 1].numbers);
+
+            // 1. BAYES CZĘSTOŚCIOWY (Beta-Binomial posterior + korekta na ostatnie losowanie)
+            const priorStrength = 12;
+            const priorProb = drawSize / maxNum;
+            const bayesScores = new Array(maxNum + 1).fill(0);
+            for (let n = 1; n <= maxNum; n++) {
+                const posteriorMean = (freqCounts[n] + priorStrength * priorProb) / (nDraws + priorStrength);
+                const recencyFactor = recentLastSet.has(n) ? 1.06 : 1.0;
+                bayesScores[n] = posteriorMean * recencyFactor;
+            }
+
+            // 2. EXTRA TREES MULTI-OUTPUT (losowe podziały progów na cechach historii 180d)
+            const rngET = createSeededRandom(seed ^ 0x517CC1B7);
+            const numTrees = 28;
+            const etScores = new Array(maxNum + 1).fill(0);
+
+            // Cechy kandydata n: [częstość znormalizowana, pilność wg odstępu, pozycja na osi liczb, czy padł ostatnio]
+            const features = new Array(maxNum + 1);
+            const maxFreq = Math.max(...freqCounts, 1);
+            for (let n = 1; n <= maxNum; n++) {
+                features[n] = [
+                    freqCounts[n] / maxFreq,
+                    Math.min(1, lastSeenAgo[n] / Math.max(1, maxNum / drawSize)),
+                    n / maxNum,
+                    recentLastSet.has(n) ? 1 : 0
+                ];
+            }
+
+            // Cele multi-output: średnia trafień z 2 części okna 180d + premia za stabilność
+            const halfIdx = Math.max(1, Math.floor(draws180.length / 2));
+            const firstHalfFreq = new Array(maxNum + 1).fill(0);
+            const secondHalfFreq = new Array(maxNum + 1).fill(0);
+            draws180.forEach((d, idx) => {
+                d.numbers.forEach(num => {
+                    if (idx < halfIdx) secondHalfFreq[num]++;
+                    else firstHalfFreq[num]++;
+                });
+            });
+
+            for (let t = 0; t < numTrees; t++) {
+                const featIdx = Math.floor(rngET() * 4);
+                const splitVal = rngET();
+                const useSecondHalf = (t % 2 === 0);
+
+                let leftSum = 0, leftCnt = 0;
+                let rightSum = 0, rightCnt = 0;
+
+                for (let n = 1; n <= maxNum; n++) {
+                    const targetVal = useSecondHalf
+                        ? (secondHalfFreq[n] / Math.max(1, halfIdx))
+                        : (firstHalfFreq[n] / Math.max(1, nDraws - halfIdx));
+
+                    if (features[n][featIdx] <= splitVal) {
+                        leftSum += targetVal;
+                        leftCnt++;
+                    } else {
+                        rightSum += targetVal;
+                        rightCnt++;
+                    }
+                }
+
+                const leftMean = leftCnt > 0 ? leftSum / leftCnt : 0;
+                const rightMean = rightCnt > 0 ? rightSum / rightCnt : 0;
+
+                for (let n = 1; n <= maxNum; n++) {
+                    etScores[n] += (features[n][featIdx] <= splitVal ? leftMean : rightMean) / numTrees;
+                }
+            }
+
+            // 3. DNI ANALOGOWE (k-NN po podobieństwie wektorowym w oknie 180 dni)
+            const knnScores = new Array(maxNum + 1).fill(0);
+            const vecs = chronoDraws.map(d => {
+                const v = new Float32Array(maxNum + 1);
+                d.numbers.forEach(num => { v[num] = 1; });
+                return v;
+            });
+
+            const currentVec = vecs[vecs.length - 1];
+            const analogCandidates = [];
+
+            for (let i = 0; i < vecs.length - 1; i++) {
+                let dot = 0;
+                for (let n = 1; n <= maxNum; n++) {
+                    dot += currentVec[n] * vecs[i][n];
+                }
+                const similarity = dot / Math.max(1, drawSize);
+                analogCandidates.push({ nextIdx: i + 1, similarity });
+            }
+
+            analogCandidates.sort((a, b) => b.similarity - a.similarity);
+            const topKNeighbors = analogCandidates.slice(0, Math.min(8, analogCandidates.length));
+
+            topKNeighbors.forEach((nb, rankIdx) => {
+                const weight = (nb.similarity + 0.05) / (rankIdx + 1);
+                const nextDrawNums = vecs[nb.nextIdx];
+                for (let n = 1; n <= maxNum; n++) {
+                    if (nextDrawNums[n] > 0) {
+                        knnScores[n] += weight;
+                    }
+                }
+            });
+
+            // 4. MODEL KSZTAŁTU (dopasowanie struktury parzystości, dekad/przedziałów i rozpiętości w 180d)
+            const shapeScores = new Array(maxNum + 1).fill(0);
+            const numBuckets = 4;
+            const bucketSize = Math.ceil(maxNum / numBuckets);
+
+            let evenShareSum = 0;
+            const bucketShareSum = new Array(numBuckets).fill(0);
+
+            draws180.forEach(d => {
+                const evenCnt = d.numbers.filter(x => x % 2 === 0).length;
+                evenShareSum += evenCnt / Math.max(1, d.numbers.length);
+
+                const bCounts = new Array(numBuckets).fill(0);
+                d.numbers.forEach(x => {
+                    const bIdx = Math.min(numBuckets - 1, Math.floor((x - 1) / bucketSize));
+                    bCounts[bIdx]++;
+                });
+                for (let b = 0; b < numBuckets; b++) {
+                    bucketShareSum[b] += bCounts[b] / Math.max(1, d.numbers.length);
+                }
+            });
+
+            const targetEvenShare = evenShareSum / Math.max(1, nDraws);
+            for (let n = 1; n <= maxNum; n++) {
+                const isEven = n % 2 === 0 ? 1 : 0;
+                const parityAffinity = 1 - Math.abs(targetEvenShare - (isEven ? 0.65 : 0.35));
+                const bIdx = Math.min(numBuckets - 1, Math.floor((n - 1) / bucketSize));
+                const bucketAffinity = bucketShareSum[bIdx] / Math.max(1, nDraws);
+                shapeScores[n] = (parityAffinity * 0.55) + (bucketAffinity * 0.45);
+            }
+
+            // Punkty Bordy dla każdego z 4 modeli
+            const rankBayes = getBordaPoints(bayesScores, maxNum);
+            const rankET = getBordaPoints(etScores, maxNum);
+            const rankKNN = getBordaPoints(knnScores, maxNum);
+            const rankShape = getBordaPoints(shapeScores, maxNum);
+
+            // Indywidualne Top 6 każdego modelu
+            const pickTop6FromPoints = (ptsArr) => {
+                const arr = [];
+                for (let n = 1; n <= maxNum; n++) arr.push({ n, pts: ptsArr[n] });
+                arr.sort((a, b) => b.pts - a.pts || a.n - b.n);
+                return arr.slice(0, 6).map(x => x.n).sort((a, b) => a - b);
+            };
+
+            const individualModels = [
+                {
+                    id: 'bayes',
+                    name: 'Bayes częstościowy',
+                    weightLabel: 'Waga: 25%',
+                    icon: 'fa-scale-balanced',
+                    colorClass: 'text-emerald-400',
+                    desc: 'Rozkład a posteriori (Beta-Binomial) na 180 dniach z korektą na ostatnie losowanie.',
+                    top6: pickTop6FromPoints(rankBayes)
+                },
+                {
+                    id: 'et',
+                    name: 'Extra Trees multi-output',
+                    weightLabel: 'Waga: 30%',
+                    icon: 'fa-tree',
+                    colorClass: 'text-gold-400',
+                    desc: 'Zespół losowych drzew uczony na cechach z 180 dni do jednoczesnej oceny wszystkich liczb.',
+                    top6: pickTop6FromPoints(rankET)
+                },
+                {
+                    id: 'knn',
+                    name: 'Dni analogowe (k-NN)',
+                    weightLabel: 'Waga: 25%',
+                    icon: 'fa-clone',
+                    colorClass: 'text-sky-400',
+                    desc: 'Szuka w bazie 180 dni najbardziej zbliżonych losowań i premiuje liczby z kolejnych kroków.',
+                    top6: pickTop6FromPoints(rankKNN)
+                },
+                {
+                    id: 'shape',
+                    name: 'Model kształtu',
+                    weightLabel: 'Waga: 20%',
+                    icon: 'fa-shapes',
+                    colorClass: 'text-purple-400',
+                    desc: 'Analizuje kształt rozkładu (parzystość oraz udział przedziałów liczb) z ostatnich 180 dni.',
+                    top6: pickTop6FromPoints(rankShape)
+                }
+            ];
+
+            const results = [];
+            for (let n = 1; n <= maxNum; n++) {
+                const totalBorda = (
+                    rankBayes[n] * 0.25 +
+                    rankET[n] * 0.30 +
+                    rankKNN[n] * 0.25 +
+                    rankShape[n] * 0.20
+                );
+
+                results.push({
+                    number: n,
+                    totalBorda,
+                    bayesPts: rankBayes[n],
+                    etPts: rankET[n],
+                    knnPts: rankKNN[n],
+                    shapePts: rankShape[n],
+                    hits: freqCounts[n],
+                    lastSeenAgo: lastSeenAgo[n]
+                });
+            }
+
+            results.sort((a, b) => b.totalBorda - a.totalBorda || a.number - b.number);
+
+            return {
+                results,
+                top6: results.slice(0, 6).map(x => x.number).sort((a, b) => a - b),
+                individualModels
+            };
+        }
+
+        /**
+         * RENDEROWANIE ZAKŁADKI: RADA MODELI II (180 DNI)
+         */
+        function renderModels180Tab(publishedDraws) {
+            const cfg = GAME_CONFIG[STATE.gameType];
+            const maxNum = cfg.maxNum;
+            const drawSize = cfg.drawSize;
+
+            const draws180 = getLast180DaysDraws(publishedDraws, STATE.sessionFilter);
+            if (!draws180 || draws180.length === 0) return;
+
+            const nextDraw = computeNextUpcomingDraw(publishedDraws, STATE.sessionFilter);
+            document.getElementById('m180NextDrawTarget').textContent = `${nextDraw.date}, godz. ${nextDraw.time} (oczekuje)`;
+
+            const chrono180 = [...draws180].reverse();
+            document.getElementById('m180SummaryText').textContent =
+                `Okno 180 dni: ${draws180.length} losowań (zakres dat: ${chrono180[0].date} → ${chrono180[chrono180.length - 1].date})`;
+
+            const ensemble = calculateModels180Ensemble(draws180, maxNum, drawSize);
+            const top6 = ensemble.top6;
+            const top6Set = new Set(top6);
+
+            // 6 złotych kul konsensusu 180d
+            const ballsContainer = document.getElementById('m180PredictedBallsContainer');
+            ballsContainer.innerHTML = '';
+
+            top6.forEach((num, idx) => {
+                const item = ensemble.results.find(r => r.number === num);
+                const confidencePct = Math.min(99, Math.round((item.totalBorda / maxNum) * 100));
+                const card = document.createElement('div');
+                card.className = 'bg-navy-950/90 border border-gold-500/30 rounded-2xl p-4 flex flex-col items-center justify-center relative group hover:border-gold-400 transition';
+                card.innerHTML = `
+                    <span class="text-[10px] font-mono uppercase text-slate-400 mb-2">Kula #${idx + 1}</span>
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full lotto-ball-gold animate-glow flex items-center justify-center text-2xl sm:text-3xl font-extrabold mb-3 transform group-hover:scale-110 transition">
+                        ${item.number}
+                    </div>
+                    <div class="w-full text-center">
+                        <div class="text-xs font-mono font-bold text-gold-400">${item.totalBorda.toFixed(1)} pkt</div>
+                        <div class="w-full bg-navy-800 h-1.5 rounded-full mt-1.5 overflow-hidden">
+                            <div class="bg-gradient-to-r from-gold-600 to-gold-400 h-full rounded-full" style="width: ${confidencePct}%"></div>
+                        </div>
+                        <span class="text-[10px] text-slate-400 mt-1 block">Indeks Bordy: ${confidencePct}%</span>
+                    </div>
+                `;
+                ballsContainer.appendChild(card);
+            });
+
+            // 4 karty modeli — każdy wybiera swoją szóstkę liczb
+            const modelsGrid = document.getElementById('m180IndividualModelsGrid');
+            modelsGrid.innerHTML = '';
+
+            ensemble.individualModels.forEach(model => {
+                const ballsHtml = model.top6.map(n => {
+                    const inConsensus = top6Set.has(n);
+                    const cls = inConsensus
+                        ? 'lotto-ball-small-gold font-extrabold ring-2 ring-gold-300/60'
+                        : 'bg-navy-800 text-slate-200 border border-white/15 font-bold';
+                    return `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-mono ${cls}">${n}</span>`;
+                }).join('');
+
+                const card = document.createElement('div');
+                card.className = 'bg-navy-950/80 border border-white/10 rounded-2xl p-4 flex flex-col justify-between gap-3';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-sm font-bold ${model.colorClass}">
+                                <i class="fa-solid ${model.icon} mr-1.5"></i>${model.name}
+                            </span>
+                            <span class="text-[11px] font-mono text-slate-400 bg-navy-900 px-2 py-0.5 rounded border border-white/10">${model.weightLabel}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400">${model.desc}</p>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-mono uppercase text-slate-400 block mb-2">Typ modelu na najbliższe losowanie (6 liczb):</span>
+                        <div class="flex items-center gap-1.5 flex-wrap">${ballsHtml}</div>
+                    </div>
+                `;
+                modelsGrid.appendChild(card);
+            });
+
+            // Mapa ciepła 180d
+            const heatmapGrid = document.getElementById('m180HeatmapGrid');
+            heatmapGrid.innerHTML = '';
+            const byNumber = [...ensemble.results].sort((a, b) => a.number - b.number);
+            const maxHits = Math.max(...byNumber.map(r => r.hits), 1);
+            const minHits = Math.min(...byNumber.map(r => r.hits));
+
+            byNumber.forEach(item => {
+                const ratio = (item.hits - minHits) / (maxHits - minHits || 1);
+                let bgClass = 'bg-navy-900/90 text-slate-300 border-white/10';
+                if (ratio > 0.72) bgClass = 'bg-amber-600/40 text-amber-200 border-amber-500/50';
+                else if (ratio < 0.28) bgClass = 'bg-blue-950/80 text-blue-300 border-blue-700/40';
+
+                const isSelected = top6Set.has(item.number);
+                const selectedRing = isSelected ? 'ring-2 ring-gold-400 bg-gold-500/20 text-gold-300 font-extrabold scale-105 z-10' : '';
+
+                const cell = document.createElement('div');
+                cell.className = `aspect-square rounded-lg border flex flex-col items-center justify-center cursor-default transition hover:scale-105 ${bgClass} ${selectedRing}`;
+                cell.title = `Liczba ${item.number}: ${item.hits} trafień (180d) | Borda: ${item.totalBorda.toFixed(1)} pkt`;
+                cell.innerHTML = `
+                    <span class="text-xs sm:text-sm font-bold leading-none">${item.number}</span>
+                    <span class="text-[9px] font-mono opacity-75 mt-0.5">${item.hits}x</span>
+                `;
+                heatmapGrid.appendChild(cell);
+            });
+
+            // Tabela Top 12 (180d)
+            const tbody = document.getElementById('m180BordaTableBody');
+            tbody.innerHTML = '';
+            ensemble.results.slice(0, 12).forEach((item, idx) => {
+                const isTop6 = idx < 6;
+                const tr = document.createElement('tr');
+                tr.className = isTop6 ? 'bg-gold-500/5 hover:bg-gold-500/10 transition' : 'hover:bg-white/5 transition';
+
+                const lastSeenText = item.lastSeenAgo === 0
+                    ? '<span class="text-emerald-400 font-semibold">Ostatnie losowanie</span>'
+                    : `${item.lastSeenAgo} los. temu`;
+
+                tr.innerHTML = `
+                    <td class="py-2.5 px-3 font-mono text-xs ${isTop6 ? 'text-gold-400 font-bold' : 'text-slate-400'}">
+                        #${idx + 1} ${isTop6 ? '<i class="fa-solid fa-star text-[10px] ml-1"></i>' : ''}
+                    </td>
+                    <td class="py-2.5 px-3">
+                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-extrabold ${isTop6 ? 'lotto-ball-small-gold' : 'lotto-ball-small text-white'}">
+                            ${item.number}
+                        </span>
+                    </td>
+                    <td class="py-2.5 px-3 font-mono font-bold text-gold-400">${item.totalBorda.toFixed(2)}</td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-emerald-300">${item.bayesPts} pkt</td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-gold-300">${item.etPts} pkt</td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-sky-300">${item.knnPts} pkt</td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-purple-300">${item.shapePts} pkt</td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-white">${item.hits} / ${draws180.length}</td>
+                    <td class="py-2.5 px-3 text-xs text-slate-400">${lastSeenText}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            renderModels180Chart(ensemble.results.slice(0, 10));
+        }
+
+        function renderModels180Chart(top10) {
+            const ctx = document.getElementById('m180BordaChart').getContext('2d');
+            if (STATE.m180ChartInstance) STATE.m180ChartInstance.destroy();
+
+            STATE.m180ChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: top10.map(item => `Liczba ${item.number}`),
+                    datasets: [{
+                        label: 'Punkty Rady Modeli II (180d)',
+                        data: top10.map(item => Number(item.totalBorda.toFixed(1))),
+                        backgroundColor: top10.map((_, idx) => idx < 6 ? 'rgba(234, 179, 8, 0.85)' : 'rgba(59, 130, 246, 0.55)'),
+                        borderColor: top10.map((_, idx) => idx < 6 ? '#FACC15' : '#60A5FA'),
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0B132B',
+                            titleColor: '#FACC15',
+                            bodyColor: '#F8FAFC',
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255, 255, 255, 0.06)' },
+                            ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 11 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#CBD5E1', font: { family: 'Inter', size: 11, weight: '600' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        /**
          * UJEDNOLICONA FUNKCJA OBLICZAJĄCA RANKING BORDY (MLP + MARKOW + CZĘSTOŚĆ + PARY)
-         * Używana identycznie w Panelu Predykcyjnym oraz w Skuteczności Trafień.
          */
         function calculateUnifiedEnsemble(filteredDraws, maxNum, drawSize, useFullMLP = true) {
             const chronoDraws = [...filteredDraws].reverse();
             const seed = computeDatasetSeed(chronoDraws);
 
-            // 1. Częstość + Mean Reversion
             const freqCounts = new Array(maxNum + 1).fill(0);
             const lastSeenAgo = new Array(maxNum + 1).fill(filteredDraws.length);
 
@@ -581,12 +1127,10 @@
                 freqScores[n] = (hotScore * 0.65) + (overdueScore * 0.35);
             }
 
-            // 2. Deterministyczna Sieć MLP
             const epochs = useFullMLP ? 24 : 10;
             const hiddenSize = useFullMLP ? 32 : 20;
             const mlpScores = trainAndPredictMLP(chronoDraws, maxNum, seed, hiddenSize, epochs);
 
-            // 3. Łańcuchy Markowa II rzędu
             const transitionMatrix = Array.from({ length: maxNum + 1 }, () => new Array(maxNum + 1).fill(0));
             for (let t = 0; t < chronoDraws.length - 1; t++) {
                 const currentNums = chronoDraws[t].numbers;
@@ -613,7 +1157,6 @@
                 markovScores[y] = probSum;
             }
 
-            // 4. Korelacja Par (Lift)
             const pairMatrix = Array.from({ length: maxNum + 1 }, () => new Array(maxNum + 1).fill(0));
             for (const draw of chronoDraws) {
                 const nums = draw.numbers;
@@ -667,7 +1210,7 @@
         }
 
         /**
-         * CENTRALNA FUNKCJA AKTUALIZUJĄCA WSZYSTKIE 3 SEKCJE JEDNOCZEŚNIE
+         * CENTRALNA FUNKCJA AKTUALIZUJĄCA WSZYSTKIE SEKCJE JEDNOCZEŚNIE
          */
         function recalculateAllSections() {
             const cfg = GAME_CONFIG[STATE.gameType];
@@ -677,7 +1220,6 @@
                 .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6)
                 .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
 
-            // Aktualizacja liczników w menu głównym
             document.getElementById('navDrawsBadge').textContent = publishedDraws.length;
 
             const maxDraws = STATE.windowDays * (STATE.sessionFilter === 'ALL' ? 2 : 1);
@@ -692,12 +1234,10 @@
 
             if (filteredDraws.length === 0) return;
 
-            // 1. Wyznaczenie dokładnej daty i godziny kolejnego losowania
             const nextDraw = computeNextUpcomingDraw(publishedDraws, STATE.sessionFilter);
             STATE.nextTargetDraw = nextDraw;
             document.getElementById('nextDrawTarget').textContent = `${nextDraw.date}, godz. ${nextDraw.time} (oczekuje)`;
 
-            // 2. Obliczenie nowej złotej szóstki (pełny konsensus 4 modeli)
             const combinedResults = calculateUnifiedEnsemble(filteredDraws, maxNum, cfg.drawSize, true);
             STATE.lastResults = combinedResults;
             STATE.currentTop6 = combinedResults.slice(0, 6).map(x => x.number).sort((a, b) => a - b);
@@ -707,13 +1247,9 @@
             document.getElementById('datasetSummaryText').textContent =
                 `Analizowana próba: ${filteredDraws.length} opublikowanych losowań (zakres dat: ${oldestDate} → ${newestDate})`;
 
-            // 3. Aktualizacja Sekcji 1: Panel Predykcyjny
             updateDashboardUI(combinedResults, maxNum, filteredDraws.length);
-
-            // 4. Aktualizacja Sekcji 2: Skuteczność Typów (Trafienia)
+            renderModels180Tab(publishedDraws);
             renderHitsVerificationTab(publishedDraws);
-
-            // 5. Aktualizacja Sekcji 3: Baza Losowań
             renderHistoryList();
         }
 
@@ -745,7 +1281,6 @@
                 const priorSlice = sessionScopedPublished.slice(idx + 1, idx + 1 + lookbackWindow);
                 if (priorSlice.length < 4) break;
 
-                // Używamy dokładnie tego samego silnika 4 modeli (MLP + Markow + Częstość + Pary)
                 const rankingBeforeDraw = calculateUnifiedEnsemble(priorSlice, maxNum, drawSize, false);
                 const predicted6 = rankingBeforeDraw.slice(0, 6).map(x => x.number).sort((a, b) => a - b);
                 const actualSet = new Set(targetDraw.numbers);
@@ -783,7 +1318,6 @@
             document.getElementById('hitsBestDrawScore').textContent = bestScore >= 0 ? `${bestScore} / 6` : '0 / 6';
             document.getElementById('hitsBestDrawDate').textContent = bestDrawLabel;
 
-            // Aktualizacja wskaźnika Backtestu i plakietki w menu głównym
             document.getElementById('navHitsBadge').textContent = `${avgHits.toFixed(2)}/6`;
             document.getElementById('backtestBadge').innerHTML =
                 `<i class="fa-solid fa-flask-vial text-sky-400"></i><span>Backtest (ost. ${evalCount} los.): <strong>${avgHits.toFixed(2)} / 6</strong> śr. trafień</span>`;
@@ -791,7 +1325,6 @@
             const container = document.getElementById('hitsHistoryContainer');
             container.innerHTML = '';
 
-            // Na samej górze pokazujemy aktualnie wytypowaną szóstkę oczekującą na kolejne losowanie
             const nextUpcoming = computeNextUpcomingDraw(publishedAll, STATE.hitsSessionFilter);
             const upcomingPrior = sessionScopedPublished.slice(0, lookbackWindow);
             let upcomingTop6 = STATE.currentTop6;
@@ -828,7 +1361,6 @@
                 container.appendChild(pendingRow);
             }
 
-            // Zweryfikowane losowania (złote = weszły, szare = nie weszły)
             evaluatedRecords.forEach(rec => {
                 const timeBadge = rec.time === '14:00'
                     ? 'bg-sky-950 text-sky-300 border-sky-500/30'
@@ -1260,8 +1792,8 @@
 
             document.getElementById('rawPasteInput').value = '';
             recalculateAllSections();
-            switchTab('dashboard');
-            showToast(`Zapisano losowanie (${dateVal} ${timeVal}) i przeliczono wszystkie 3 sekcje!`, 'success');
+            switchTab('models180');
+            showToast(`Zapisano losowanie (${dateVal} ${timeVal}) i przeliczono wszystkie sekcje!`, 'success');
         }
 
         function generateFallbackData(days = 180) {
@@ -1313,7 +1845,7 @@
         }
 
         function switchTab(tabName) {
-            ['dashboard', 'hits', 'data'].forEach(t => {
+            ['dashboard', 'models180', 'hits', 'data'].forEach(t => {
                 document.getElementById(`view-${t}`).classList.add('hidden');
                 const btn = document.getElementById(`tab-${t}`);
                 btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition';
@@ -1322,6 +1854,13 @@
             document.getElementById(`view-${tabName}`).classList.remove('hidden');
             const activeBtn = document.getElementById(`tab-${tabName}`);
             activeBtn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-gold-500 text-navy-950 flex items-center gap-2 transition';
+
+            if (tabName === 'models180') {
+                const publishedDraws = STATE.draws
+                    .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6)
+                    .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+                renderModels180Tab(publishedDraws);
+            }
         }
 
         function updateDaysLabel(val) {
@@ -1368,7 +1907,6 @@
 
                     updateLastSyncTimestamp();
 
-                    // Jeśli pojawiły się nowe wyniki (lub wymuszono odświeżenie), przeliczamy wszystkie 3 sekcje
                     if (newSignature !== STATE.lastDataSignature || manualClick) {
                         const hadPreviousData = STATE.lastDataSignature !== '';
                         STATE.lastDataSignature = newSignature;
@@ -1379,7 +1917,7 @@
                             const pubCount = fullSyncedList.filter(d => d.status === 'published').length;
                             showToast(`Zsynchronizowano wszystkie sekcje (${pubCount} opublikowanych losowań).`, 'success');
                         } else if (hadPreviousData && silentBackground) {
-                            showToast('Wykryto nowe wyniki losowania! Zaktualizowano szóstkę, trafienia i bazę.', 'success');
+                            showToast('Wykryto nowe wyniki losowania! Zaktualizowano wszystkie modele, szóstki i bazę.', 'success');
                         }
                     }
                     if (icon) icon.classList.remove('fa-spin');
@@ -1401,7 +1939,6 @@
             updateDaysLabel(180);
             syncAllSectionsFromRepo(false, false);
 
-            // Automatyczne sprawdzanie nowych wyników z GitHuba co 60 sekund
             setInterval(() => {
                 syncAllSectionsFromRepo(false, true);
             }, 60000);
