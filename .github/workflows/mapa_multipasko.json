@@ -1,2 +1,0 @@
-- name: Aktualizacja mapy Multipasko
-  run: python pobierz_mape.py
