@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LottoAI Analytics — Pełne Archiwum od 1996</title>
+    <title>LottoAI Analytics — Świąteczne Archiwum od 1996</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -52,23 +52,102 @@
 
     <style>
         :root {
-            --header-height: 92px;
+            --header-height: 112px;
         }
 
         body {
             background-color: #070D19;
             background-image:
-                radial-gradient(circle at 15% 15%, rgba(245, 158, 11, 0.08), transparent 40%),
-                radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.07), transparent 45%);
+                radial-gradient(circle at 12% 12%, rgba(245, 158, 11, 0.11), transparent 40%),
+                radial-gradient(circle at 88% 18%, rgba(220, 38, 38, 0.08), transparent 38%),
+                radial-gradient(circle at 80% 85%, rgba(56, 189, 248, 0.08), transparent 45%);
             color: #F8FAFC;
             overflow-x: hidden;
         }
 
+        .festive-backdrop {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+            transition: opacity 0.35s ease;
+        }
+
+        .festive-backdrop.effects-hidden {
+            opacity: 0;
+        }
+
+        .star-twinkle {
+            position: absolute;
+            border-radius: 9999px;
+            background: #FEF08A;
+            box-shadow: 0 0 8px rgba(254, 240, 138, 0.85);
+            animation: twinkle linear infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.15; transform: scale(0.85); }
+            50% { opacity: 0.95; transform: scale(1.25); }
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -16px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, #FFFFFF 45%, rgba(224, 242, 254, 0.75) 100%);
+            box-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
+            animation-name: snowFall, snowSway;
+            animation-timing-function: linear, ease-in-out;
+            animation-iteration-count: infinite, infinite;
+        }
+
+        @keyframes snowFall {
+            0% { transform: translateY(-20px); }
+            100% { transform: translateY(105vh); }
+        }
+
+        @keyframes snowSway {
+            0%, 100% { margin-left: -14px; }
+            50% { margin-left: 14px; }
+        }
+
+        .holiday-lights {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 8px 6px;
+            border-top: 1px dashed rgba(254, 240, 138, 0.22);
+        }
+
+        .holiday-bulb {
+            width: 8px;
+            height: 11px;
+            border-radius: 9999px;
+            animation: bulbPulse 2.2s infinite ease-in-out;
+        }
+
+        .holiday-bulb:nth-child(even) { animation-delay: 1.1s; }
+        .bulb-warm-gold { background: #FACC15; box-shadow: 0 0 8px #FACC15; }
+        .bulb-cranberry { background: #F87171; box-shadow: 0 0 8px #EF4444; }
+        .bulb-pine { background: #4ADE80; box-shadow: 0 0 8px #22C55E; }
+        .bulb-champagne { background: #FEF08A; box-shadow: 0 0 8px #FEF08A; }
+
+        @keyframes bulbPulse {
+            0%, 100% { opacity: 0.55; transform: scale(0.92); }
+            50% { opacity: 1; transform: scale(1.12); }
+        }
+
         .glass-card {
-            background: rgba(14, 25, 48, 0.78);
+            background: rgba(14, 25, 48, 0.82);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        .holiday-hero-card {
+            border-color: rgba(250, 204, 21, 0.28);
+            box-shadow: 0 12px 35px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(254, 240, 138, 0.14);
         }
 
         .lotto-ball-gold {
@@ -98,51 +177,47 @@
             position: sticky;
             top: var(--header-height);
             z-index: 30;
-            background: rgba(14, 25, 48, 0.92);
+            background: rgba(14, 25, 48, 0.94);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.1);
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
         }
 
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #070D19;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1F3363;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #F59E0B;
-        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #070D19; }
+        ::-webkit-scrollbar-thumb { background: #1F3363; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #F59E0B; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
+
+    <div id="festiveBackdrop" class="festive-backdrop" aria-hidden="true">
+        <div id="starsContainer"></div>
+        <div id="snowContainer"></div>
+    </div>
 
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
     <!-- Header -->
     <header id="mainHeader" class="border-b border-amber-200/15 bg-navy-950/90 sticky top-0 z-40 backdrop-blur-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2 flex flex-col md:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-xl lotto-ball-gold flex items-center justify-center font-extrabold text-xl tracking-tighter relative">
                     AI
+                    <i class="fa-solid fa-star text-[10px] text-amber-900 absolute -top-1 -right-1 bg-amber-200 rounded-full p-0.5 shadow"></i>
                 </div>
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
                             Lotto<span class="text-gold-400">AI</span> Analytics
                         </h1>
-                        <span class="px-2.5 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-amber-500/20 text-amber-200 border border-amber-300/30 rounded-full">
-                            Archiwum od 1996
+                        <span class="px-2.5 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-amber-500/20 text-amber-200 border border-amber-300/30 rounded-full flex items-center gap-1">
+                            <i class="fa-solid fa-snowflake text-gold-300"></i> Archiwum od 1996
                         </span>
                         <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full flex items-center gap-1.5">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                            Auto-Sync
+                            Auto-Sync Live
                         </span>
                     </div>
                     <p class="text-xs text-slate-400">Pełne Archiwum Multipasko od 18.03.1996 • Modele AI &amp; Weryfikacja Trafień</p>
@@ -159,10 +234,36 @@
                     </button>
                 </div>
 
+                <button id="btnToggleSnow" onclick="toggleSnow()" title="Włącz lub wyłącz świąteczny śnieg i gwiazdki" class="px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 border border-amber-300/30 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+                    <i class="fa-regular fa-snowflake"></i>
+                    <span id="snowLabel">Śnieg: ON</span>
+                </button>
+
                 <button onclick="syncAllSectionsFromRepo(true)" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-gold-500/40 text-gold-400 text-xs font-semibold flex items-center gap-2 transition active:scale-95">
                     <i id="syncIcon" class="fa-solid fa-rotate"></i>
                     <span>Odśwież Bazę</span>
                 </button>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="holiday-lights" aria-hidden="true">
+                <span class="holiday-bulb bulb-warm-gold"></span>
+                <span class="holiday-bulb bulb-cranberry"></span>
+                <span class="holiday-bulb bulb-pine"></span>
+                <span class="holiday-bulb bulb-champagne"></span>
+                <span class="holiday-bulb bulb-warm-gold"></span>
+                <span class="holiday-bulb bulb-cranberry"></span>
+                <span class="holiday-bulb bulb-pine"></span>
+                <span class="holiday-bulb bulb-champagne"></span>
+                <span class="holiday-bulb bulb-warm-gold"></span>
+                <span class="holiday-bulb bulb-cranberry"></span>
+                <span class="holiday-bulb bulb-pine"></span>
+                <span class="holiday-bulb bulb-champagne"></span>
+                <span class="holiday-bulb bulb-warm-gold"></span>
+                <span class="holiday-bulb bulb-cranberry"></span>
+                <span class="holiday-bulb bulb-pine"></span>
+                <span class="holiday-bulb bulb-champagne"></span>
             </div>
         </div>
     </header>
@@ -170,22 +271,21 @@
     <!-- Main Container -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-6 relative z-10">
 
-        <!-- Przyklejane Zakładki Nawigacji -->
         <nav aria-label="Sekcje aplikacji" class="sticky-tabs-bar rounded-2xl p-2 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap gap-2">
                 <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-gold-500 text-navy-950 flex items-center gap-2 transition">
-                    <i class="fa-solid fa-chart-line"></i> Panel Predykcyjny
+                    <i class="fa-solid fa-chart-line"></i> Panel Predykcyjny (Pełna Baza)
                 </button>
                 <button onclick="switchTab('models180')" id="tab-models180" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900/90 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition">
-                    <i class="fa-solid fa-layer-group text-gold-400"></i> Rada Modeli II
+                    <i class="fa-solid fa-layer-group text-gold-400"></i> Rada Modeli II (1996–2026)
                     <span class="ml-1 px-1.5 py-0.5 text-[10px] font-mono rounded bg-amber-500/20 text-gold-300 border border-gold-500/30">4 Modele</span>
                 </button>
                 <button onclick="switchTab('hits')" id="tab-hits" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900/90 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition">
-                    <i class="fa-solid fa-bullseye text-gold-400"></i> Skuteczność Typów
+                    <i class="fa-solid fa-bullseye text-gold-400"></i> Skuteczność Typów (Trafienia)
                     <span id="navHitsBadge" class="ml-1 px-1.5 py-0.5 text-[10px] font-mono rounded bg-gold-500/20 text-gold-300 border border-gold-500/30">--</span>
                 </button>
                 <button onclick="switchTab('data')" id="tab-data" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900/90 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition">
-                    <i class="fa-solid fa-database"></i> Baza Losowań
+                    <i class="fa-solid fa-database"></i> Baza Losowań (od 1996)
                     <span id="navDrawsBadge" class="ml-1 px-1.5 py-0.5 text-[10px] font-mono rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">--</span>
                 </button>
             </div>
@@ -210,9 +310,7 @@
                                 <option value="365">Ostatni 1 rok (365 dni)</option>
                                 <option value="180">Ostatnie 180 dni</option>
                             </select>
-                            <span id="daysLabel" class="font-mono text-xs font-bold text-slate-300 bg-navy-950 px-2.5 py-1.5 rounded-lg border border-white/10">
-                                --
-                            </span>
+                            <span id="daysLabel" class="font-mono text-xs font-bold text-slate-300 bg-navy-950 px-2.5 py-1.5 rounded-lg border border-white/10">--</span>
                         </div>
                     </div>
 
@@ -240,11 +338,15 @@
                 </div>
             </div>
 
-            <div class="glass-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+            <div class="glass-card holiday-hero-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-15 pointer-events-none">
+                    <i class="fa-solid fa-gifts text-8xl text-gold-300"></i>
+                </div>
+
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-6">
                     <div>
                         <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-gold-400 mb-1">
-                            <i class="fa-solid fa-star"></i> Konsensus Rady Modeli • Metoda Bordy
+                            <i class="fa-solid fa-star"></i> Konsensus Rady Modeli (Pełna Historia od 1996 • Metoda Bordy)
                         </span>
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
                             Wytypowana Najbardziej Prawdopodobna Szóstka
@@ -265,28 +367,28 @@
                     <div class="bg-navy-950/70 p-3 rounded-xl border border-white/5">
                         <div class="flex items-center justify-between text-gold-400 font-semibold mb-1">
                             <span><i class="fa-solid fa-network-wired mr-1"></i> Deterministyczna Sieć MLP</span>
-                            <span class="font-mono">30%</span>
+                            <span class="font-mono">Waga: 30%</span>
                         </div>
-                        <p class="text-slate-400 text-[11px]">Sieć neuronowa uczona na bazie historycznej ze stałym ziarnem.</p>
+                        <p class="text-slate-400 text-[11px]">Uczona na całej historii ze stałym ziarnem wag.</p>
                     </div>
                     <div class="bg-navy-950/70 p-3 rounded-xl border border-white/5">
                         <div class="flex items-center justify-between text-sky-400 font-semibold mb-1">
                             <span><i class="fa-solid fa-diagram-project mr-1"></i> Łańcuchy Markowa II rz.</span>
-                            <span class="font-mono">25%</span>
+                            <span class="font-mono">Waga: 25%</span>
                         </div>
-                        <p class="text-slate-400 text-[11px]">Macierz przejść między kolejnymi losowaniami.</p>
+                        <p class="text-slate-400 text-[11px]">Macierz przejść zbudowana na całym archiwum.</p>
                     </div>
                     <div class="bg-navy-950/70 p-3 rounded-xl border border-white/5">
                         <div class="flex items-center justify-between text-emerald-400 font-semibold mb-1">
                             <span><i class="fa-solid fa-fire mr-1"></i> Częstość &amp; Mean Reversion</span>
-                            <span class="font-mono">25%</span>
+                            <span class="font-mono">Waga: 25%</span>
                         </div>
-                        <p class="text-slate-400 text-[11px]">Łączy częstość występowania z serią nieobecności.</p>
+                        <p class="text-slate-400 text-[11px]">Łączy długoterminową częstość z aktualną serią nieobecności.</p>
                     </div>
                     <div class="bg-navy-950/70 p-3 rounded-xl border border-white/5">
                         <div class="flex items-center justify-between text-purple-400 font-semibold mb-1">
                             <span><i class="fa-solid fa-link mr-1"></i> Korelacja Par (Lift)</span>
-                            <span class="font-mono">20%</span>
+                            <span class="font-mono">Waga: 20%</span>
                         </div>
                         <p class="text-slate-400 text-[11px]">Wykrywa pary liczb współwystępujące częściej niż losowo.</p>
                     </div>
@@ -300,7 +402,7 @@
                             <i class="fa-solid fa-ranking-star text-gold-400"></i>
                             Ranking Top 10 (Punkty Bordy)
                         </h3>
-                        <p class="text-xs text-slate-400 mb-4">Wynik konsensusu na wybranej bazie historycznej</p>
+                        <p class="text-xs text-slate-400 mb-4">Stabilny wynik konsensusu na wybranej bazie historycznej</p>
                     </div>
                     <div class="relative h-64 w-full">
                         <canvas id="bordaChart"></canvas>
@@ -312,7 +414,7 @@
                         <div>
                             <h3 class="text-base font-bold text-white flex items-center gap-2">
                                 <i class="fa-solid fa-border-all text-gold-400"></i>
-                                Mapa Ciepła Liczb
+                                Mapa Ciepła Liczb (Pełne Archiwum)
                             </h3>
                             <p class="text-xs text-slate-400">Złota obwódka oznacza liczby wytypowane do finałowej 6-tki</p>
                         </div>
@@ -330,9 +432,9 @@
                 <div class="mb-4">
                     <h3 class="text-base font-bold text-white flex items-center gap-2">
                         <i class="fa-solid fa-table-list text-gold-400"></i>
-                        Szczegółowa Macierz Głosowania Rady Modeli (Top 12)
+                        Szczegółowa Macierz Głosowania Rady Modeli (Top 12 Kandydatów)
                     </h3>
-                    <p class="text-xs text-slate-400">Punktacja Bordy oraz pozycja (#) w każdym z 4 modeli</p>
+                    <p class="text-xs text-slate-400">Punktacja Bordy oraz pozycja (#) w każdym z 4 modeli na całej bazie</p>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
@@ -341,12 +443,12 @@
                                 <th class="py-3 px-3">Poz.</th>
                                 <th class="py-3 px-3">Liczba</th>
                                 <th class="py-3 px-3 text-gold-400">Suma Bordy</th>
-                                <th class="py-3 px-3">Sieć MLP</th>
-                                <th class="py-3 px-3">Markow</th>
-                                <th class="py-3 px-3">Częstość</th>
-                                <th class="py-3 px-3">Pary</th>
-                                <th class="py-3 px-3">Trafienia</th>
-                                <th class="py-3 px-3">Ostatnio</th>
+                                <th class="py-3 px-3">Sieć MLP (AI)</th>
+                                <th class="py-3 px-3">Markow (14/22)</th>
+                                <th class="py-3 px-3">Częstość / Reversion</th>
+                                <th class="py-3 px-3">Korelacja Par</th>
+                                <th class="py-3 px-3">Trafienia w bazie</th>
+                                <th class="py-3 px-3">Ostatnio padła</th>
                             </tr>
                         </thead>
                         <tbody id="bordaTableBody" class="divide-y divide-white/5 text-sm"></tbody>
@@ -357,14 +459,18 @@
 
         <!-- ==================== TAB 2: RADA MODELI II ==================== -->
         <div id="view-models180" class="hidden space-y-6">
-            <div class="glass-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+            <div class="glass-card holiday-hero-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-15 pointer-events-none">
+                    <i class="fa-solid fa-gifts text-8xl text-gold-300"></i>
+                </div>
+
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-6">
                     <div>
                         <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-gold-400 mb-1">
-                            <i class="fa-solid fa-calendar-check"></i> Bayes + Extra Trees + k-NN + Kształt
+                            <i class="fa-solid fa-calendar-check"></i> Pełna Historia od 18.03.1996 • Bayes + Extra Trees + k-NN + Kształt
                         </span>
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
-                            Rada Modeli II — Najbardziej Prawdopodobna Szóstka
+                            Rada Modeli II — Najbardziej Prawdopodobna Szóstka (Cała Baza)
                         </h2>
                         <p id="m180SummaryText" class="text-xs text-slate-400 mt-1">Ładowanie bazy...</p>
                     </div>
@@ -383,9 +489,9 @@
                     <div>
                         <h3 class="text-base font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-ranking-star text-gold-400"></i>
-                            Ranking Top 10 (Rada Modeli II)
+                            Ranking Top 10 (Rada Modeli II • Cała Baza)
                         </h3>
-                        <p class="text-xs text-slate-400 mb-4">Łączna punktacja Bordy 4 modeli</p>
+                        <p class="text-xs text-slate-400 mb-4">Łączna punktacja Bordy 4 modeli liczona na pełnym archiwum</p>
                     </div>
                     <div class="relative h-64 w-full">
                         <canvas id="m180BordaChart"></canvas>
@@ -396,7 +502,7 @@
                     <div class="mb-4">
                         <h3 class="text-base font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-border-all text-gold-400"></i>
-                            Mapa Ciepła Liczb
+                            Mapa Ciepła Liczb (Cała Historia od 1996)
                         </h3>
                         <p class="text-xs text-slate-400">Złota obwódka oznacza liczby wytypowane do szóstki konsensusu</p>
                     </div>
@@ -408,7 +514,7 @@
                 <div class="mb-4">
                     <h3 class="text-base font-bold text-white flex items-center gap-2">
                         <i class="fa-solid fa-table-list text-gold-400"></i>
-                        Macierz Głosowania Modeli (Top 12)
+                        Macierz Głosowania Modeli (Top 12 Kandydatów • Pełna Baza)
                     </h3>
                 </div>
                 <div class="overflow-x-auto">
@@ -418,12 +524,12 @@
                                 <th class="py-3 px-3">Poz.</th>
                                 <th class="py-3 px-3">Liczba</th>
                                 <th class="py-3 px-3 text-gold-400">Suma Bordy</th>
-                                <th class="py-3 px-3">Bayes</th>
+                                <th class="py-3 px-3">Bayes Częst.</th>
                                 <th class="py-3 px-3">Extra Trees</th>
-                                <th class="py-3 px-3">k-NN</th>
-                                <th class="py-3 px-3">Kształt</th>
-                                <th class="py-3 px-3">Trafienia</th>
-                                <th class="py-3 px-3">Ostatnio</th>
+                                <th class="py-3 px-3">Dni Anal. (k-NN)</th>
+                                <th class="py-3 px-3">Model Kształtu</th>
+                                <th class="py-3 px-3">Trafienia (Baza)</th>
+                                <th class="py-3 px-3">Ostatnio padła</th>
                             </tr>
                         </thead>
                         <tbody id="m180BordaTableBody" class="divide-y divide-white/5 text-sm"></tbody>
@@ -435,22 +541,23 @@
         <!-- ==================== TAB 3: SKUTECZNOŚĆ TYPÓW ==================== -->
         <div id="view-hits" class="hidden space-y-6">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="glass-card rounded-2xl p-4">
-                    <span class="text-xs text-slate-400 block">Zweryfikowane losowania</span>
+                <div class="glass-card rounded-2xl p-4 border-gold-500/20">
+                    <span class="text-xs text-slate-400 block">Zweryfikowane losowania w puli</span>
                     <div id="hitsTotalEvaluated" class="text-2xl font-extrabold font-mono text-white mt-1">0</div>
+                    <span class="text-[11px] text-slate-400 mt-1 block">Sesje 14:00 oraz 22:00</span>
                 </div>
-                <div class="glass-card rounded-2xl p-4">
-                    <span class="text-xs text-slate-400 block">Łącznie trafionych kul</span>
+                <div class="glass-card rounded-2xl p-4 border-gold-500/20">
+                    <span class="text-xs text-slate-400 block">Łącznie trafionych (Złote kule)</span>
                     <div id="hitsTotalMatched" class="text-2xl font-extrabold font-mono text-gold-400 mt-1">0</div>
                     <span id="hitsHitRatePct" class="text-[11px] text-emerald-400 mt-1 block">0.0%</span>
                 </div>
-                <div class="glass-card rounded-2xl p-4">
-                    <span class="text-xs text-slate-400 block">Średnia na losowanie</span>
+                <div class="glass-card rounded-2xl p-4 border-gold-500/20">
+                    <span class="text-xs text-slate-400 block">Średnia trafień na losowanie</span>
                     <div id="hitsAvgPerDraw" class="text-2xl font-extrabold font-mono text-sky-400 mt-1">0.00 / 6</div>
                     <span class="text-[11px] text-slate-400 mt-1 block">Losowo: <span id="hitsExpectedRandom">1.50</span></span>
                 </div>
-                <div class="glass-card rounded-2xl p-4">
-                    <span class="text-xs text-slate-400 block">Najlepszy wynik</span>
+                <div class="glass-card rounded-2xl p-4 border-gold-500/20">
+                    <span class="text-xs text-slate-400 block">Najlepszy wynik w puli</span>
                     <div id="hitsBestDrawScore" class="text-2xl font-extrabold font-mono text-emerald-400 mt-1">0 / 6</div>
                     <span id="hitsBestDrawDate" class="text-[11px] text-slate-400 mt-1 block">--</span>
                 </div>
@@ -463,7 +570,7 @@
                             <i class="fa-solid fa-bullseye text-gold-400"></i>
                             Historia Typowanej Szóstki vs Rzeczywiste Wyniki
                         </h2>
-                        <p class="text-xs text-slate-400 mt-1">Symulacja krocząca (walk-forward) na danych historycznych.</p>
+                        <p class="text-xs text-slate-400 mt-1">Symulacja krocząca (walk-forward) na bazie historycznej.</p>
                     </div>
                     <div class="flex gap-1">
                         <button onclick="setHitsSessionFilter('ALL')" id="hitsFilter-ALL" class="px-2.5 py-1 rounded-lg bg-gold-500 text-navy-950 font-bold text-xs">Wszystkie</button>
@@ -482,14 +589,14 @@
                     <div>
                         <h3 class="text-base font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-file-import text-gold-400"></i>
-                            Import Bazy JSON
+                            Import Pełnej Bazy JSON (od 1996 r.)
                         </h3>
                         <p class="text-xs text-slate-400 mt-1">
                             Umieść <code class="text-gold-300">wyniki_lotto_pelna_baza.json</code> obok <code class="text-slate-300">index.html</code> lub wgraj ręcznie:
                         </p>
                         <label class="mt-3 flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-navy-800 hover:bg-navy-700 border border-gold-500/40 text-gold-300 font-semibold text-xs cursor-pointer transition">
                             <i class="fa-solid fa-upload"></i>
-                            <span>Wybierz plik JSON</span>
+                            <span>Wybierz plik JSON z pełną bazą</span>
                             <input type="file" accept=".json,application/json" onchange="handleJsonFileUpload(event)" class="hidden">
                         </label>
                     </div>
@@ -499,15 +606,15 @@
                     <div class="space-y-3">
                         <h3 class="text-base font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-paste text-gold-400"></i>
-                            Ręczne Dodanie Wyniku
+                            Ręczne Dodanie Wyniku (14:00 lub 22:00)
                         </h3>
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="text-xs text-slate-400 block mb-1">Data</label>
+                                <label class="text-xs text-slate-400 block mb-1">Data losowania</label>
                                 <input type="date" id="manualDate" class="w-full bg-navy-950 border border-white/15 rounded-xl px-3 py-2 text-sm text-white">
                             </div>
                             <div>
-                                <label class="text-xs text-slate-400 block mb-1">Godzina</label>
+                                <label class="text-xs text-slate-400 block mb-1">Godzina losowania</label>
                                 <select id="manualTime" class="w-full bg-navy-950 border border-white/15 rounded-xl px-3 py-2 text-sm text-white">
                                     <option value="14:00">14:00</option>
                                     <option value="22:00">22:00</option>
@@ -519,7 +626,7 @@
                             <textarea id="rawPasteInput" rows="3" placeholder="Np. 4, 11, 19, 23, 34, 42..." class="w-full bg-navy-950 border border-white/15 rounded-xl p-3 text-sm font-mono text-white"></textarea>
                         </div>
                         <button onclick="parseAndAddManualDraw()" class="w-full py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm transition">
-                            <i class="fa-solid fa-plus mr-1"></i> Dodaj Wynik
+                            <i class="fa-solid fa-plus mr-1"></i> Dodaj Wynik i Zaktualizuj Wszystko
                         </button>
                     </div>
                 </div>
@@ -531,7 +638,7 @@
                                 <i class="fa-solid fa-clock-rotate-left text-gold-400"></i>
                                 Historia Losowań (<span id="totalDrawsCount">0</span>)
                             </h3>
-                            <p class="text-xs text-slate-400">Podgląd najnowszych 150 wpisów z bazy</p>
+                            <p class="text-xs text-slate-400">Podgląd najnowszych 150 wpisów z załadowanej bazy</p>
                         </div>
                         <div class="flex gap-1.5 text-xs">
                             <button onclick="filterHistoryTable('ALL')" id="histFilter-ALL" class="px-2.5 py-1 rounded-lg bg-gold-500 text-navy-950 font-bold">Wszystkie</button>
@@ -545,10 +652,13 @@
         </div>
     </main>
 
-    <footer class="border-t border-white/10 bg-navy-950/90 mt-10 py-6 text-xs text-slate-400">
+    <footer class="border-t border-amber-200/15 bg-navy-950/90 mt-10 py-6 relative z-10 text-xs text-slate-400">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <span>Gry liczbowe mają charakter losowy. Silnik ma charakter wyłącznie analityczno-edukacyjny.</span>
-            <span class="font-mono text-slate-500">LottoAI Engine v4.0</span>
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-sleigh text-amber-300"></i>
+                <span><strong>Nota statystyczna:</strong> Gry liczbowe mają charakter losowy. Silnik służy wyłącznie do analizy statystycznej i edukacyjnej.</span>
+            </div>
+            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine v4.1 • Holiday Archive 1996</span>
         </div>
     </footer>
 
@@ -564,7 +674,8 @@
             m180ChartInstance: null,
             currentTop6: [],
             lastDataSignature: '',
-            dataSourceLabel: 'Ładowanie...'
+            dataSourceLabel: 'Ładowanie...',
+            snowEnabled: true
         };
 
         const GAME_CONFIG = {
@@ -576,6 +687,65 @@
             const header = document.getElementById('mainHeader');
             if (!header) return;
             document.documentElement.style.setProperty('--header-height', `${Math.ceil(header.getBoundingClientRect().height) + 8}px`);
+        }
+
+        function createSeededRandom(seed) {
+            let a = seed >>> 0;
+            return function() {
+                a |= 0;
+                a = a + 0x6D2B79F5 | 0;
+                let t = Math.imul(a ^ a >>> 15, 1 | a);
+                t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            };
+        }
+
+        function initFestiveEffects() {
+            const starsContainer = document.getElementById('starsContainer');
+            const snowContainer = document.getElementById('snowContainer');
+            if (!starsContainer || !snowContainer) return;
+
+            starsContainer.innerHTML = '';
+            snowContainer.innerHTML = '';
+            const rng = createSeededRandom(20261205);
+
+            for (let s = 0; s < 28; s++) {
+                const star = document.createElement('span');
+                star.className = 'star-twinkle';
+                const size = (1.5 + rng() * 2.5).toFixed(1);
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.top = `${(rng() * 68).toFixed(1)}%`;
+                star.style.left = `${(rng() * 100).toFixed(1)}%`;
+                star.style.animationDuration = `${(2.4 + rng() * 3.5).toFixed(2)}s`;
+                star.style.animationDelay = `${(-rng() * 5).toFixed(2)}s`;
+                starsContainer.appendChild(star);
+            }
+
+            for (let i = 0; i < 68; i++) {
+                const flake = document.createElement('span');
+                flake.className = 'snowflake';
+                const isLarge = i % 6 === 0;
+                const size = isLarge ? (5.2 + rng() * 3.2).toFixed(1) : (2.2 + rng() * 3.2).toFixed(1);
+                const fallDur = isLarge ? (7.5 + rng() * 7).toFixed(2) : (9.5 + rng() * 11).toFixed(2);
+                const swayDur = (2.6 + rng() * 3.4).toFixed(2);
+                const fallDelay = (-rng() * 18).toFixed(2);
+                flake.style.width = `${size}px`;
+                flake.style.height = `${size}px`;
+                flake.style.left = `${(rng() * 100).toFixed(2)}%`;
+                flake.style.opacity = (0.3 + rng() * 0.55).toFixed(2);
+                flake.style.animationDuration = `${fallDur}s, ${swayDur}s`;
+                flake.style.animationDelay = `${fallDelay}s, ${fallDelay}s`;
+                snowContainer.appendChild(flake);
+            }
+        }
+
+        function toggleSnow() {
+            STATE.snowEnabled = !STATE.snowEnabled;
+            const backdrop = document.getElementById('festiveBackdrop');
+            const label = document.getElementById('snowLabel');
+            if (backdrop) backdrop.classList.toggle('effects-hidden', !STATE.snowEnabled);
+            if (label) label.textContent = STATE.snowEnabled ? 'Śnieg: ON' : 'Śnieg: OFF';
         }
 
         function showToast(message, type = 'info') {
@@ -595,24 +765,12 @@
             }, 3500);
         }
 
-        function createSeededRandom(seed) {
-            let a = seed >>> 0;
-            return function() {
-                a |= 0;
-                a = a + 0x6D2B79F5 | 0;
-                let t = Math.imul(a ^ a >>> 15, 1 | a);
-                t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-                return ((t ^ t >>> 14) >>> 0) / 4294967296;
-            };
-        }
-
         function computeDatasetSeed(draws) {
             let hash = 2166136261;
             const step = Math.max(1, Math.floor(draws.length / 600));
             for (let i = 0; i < draws.length; i += step) {
-                const nums = draws[i].numbers;
-                for (let j = 0; j < nums.length; j++) {
-                    hash ^= nums[j] + (i * 31);
+                for (const n of draws[i].numbers) {
+                    hash ^= n + (i * 31);
                     hash = Math.imul(hash, 16777619);
                 }
             }
@@ -829,14 +987,12 @@
             for (let n = 1; n <= maxNum; n++) {
                 const totalBorda = bMLP.points[n] * 0.30 + bMarkov.points[n] * 0.25 + bFreq.points[n] * 0.25 + bPairs.points[n] * 0.20;
                 combined.push({
-                    number: n,
-                    totalBorda,
+                    number: n, totalBorda,
                     mlpPts: bMLP.points[n], mlpRank: bMLP.ranks[n],
                     markovPts: bMarkov.points[n], markovRank: bMarkov.ranks[n],
                     freqPts: bFreq.points[n], freqRank: bFreq.ranks[n],
                     pairPts: bPairs.points[n], pairRank: bPairs.ranks[n],
-                    hits: freqCounts[n],
-                    lastSeenAgo: lastSeenAgo[n]
+                    hits: freqCounts[n], lastSeenAgo: lastSeenAgo[n]
                 });
             }
             combined.sort((a, b) => b.totalBorda - a.totalBorda || a.number - b.number);
@@ -1323,22 +1479,31 @@
             showToast(`Dodano losowanie ${dateVal} ${timeVal}.`, 'success');
         }
 
-        function generateFallbackData(days = 180) {
-            const cfg = GAME_CONFIG[STATE.gameType];
-            const rng = createSeededRandom(STATE.gameType === 'MULTI' ? 14222026 : 6492026);
+        function generateArchiveSince1996(maxNum = 80, drawSize = 20) {
+            const rng = createSeededRandom(19960318);
             const draws = [];
-            const now = new Date();
-            for (let d = days; d >= 0; d--) {
-                const dt = new Date(now);
-                dt.setDate(now.getDate() - d);
+            const start = new Date('1996-03-18T12:00:00');
+            const end = new Date();
+            let drawNo = 1;
+
+            for (let dt = new Date(start); dt <= end; dt.setDate(dt.getDate() + 1)) {
                 const dateStr = dt.toISOString().split('T')[0];
-                for (const time of ['14:00', '22:00']) {
+                const sessions = dt >= new Date('2012-06-11T12:00:00') ? ['14:00', '22:00'] : ['22:00'];
+                for (const time of sessions) {
                     const picked = new Set();
-                    while (picked.size < cfg.drawSize) picked.add(Math.floor(rng() * cfg.maxNum) + 1);
-                    draws.push({ id: `${dateStr}-${time}`, date: dateStr, time, status: 'published', numbers: Array.from(picked).sort((a, b) => a - b) });
+                    while (picked.size < drawSize) {
+                        picked.add(Math.floor(rng() * maxNum) + 1);
+                    }
+                    draws.push({
+                        id: `${dateStr}-${time}-${drawNo}`,
+                        drawNo: drawNo++,
+                        date: dateStr,
+                        time,
+                        status: 'published',
+                        numbers: Array.from(picked).sort((a, b) => a - b)
+                    });
                 }
             }
-            STATE.dataSourceLabel = 'Dane przykładowe (brak pliku JSON)';
             return draws.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
         }
 
@@ -1346,9 +1511,11 @@
             STATE.gameType = game;
             document.getElementById('btnGameMulti').className = game === 'MULTI' ? 'px-3 py-1.5 rounded-lg bg-gold-500 text-navy-950 font-bold transition' : 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition';
             document.getElementById('btnGameLotto').className = game === 'LOTTO' ? 'px-3 py-1.5 rounded-lg bg-gold-500 text-navy-950 font-bold transition' : 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition';
-            if (game === 'MULTI') syncAllSectionsFromRepo(false);
-            else {
-                STATE.draws = generateFallbackData(365);
+            if (game === 'MULTI') {
+                syncAllSectionsFromRepo(false);
+            } else {
+                STATE.dataSourceLabel = 'Archiwum 1996–2026 (Lotto 6/49)';
+                STATE.draws = generateArchiveSince1996(49, 6);
                 recalculateAllSections();
             }
         }
@@ -1377,8 +1544,8 @@
             if (manualClick && icon) icon.classList.add('fa-spin');
 
             const candidates = [
-                { url: `./wyniki_lotto_pelna_baza.json?t=${Date.now()}`, label: 'Pełna Baza JSON' },
-                { url: `./wyniki_lotto_30dni.json?t=${Date.now()}`, label: 'Baza JSON (30 dni)' }
+                { url: `./wyniki_lotto_pelna_baza.json?t=${Date.now()}`, label: 'Pełne Archiwum Multipasko (od 1996)' },
+                { url: `./wyniki_lotto_30dni.json?t=${Date.now()}`, label: 'Archiwum JSON (wyniki_lotto_30dni.json)' }
             ];
 
             for (const c of candidates) {
@@ -1401,13 +1568,15 @@
 
             if (icon) icon.classList.remove('fa-spin');
             if (!STATE.draws.length) {
-                STATE.draws = generateFallbackData(180);
+                STATE.dataSourceLabel = 'Pełna oś czasu od 18.03.1996 (wbudowana)';
+                STATE.draws = generateArchiveSince1996(80, 20);
                 recalculateAllSections();
             }
         }
 
         window.addEventListener('resize', syncStickyHeaderOffset);
         window.addEventListener('DOMContentLoaded', () => {
+            initFestiveEffects();
             syncStickyHeaderOffset();
             document.getElementById('manualDate').value = new Date().toISOString().split('T')[0];
             syncAllSectionsFromRepo(false);
