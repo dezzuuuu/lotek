@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import time
 from datetime import datetime, timezone, timedelta
@@ -7,8 +8,28 @@ from bs4 import BeautifulSoup
 
 BASE_URL = "https://www.multipasko.pl/wyniki-lotto/multi-lotek/"
 DATA_FILE = "wyniki_lotto_30dni.json"
-MAX_PAGES = 6
+MAX_PAGES_BACKFILL = 30
+MAX_PAGES_INCREMENTAL = 3
 MAX_DRAWS = 360
+TARGET_BACKFILL_DRAWS = 300
+
+
+def wczytaj_istniejaca_baze():
+    if not os.path.exists(DATA_FILE):
+        return []
+    try:
+        with open(DATA_FILE, "r", encoding="utf-8") as f:
+            dane = json.load(f)
+        if isinstance(dane, list):
+            return [
+                x for x in dane
+                if x.get("status") == "published"
+                and isinstance(x.get("numbers"), list)
+                and len(x["numbers"]) >= 6
+            ]
+    except Exception as e:
+        print(f"Nie udało się wczytać istniejącego {DATA_FILE}: {e}")
+    return []
 
 
 def parsuj_strone(html_text, dzis_str, teraz_godz):
@@ -101,9 +122,22 @@ def pobierz_wyniki_14_22():
         "Referer": "https://www.multipasko.pl/",
     }
 
+    istniejace = wczytaj_istniejaca_baze()
     unikalne = {}
+    for item in istniejace:
+        klucz = f"{item['date']}_{item['time']}"
+        unikalne[klucz] = {
+            "date": item["date"],
+            "time": item["time"],
+            "status": "published",
+            "numbers": sorted(item["numbers"])[:20]
+        }
 
-    for page in range(1, MAX_PAGES + 1):
+    # Jeśli mamy mało danych historycznych, dociągamy głębiej z archiwum (do 180 dni)
+    need_backfill = len(unikalne) < TARGET_BACKFILL_DRAWS
+    max_pages = MAX_PAGES_BACKFILL if need_backfill else MAX_PAGES_INCREMENTAL
+
+    for page in range(1, max_pages + 1):
         url = BASE_URL if page == 1 else f"{BASE_URL}?strona={page}"
         try:
             resp = requests.get(url, headers=headers, timeout=20)
@@ -114,22 +148,30 @@ def pobierz_wyniki_14_22():
             if not wpisy:
                 break
 
+            nowe_na_stronie = 0
             for item in wpisy:
                 klucz = f"{item['date']}_{item['time']}"
                 if klucz not in unikalne:
                     unikalne[klucz] = item
+                    nowe_na_stronie += 1
+
+            # W trybie przyrostowym (gdy baza ma już dużo historii), jeśli na stronie nie ma nic nowego, kończymy
+            if not need_backfill and page >= 2 and nowe_na_stronie == 0:
+                break
 
             if len(unikalne) >= MAX_DRAWS:
                 break
-            time.sleep(0.8)
+
+            time.sleep(0.5)
         except Exception as e:
             print(f"Błąd na stronie {page}: {e}")
             break
 
     finalne = list(unikalne.values())
     finalne.sort(key=lambda x: (x["date"], x["time"]), reverse=True)
+    finalne = finalne[:MAX_DRAWS]
 
-    # Wyznaczamy najbliższe nadchodzące losowanie, którego jeszcze nie ma w opublikowanych wynikach
+    # Dopisanie najbliższego nadchodzącego losowania ("Wyniki wkrótce")
     if finalne:
         najnowsze = finalne[0]
         if najnowsze["time"] == "14:00":
@@ -150,12 +192,11 @@ def pobierz_wyniki_14_22():
                 "numbers": []
             })
 
-    wynik = finalne[:MAX_DRAWS + 2]
-
-    if any(x.get("status") == "published" for x in wynik):
+    if any(x.get("status") == "published" for x in finalne):
         with open(DATA_FILE, "w", encoding="utf-8") as f:
-            json.dump(wynik, f, ensure_ascii=False, indent=2)
-        print(f"Zapisano pomyślnie {len(wynik)} losowań do {DATA_FILE}.")
+            json.dump(finalne, f, ensure_ascii=False, indent=2)
+        pub_count = sum(1 for x in finalne if x.get("status") == "published")
+        print(f"Zapisano {len(finalne)} wpisów (w tym {pub_count} opublikowanych) do {DATA_FILE}.")
 
 
 if __name__ == "__main__":
