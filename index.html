@@ -334,8 +334,8 @@
                         <span>Okres: <strong>Pełna baza</strong></span>
                     </div>
                     <div id="backtestBadge" class="text-xs font-mono text-sky-300 flex items-center gap-1.5 bg-sky-950/60 border border-sky-500/30 px-3 py-1.5 rounded-lg">
-                        <i class="fa-solid fa-flask-vial text-sky-400"></i>
-                        <span>Backtest: <strong>--</strong></span>
+                        <i class="fa-solid fa-user-check text-sky-400"></i>
+                        <span>Moje typy: <strong>0</strong></span>
                     </div>
                     <div id="lastSyncBadge" class="text-xs font-mono text-emerald-400 flex items-center gap-1.5 bg-emerald-950/50 border border-emerald-500/30 px-3 py-1.5 rounded-lg">
                         <i class="fa-solid fa-clock-rotate-left text-emerald-400"></i>
@@ -544,17 +544,17 @@
             </div>
         </div>
 
-        <!-- ==================== TAB 3: SKUTECZNOŚĆ TYPÓW ==================== -->
+        <!-- ==================== TAB 3: SKUTECZNOŚĆ TYPÓW (MOJE 6 LICZB) ==================== -->
         <div id="view-hits" class="hidden space-y-6">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="glass-card rounded-2xl p-4 border-gold-500/20">
-                    <span class="text-xs text-slate-400 block">Zweryfikowane losowania w puli</span>
+                    <span class="text-xs text-slate-400 block">Sprawdzone losowania z Twoimi typami</span>
                     <div id="hitsTotalEvaluated" class="text-2xl font-extrabold font-mono text-white mt-1">0</div>
-                    <span id="hitsPeriodCaption" class="text-[11px] text-slate-400 mt-1 block">Okres: Pełna baza wyników</span>
+                    <span id="hitsPeriodCaption" class="text-[11px] text-slate-400 mt-1 block">Zapisane w przeglądarce</span>
                 </div>
                 <div class="glass-card rounded-2xl p-4 border-gold-500/20">
                     <span class="text-xs text-slate-400 block">Łącznie trafionych (Złote kule)</span>
-                    <div id="hitsTotalMatched" class="text-2xl font-extrabold font-mono text-gold-400 mt-1">0</div>
+                    <div id="hitsTotalMatched" class="text-2xl font-extrabold font-mono text-gold-400 mt-1">0 / 0</div>
                     <span id="hitsHitRatePct" class="text-[11px] text-emerald-400 mt-1 block">0.0%</span>
                 </div>
                 <div class="glass-card rounded-2xl p-4 border-gold-500/20">
@@ -563,20 +563,64 @@
                     <span class="text-[11px] text-slate-400 mt-1 block">Losowo: <span id="hitsExpectedRandom">1.50</span></span>
                 </div>
                 <div class="glass-card rounded-2xl p-4 border-gold-500/20">
-                    <span class="text-xs text-slate-400 block">Najlepszy wynik w puli</span>
+                    <span class="text-xs text-slate-400 block">Najlepszy wynik</span>
                     <div id="hitsBestDrawScore" class="text-2xl font-extrabold font-mono text-emerald-400 mt-1">0 / 6</div>
                     <span id="hitsBestDrawDate" class="text-[11px] text-slate-400 mt-1 block">--</span>
                 </div>
             </div>
 
+            <!-- Formularz wpisania swoich 6 liczb do wybranego losowania -->
+            <div class="glass-card holiday-hero-card rounded-2xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-pen-to-square text-gold-400"></i>
+                            Wpisz Swoje 6 Liczb do Wybranego Losowania
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-0.5">
+                            Wybierz dzień i godzinę losowania, wpisz 6 liczb (np. <code class="text-gold-300">7, 14, 23, 41, 55, 72</code>) — program od razu zapisze je i podświetli trafione kule na złoto.
+                        </p>
+                    </div>
+                    <button onclick="clearAllUserPicks()" class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-rose-950/60 border border-white/10 hover:border-rose-500/40 text-xs text-slate-300 hover:text-rose-300 transition">
+                        <i class="fa-solid fa-trash-can mr-1"></i> Wyczyść wszystkie moje typy
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+                    <div class="lg:col-span-5">
+                        <label for="userDrawSelect" class="text-xs font-semibold text-slate-300 block mb-1.5">
+                            Wybierz losowanie (dzień, data, godzina)
+                        </label>
+                        <select id="userDrawSelect" onchange="onSelectDrawForUserPick(this.value)" class="w-full bg-navy-950 border border-gold-500/35 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-mono text-gold-300 focus:outline-none focus:border-gold-400"></select>
+                    </div>
+
+                    <div class="lg:col-span-4">
+                        <label for="userSixNumbersInput" class="text-xs font-semibold text-slate-300 block mb-1.5">
+                            Twoje 6 liczb (<span id="userNumRangeHint">1–80</span>)
+                        </label>
+                        <input id="userSixNumbersInput" type="text" placeholder="np. 5, 12, 24, 38, 61, 79" onkeydown="if(event.key==='Enter') saveUserSixNumbers()" class="w-full bg-navy-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-gold-400">
+                    </div>
+
+                    <div class="lg:col-span-3 flex gap-2">
+                        <button onclick="saveUserSixNumbers()" class="flex-1 py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-xs sm:text-sm transition active:scale-95">
+                            <i class="fa-solid fa-check mr-1"></i> Zapisz i sprawdź
+                        </button>
+                        <button onclick="removeSelectedUserPick()" title="Usuń typ dla wybranego losowania" class="py-2.5 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 border border-white/15 text-slate-300 hover:text-rose-300 text-xs transition">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista losowań z podglądem trafień i możliwością szybkiego wpisania liczb -->
             <div class="glass-card rounded-2xl p-5 sm:p-6">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-4 mb-5">
                     <div>
-                        <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                        <h3 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-bullseye text-gold-400"></i>
-                            Historia Typowanej Szóstki vs Rzeczywiste Wyniki
-                        </h2>
-                        <p class="text-xs text-slate-400 mt-1">Symulacja krocząca (walk-forward) liczona ściśle na wybranym okresie.</p>
+                            Losowania oraz Twoje 6 Liczb (Złote = Trafione, Szare = Nietrafione)
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-1">Kliknij „Wpisz / Edytuj 6 liczb” przy dowolnym losowaniu, aby szybko uzupełnić lub poprawić swoje typy.</p>
                     </div>
                     <div class="flex gap-1">
                         <button onclick="setHitsSessionFilter('ALL')" id="hitsFilter-ALL" class="px-2.5 py-1 rounded-lg bg-gold-500 text-navy-950 font-bold text-xs">Wszystkie</button>
@@ -584,7 +628,7 @@
                         <button onclick="setHitsSessionFilter('22:00')" id="hitsFilter-22:00" class="px-2.5 py-1 rounded-lg bg-navy-800 text-gold-400 border border-white/10 text-xs">22:00</button>
                     </div>
                 </div>
-                <div id="hitsHistoryContainer" class="space-y-3 max-h-[620px] overflow-y-auto pr-1"></div>
+                <div id="hitsHistoryContainer" class="space-y-3 max-h-[640px] overflow-y-auto pr-1"></div>
             </div>
         </div>
 
@@ -664,11 +708,13 @@
                 <i class="fa-solid fa-sleigh text-amber-300"></i>
                 <span><strong>Nota statystyczna:</strong> Gry liczbowe mają charakter losowy. Silnik służy wyłącznie do analizy statystycznej i edukacyjnej.</span>
             </div>
-            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine v4.3 • Period-Driven Models</span>
+            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine v4.4 • Personal 6-Number Tracker</span>
         </div>
     </footer>
 
     <script>
+        const USER_PICKS_STORAGE_KEY = 'lottoai_user_picks_v1';
+
         const STATE = {
             gameType: 'MULTI',
             draws: [],
@@ -680,7 +726,9 @@
             m180ChartInstance: null,
             currentTop6: [],
             dataSourceLabel: 'Ładowanie...',
-            snowEnabled: true
+            snowEnabled: true,
+            userPicks: loadUserPicksFromStorage(),
+            selectedDrawKey: ''
         };
 
         const GAME_CONFIG = {
@@ -697,6 +745,33 @@
             '90': 'Ostatnie 90 dni',
             '30': 'Ostatnie 30 dni'
         };
+
+        const POLISH_WEEKDAYS = ['ndz.', 'pon.', 'wt.', 'śr.', 'czw.', 'pt.', 'sob.'];
+
+        function getPolishWeekday(isoDate) {
+            const d = new Date(`${isoDate}T12:00:00`);
+            return Number.isNaN(d.getTime()) ? '' : POLISH_WEEKDAYS[d.getDay()];
+        }
+
+        function makeDrawKey(gameType, dateStr, timeStr) {
+            return `${gameType}|${dateStr}|${timeStr}`;
+        }
+
+        function loadUserPicksFromStorage() {
+            try {
+                const raw = localStorage.getItem(USER_PICKS_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function saveUserPicksToStorage() {
+            try {
+                localStorage.setItem(USER_PICKS_STORAGE_KEY, JSON.stringify(STATE.userPicks));
+            } catch (_) {}
+        }
 
         function getScopeLabel(scopeMode) {
             return SCOPE_LABELS[scopeMode] || `Ostatnie ${scopeMode} dni`;
@@ -825,7 +900,6 @@
                 : { date: addDaysToIsoDate(latest.date, 1), time: '14:00' };
         }
 
-        // Ściśle wycina zbiór losowań do wybranego okresu i sesji (bez podglądu poza wybrane okno)
         function filterDrawsByScope(publishedDraws, scopeMode, sessionFilter) {
             const bySession = publishedDraws.filter(d => sessionFilter === 'ALL' || d.time === sessionFilter);
             if (!bySession.length) return [];
@@ -1364,65 +1438,196 @@
             STATE.m180ChartInstance = renderBarChart('m180BordaChart', STATE.m180ChartInstance, ensemble.results.slice(0, 10), 'Punkty Rady Modeli II');
         }
 
-        function renderHitsVerificationTab(periodDrawsInput = null) {
+        function populateDrawSelector(visibleDraws) {
+            const select = document.getElementById('userDrawSelect');
+            const input = document.getElementById('userSixNumbersInput');
+            if (!select) return;
+
+            const recentOptions = visibleDraws.slice(0, 120);
+            if (!recentOptions.length) {
+                select.innerHTML = '<option value="">Brak losowań w bazie</option>';
+                return;
+            }
+
+            if (!STATE.selectedDrawKey || !recentOptions.some(d => makeDrawKey(STATE.gameType, d.date, d.time) === STATE.selectedDrawKey)) {
+                STATE.selectedDrawKey = makeDrawKey(STATE.gameType, recentOptions[0].date, recentOptions[0].time);
+            }
+
+            select.innerHTML = recentOptions.map(d => {
+                const key = makeDrawKey(STATE.gameType, d.date, d.time);
+                const wd = getPolishWeekday(d.date);
+                const saved = STATE.userPicks[key];
+                const mark = Array.isArray(saved) && saved.length === 6 ? ` • [${saved.join(', ')}]` : '';
+                return `<option value="${key}">${wd} ${d.date} • ${d.time}${mark}</option>`;
+            }).join('');
+
+            select.value = STATE.selectedDrawKey;
+            const currentPick = STATE.userPicks[STATE.selectedDrawKey];
+            if (input) {
+                input.value = Array.isArray(currentPick) && currentPick.length ? currentPick.join(', ') : '';
+            }
+        }
+
+        function onSelectDrawForUserPick(key) {
+            STATE.selectedDrawKey = key;
+            const input = document.getElementById('userSixNumbersInput');
+            const saved = STATE.userPicks[key];
+            if (input) {
+                input.value = Array.isArray(saved) && saved.length ? saved.join(', ') : '';
+            }
+        }
+
+        function focusDrawForUserPick(key) {
+            STATE.selectedDrawKey = key;
+            const select = document.getElementById('userDrawSelect');
+            const input = document.getElementById('userSixNumbersInput');
+            if (select && Array.from(select.options).some(o => o.value === key)) {
+                select.value = key;
+            }
+            if (input) {
+                const saved = STATE.userPicks[key];
+                input.value = Array.isArray(saved) && saved.length ? saved.join(', ') : '';
+                input.focus();
+                input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function saveUserSixNumbers() {
             const cfg = GAME_CONFIG[STATE.gameType];
+            const select = document.getElementById('userDrawSelect');
+            const input = document.getElementById('userSixNumbersInput');
+            const key = select?.value || STATE.selectedDrawKey;
+            if (!key) return showToast('Najpierw wybierz losowanie z listy.', 'error');
+
+            const tokens = (input?.value || '').match(/\d+/g) || [];
+            const uniqueNums = Array.from(
+                new Set(tokens.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= cfg.maxNum))
+            ).sort((a, b) => a - b);
+
+            if (uniqueNums.length !== 6) {
+                return showToast(`Wpisz dokładnie 6 różnych liczb w zakresie 1–${cfg.maxNum}.`, 'error');
+            }
+
+            STATE.userPicks[key] = uniqueNums;
+            saveUserPicksToStorage();
+            recalculateAllSections();
+            const parts = key.split('|');
+            showToast(`Zapisano Twoje 6 liczb dla ${parts[1]} (${parts[2]}).`, 'success');
+        }
+
+        function removeSelectedUserPick() {
+            const key = document.getElementById('userDrawSelect')?.value || STATE.selectedDrawKey;
+            if (!key || !STATE.userPicks[key]) return;
+            delete STATE.userPicks[key];
+            saveUserPicksToStorage();
+            const input = document.getElementById('userSixNumbersInput');
+            if (input) input.value = '';
+            recalculateAllSections();
+            showToast('Usunięto Twoje 6 liczb dla wybranego losowania.', 'info');
+        }
+
+        function clearAllUserPicks() {
+            const prefix = `${STATE.gameType}|`;
+            Object.keys(STATE.userPicks).forEach(k => {
+                if (k.startsWith(prefix)) delete STATE.userPicks[k];
+            });
+            saveUserPicksToStorage();
+            const input = document.getElementById('userSixNumbersInput');
+            if (input) input.value = '';
+            recalculateAllSections();
+            showToast('Wyczyszczono wszystkie Twoje zapisane typy.', 'info');
+        }
+
+        function renderHitsVerificationTab() {
+            const cfg = GAME_CONFIG[STATE.gameType];
+            document.getElementById('userNumRangeHint').textContent = `1–${cfg.maxNum}`;
+
             const publishedAll = STATE.draws
                 .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6)
                 .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
 
-            const periodPool = periodDrawsInput || filterDrawsByScope(publishedAll, STATE.scopeMode, STATE.sessionFilter);
-            const sessionScoped = periodPool.filter(d => STATE.hitsSessionFilter === 'ALL' || d.time === STATE.hitsSessionFilter);
+            const sessionScoped = publishedAll.filter(d => STATE.hitsSessionFilter === 'ALL' || d.time === STATE.hitsSessionFilter);
+            populateDrawSelector(sessionScoped);
 
-            const maxEval = Math.min(25, Math.max(0, sessionScoped.length - 1));
-            const records = [];
-            let totalMatched = 0, bestScore = -1, bestLabel = '--';
+            let evaluatedCount = 0;
+            let totalMatched = 0;
+            let bestScore = 0;
+            let bestLabel = '--';
 
-            for (let idx = 0; idx < maxEval; idx++) {
-                const target = sessionScoped[idx];
-                // Używamy wyłącznie wcześniejszych losowań należących do wybranego okresu
-                const priorInPeriod = sessionScoped.slice(idx + 1);
-                if (!priorInPeriod.length) break;
-                const pred6 = calculateUnifiedEnsemble(priorInPeriod, cfg.maxNum, cfg.drawSize, false, STATE.scopeMode)
-                    .slice(0, 6).map(x => x.number).sort((a, b) => a - b);
-                const actualSet = new Set(target.numbers);
-                const hits = pred6.filter(n => actualSet.has(n)).length;
+            sessionScoped.forEach(draw => {
+                const key = makeDrawKey(STATE.gameType, draw.date, draw.time);
+                const pick = STATE.userPicks[key];
+                if (!Array.isArray(pick) || pick.length !== 6) return;
+
+                const actualSet = new Set(draw.numbers);
+                const hits = pick.filter(n => actualSet.has(n)).length;
+                evaluatedCount++;
                 totalMatched += hits;
-                if (hits > bestScore) { bestScore = hits; bestLabel = `${target.date} (${target.time})`; }
-                records.push({ date: target.date, time: target.time, pred6, actualSet, hits });
-            }
+                if (hits > bestScore) {
+                    bestScore = hits;
+                    bestLabel = `${getPolishWeekday(draw.date)} ${draw.date} (${draw.time})`;
+                }
+            });
 
-            const avgHits = records.length ? totalMatched / records.length : 0;
-            const pct = records.length ? (totalMatched / (records.length * 6)) * 100 : 0;
+            const avgHits = evaluatedCount ? totalMatched / evaluatedCount : 0;
+            const pct = evaluatedCount ? (totalMatched / (evaluatedCount * 6)) * 100 : 0;
             const expRand = (6 * cfg.drawSize) / cfg.maxNum;
-            const scopeText = getScopeLabel(STATE.scopeMode);
 
-            document.getElementById('hitsPeriodCaption').textContent = `Okres: ${scopeText}`;
-            document.getElementById('hitsTotalEvaluated').textContent = records.length;
-            document.getElementById('hitsTotalMatched').textContent = `${totalMatched} / ${records.length * 6}`;
+            document.getElementById('hitsPeriodCaption').textContent = evaluatedCount ? 'Twoje zapisane typy w przeglądarce' : 'Wybierz losowanie i wpisz 6 liczb';
+            document.getElementById('hitsTotalEvaluated').textContent = evaluatedCount;
+            document.getElementById('hitsTotalMatched').textContent = `${totalMatched} / ${evaluatedCount * 6}`;
             document.getElementById('hitsHitRatePct').textContent = `${pct.toFixed(1)}%`;
             document.getElementById('hitsAvgPerDraw').textContent = `${avgHits.toFixed(2)} / 6`;
             document.getElementById('hitsExpectedRandom').textContent = expRand.toFixed(2);
-            document.getElementById('hitsBestDrawScore').textContent = `${Math.max(0, bestScore)} / 6`;
-            document.getElementById('hitsBestDrawDate').textContent = bestLabel;
-            document.getElementById('navHitsBadge').textContent = `${avgHits.toFixed(2)}/6`;
-            document.getElementById('backtestBadge').innerHTML = `<i class="fa-solid fa-flask-vial text-sky-400"></i><span>Backtest (${records.length}): <strong>${avgHits.toFixed(2)} / 6</strong></span>`;
+            document.getElementById('hitsBestDrawScore').textContent = `${bestScore} / 6`;
+            document.getElementById('hitsBestDrawDate').textContent = evaluatedCount ? bestLabel : '--';
+            document.getElementById('navHitsBadge').textContent = evaluatedCount ? `${avgHits.toFixed(2)}/6` : `${evaluatedCount}`;
+            document.getElementById('backtestBadge').innerHTML = `<i class="fa-solid fa-user-check text-sky-400"></i><span>Moje typy: <strong>${evaluatedCount}</strong> (${totalMatched} traf.)</span>`;
 
             const container = document.getElementById('hitsHistoryContainer');
             container.innerHTML = '';
-            records.forEach(rec => {
-                const ballsHtml = rec.pred6.map(num => {
-                    const hit = rec.actualSet.has(num);
-                    return `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-mono ${hit ? 'lotto-ball-small-gold font-extrabold' : 'lotto-ball-small-gray'}">${num}</span>`;
-                }).join('');
+
+            sessionScoped.slice(0, 100).forEach(draw => {
+                const key = makeDrawKey(STATE.gameType, draw.date, draw.time);
+                const pick = STATE.userPicks[key];
+                const hasPick = Array.isArray(pick) && pick.length === 6;
+                const actualSet = new Set(draw.numbers);
+                const hits = hasPick ? pick.filter(n => actualSet.has(n)).length : 0;
+                const wd = getPolishWeekday(draw.date);
+                const isSelected = key === STATE.selectedDrawKey;
+
+                const pickBallsHtml = hasPick
+                    ? pick.map(num => {
+                        const hit = actualSet.has(num);
+                        return `<span title="${hit ? 'Trafiona!' : 'Nietrafiona'}" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-mono ${hit ? 'lotto-ball-small-gold font-extrabold ring-2 ring-gold-300/70' : 'lotto-ball-small-gray'}">${num}</span>`;
+                    }).join('')
+                    : `<span class="text-xs text-slate-500 italic">Brak wpisanych 6 liczb dla tego losowania</span>`;
+
                 const row = document.createElement('div');
-                row.className = 'bg-navy-950/80 border border-white/5 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                row.className = `bg-navy-950/80 border ${isSelected ? 'border-gold-400/60' : 'border-white/5'} rounded-xl p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3`;
                 row.innerHTML = `
-                    <div class="flex items-center gap-2.5 flex-wrap">
-                        <span class="font-mono text-xs font-semibold text-slate-300">${rec.date}</span>
-                        <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-navy-800 text-gold-300 border border-white/10">${rec.time}</span>
-                        <span class="px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold bg-gold-500/15 text-gold-300 border border-gold-500/30">Trafiono: ${rec.hits} / 6</span>
+                    <div class="space-y-1.5">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2 py-0.5 rounded text-[11px] font-mono uppercase bg-navy-900 text-slate-300 border border-white/10">${wd}</span>
+                            <span class="font-mono text-xs font-bold text-white">${draw.date}</span>
+                            <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-navy-800 text-gold-300 border border-white/10">${draw.time}</span>
+                            ${hasPick
+                                ? `<span class="px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold ${hits > 0 ? 'bg-gold-500/20 text-gold-300 border border-gold-400/40' : 'bg-slate-800/80 text-slate-400 border border-white/10'}">Trafiono: ${hits} / 6</span>`
+                                : `<span class="px-2 py-0.5 rounded-lg text-[11px] font-mono bg-navy-900 text-slate-500 border border-white/5">Nieuzupełnione</span>`
+                            }
+                        </div>
+                        <div class="text-[11px] font-mono text-slate-400 flex flex-wrap gap-1 items-center">
+                            <span class="text-slate-500 mr-1">Wynik:</span>
+                            ${draw.numbers.map(n => `<span class="${hasPick && pick.includes(n) ? 'text-gold-300 font-bold' : 'text-slate-400'}">${n}</span>`).join(', ')}
+                        </div>
                     </div>
-                    <div class="flex items-center gap-1.5 flex-wrap">${ballsHtml}</div>
+
+                    <div class="flex items-center justify-between lg:justify-end gap-3 flex-wrap">
+                        <div class="flex items-center gap-1.5 flex-wrap">${pickBallsHtml}</div>
+                        <button onclick="focusDrawForUserPick('${key}')" class="px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-gold-500 hover:text-navy-950 border border-gold-500/30 text-gold-300 text-xs font-semibold transition shrink-0">
+                            <i class="fa-solid fa-pen mr-1"></i> ${hasPick ? 'Edytuj 6 liczb' : 'Wpisz 6 liczb'}
+                        </button>
+                    </div>
                 `;
                 container.appendChild(row);
             });
@@ -1457,7 +1662,7 @@
 
             updateDashboardUI(results, cfg.maxNum, periodDraws.length);
             renderModels180Tab(periodDraws);
-            renderHitsVerificationTab(periodDraws);
+            renderHitsVerificationTab();
             renderHistoryList();
         }
 
@@ -1533,6 +1738,7 @@
 
         function switchGame(game) {
             STATE.gameType = game;
+            STATE.selectedDrawKey = '';
             document.getElementById('btnGameMulti').className = game === 'MULTI' ? 'px-3 py-1.5 rounded-lg bg-gold-500 text-navy-950 font-bold transition' : 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition';
             document.getElementById('btnGameLotto').className = game === 'LOTTO' ? 'px-3 py-1.5 rounded-lg bg-gold-500 text-navy-950 font-bold transition' : 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition';
             if (game === 'MULTI') {
@@ -1542,6 +1748,7 @@
                 STATE.dataSourceLabel = 'Brak bazy dla Lotto Plus — wgraj plik JSON lub dodaj wyniki';
                 document.getElementById('navDrawsBadge').textContent = '0';
                 document.getElementById('datasetSummaryText').textContent = STATE.dataSourceLabel;
+                renderHitsVerificationTab();
             }
         }
 
@@ -1564,7 +1771,17 @@
             STATE.sessionFilter = val; STATE.hitsSessionFilter = val; STATE.historyFilter = val;
             recalculateAllSections();
         }
-        function setHitsSessionFilter(val) { STATE.hitsSessionFilter = val; renderHitsVerificationTab(); }
+        function setHitsSessionFilter(val) {
+            STATE.hitsSessionFilter = val;
+            ['ALL', '14:00', '22:00'].forEach(mode => {
+                const btn = document.getElementById(`hitsFilter-${mode}`);
+                if (!btn) return;
+                btn.className = mode === val
+                    ? 'px-2.5 py-1 rounded-lg bg-gold-500 text-navy-950 font-bold text-xs'
+                    : 'px-2.5 py-1 rounded-lg bg-navy-800 text-slate-300 border border-white/10 text-xs';
+            });
+            renderHitsVerificationTab();
+        }
         function filterHistoryTable(val) { STATE.historyFilter = val; renderHistoryList(); }
 
         async function syncAllSectionsFromRepo(manualClick = false) {
