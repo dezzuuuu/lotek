@@ -220,7 +220,7 @@
                             Auto-Sync Live
                         </span>
                     </div>
-                    <p class="text-xs text-slate-400">Pełne Archiwum Multipasko od 18.03.1996 • Modele AI &amp; Weryfikacja Trafień</p>
+                    <p class="text-xs text-slate-400">Pełne Archiwum Multipasko od 18.03.1996 • Modele AI &amp; Analizator Map</p>
                 </div>
             </div>
 
@@ -279,6 +279,10 @@
                 <button onclick="switchTab('models180')" id="tab-models180" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900/90 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition">
                     <i class="fa-solid fa-layer-group text-gold-400"></i> Rada Modeli II
                     <span class="ml-1 px-1.5 py-0.5 text-[10px] font-mono rounded bg-amber-500/20 text-gold-300 border border-gold-500/30">4 Modele</span>
+                </button>
+                <button onclick="switchTab('mapy')" id="tab-mapy" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900/90 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition">
+                    <i class="fa-solid fa-map-location-dot text-gold-400"></i> Analizator Map (Multipasko)
+                    <span id="navMapDrawsBadge" class="ml-1 px-1.5 py-0.5 text-[10px] font-mono rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">AI</span>
                 </button>
                 <button onclick="switchTab('hits')" id="tab-hits" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900/90 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition">
                     <i class="fa-solid fa-bullseye text-gold-400"></i> Skuteczność Typów (Trafienia)
@@ -544,7 +548,139 @@
             </div>
         </div>
 
-        <!-- ==================== TAB 3: SKUTECZNOŚĆ TYPÓW (MOJE 6 LICZB) ==================== -->
+        <!-- ==================== TAB 3: ANALIZATOR MAP (MULTIPASKO) ==================== -->
+        <div id="view-mapy" class="hidden space-y-6">
+            <div class="glass-card holiday-hero-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-emerald-400 mb-1">
+                            <i class="fa-solid fa-map-location-dot"></i> Niezależny Silnik AI • Źródło: multipasko.pl/mapy/multi-lotek/
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+                            Autorski Analizator Map Liczbowych — Top 6 AI
+                        </h2>
+                        <p id="mapSourceStatusText" class="text-xs text-slate-400 mt-1">
+                            Analizuje wyłącznie dane z mapy liczbowej Multi Multi (1–80) i odświeża się automatycznie wraz z nowymi wynikami.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <a href="https://www.multipasko.pl/mapy/multi-lotek/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 border border-sky-400/40 text-sky-300 text-xs font-semibold flex items-center gap-2 transition">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            <span>Otwórz mapę Multipasko</span>
+                        </a>
+
+                        <button id="btnMapAutoRefresh" onclick="toggleMapAutoRefresh()" class="px-3.5 py-2 rounded-xl bg-emerald-950/70 hover:bg-emerald-900/70 border border-emerald-400/40 text-emerald-300 text-xs font-mono font-semibold flex items-center gap-2 transition">
+                            <i class="fa-solid fa-satellite-dish"></i>
+                            <span id="mapAutoRefreshLabel">Auto-odświeżanie: ON (5m)</span>
+                        </button>
+
+                        <button onclick="refreshMapAnalyzer(true)" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold flex items-center gap-2 transition active:scale-95">
+                            <i id="mapSyncIcon" class="fa-solid fa-rotate"></i>
+                            <span>Przelicz Mapę AI</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 6 Najbardziej prawdopodobnych liczb z analizatora mapy -->
+                <div id="mapTop6BallsContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 my-6"></div>
+
+                <!-- Podsumowanie połączonych algorytmów AI -->
+                <div id="mapAiModelsSummary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-white/10 text-xs"></div>
+            </div>
+
+            <!-- Panel zasilania i automatycznej synchronizacji mapy -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-gold-400"></i>
+                            Źródło i Odświeżanie Mapy
+                        </h3>
+                        <span id="mapLastRefreshBadge" class="text-[11px] font-mono text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 px-2.5 py-1 rounded-lg">--:--:--</span>
+                    </div>
+
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Aby analizator odświeżał się samoczynnie z każdym nowym losowaniem (14:00 i 22:00), możesz aktualizować <code class="text-gold-300">mapa_multipasko.json</code> przez GitHub Actions / skrypt albo wkleić tutaj świeży wycinek z <code class="text-sky-300">multipasko.pl/mapy/multi-lotek/</code>.
+                    </p>
+
+                    <div class="flex flex-wrap gap-2">
+                        <label class="flex-1 min-w-[160px] flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-gold-500/35 text-gold-300 font-semibold text-xs cursor-pointer transition">
+                            <i class="fa-solid fa-file-arrow-up"></i>
+                            <span>Wgraj mapa_multipasko.json</span>
+                            <input type="file" accept=".json,text/plain" onchange="handleMapFileUpload(event)" class="hidden">
+                        </label>
+
+                        <button onclick="resetMapAnalyzerSample()" class="py-2 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 border border-white/10 text-slate-300 text-xs font-semibold transition">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Przywróć mapę
+                        </button>
+                    </div>
+
+                    <div>
+                        <label for="mapRawPasteInput" class="text-xs font-semibold text-slate-300 block mb-1.5">
+                            Wklej dane / wiersze mapy z multipasko.pl/mapy/multi-lotek/
+                        </label>
+                        <textarea id="mapRawPasteInput" rows="4" placeholder="Np. 2026-12-05 14:00: 1, 5, 7, 8, 10, 23, 41, 45, 46, 49, 55, 60, 61, 63, 74, 75, 76, 78, 79, 80&#10;lub wklej skopiowany blok z mapy liczbowej..." class="w-full bg-navy-950 border border-white/15 rounded-xl p-3 text-xs font-mono text-white focus:outline-none focus:border-gold-400"></textarea>
+                    </div>
+
+                    <button onclick="applyPastedMapData()" class="w-full py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-xs sm:text-sm transition active:scale-95">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Zastosuj Dane Mapy i Przelicz AI
+                    </button>
+                </div>
+
+                <!-- Siatka mapy liczbowej 1-80 (10x8) z wynikami łącznego modelu AI -->
+                <div class="lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-grip text-gold-400"></i>
+                                    Siatka Mapy Liczbowej (1–80) • Łączny Wynik AI
+                                </h3>
+                                <p class="text-xs text-slate-400">Złote kule = 6 najbardziej prawdopodobnych liczb wg zsumowanych modeli AI</p>
+                            </div>
+                            <span id="mapDrawsCountBadge" class="text-xs font-mono text-gold-300 bg-navy-950 border border-gold-500/30 px-3 py-1 rounded-lg">0 wpisów mapy</span>
+                        </div>
+                        <div id="mapSpatialGrid80" class="grid grid-cols-8 sm:grid-cols-10 gap-1.5"></div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+                        <span>Algorytmy: MLP + Markow II + Spatial Map 2D + Bayes/ET/k-NN</span>
+                        <span>Waga łączna: 100% (Normalizacja Bordy + Softmax)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabela szczegółowego rankingu Top 12 z analizatora mapy -->
+            <div class="glass-card rounded-2xl p-5 overflow-hidden">
+                <div class="mb-4">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-list-ol text-gold-400"></i>
+                        Łączny Ranking Kandydatów z Analizatora Map (Top 12)
+                    </h3>
+                    <p class="text-xs text-slate-400">Zsumowana punktacja wszystkich modeli AI dla danych z mapy liczbowej</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-white/10 text-[11px] font-mono uppercase text-slate-400 bg-navy-950/50">
+                                <th class="py-3 px-3">Poz.</th>
+                                <th class="py-3 px-3">Liczba</th>
+                                <th class="py-3 px-3 text-gold-400">Wynik Łączny AI</th>
+                                <th class="py-3 px-3">MLP (30%)</th>
+                                <th class="py-3 px-3">Markow &amp; Sąsiedzi (25%)</th>
+                                <th class="py-3 px-3">Mapa 2D / Gęstość (20%)</th>
+                                <th class="py-3 px-3">Bayes / ET / k-NN (25%)</th>
+                                <th class="py-3 px-3">Wystąpienia</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mapAiTableBody" class="divide-y divide-white/5 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 4: SKUTECZNOŚĆ TYPÓW (MOJE 6 LICZB) ==================== -->
         <div id="view-hits" class="hidden space-y-6">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="glass-card rounded-2xl p-4 border-gold-500/20">
@@ -560,7 +696,7 @@
                 <div class="glass-card rounded-2xl p-4 border-gold-500/20">
                     <span class="text-xs text-slate-400 block">Średnia trafień na losowanie</span>
                     <div id="hitsAvgPerDraw" class="text-2xl font-extrabold font-mono text-sky-400 mt-1">0.00 / 6</div>
-                    <span class="text-[11px] text-slate-400 mt-1 block">Losowo: <span id="hitsExpectedRandom">1.50</span></span>
+                    <span id="hitsExpectedRandom" class="text-[11px] text-slate-400 mt-1 block">Losowo: <span id="hitsExpectedRandomVal">1.50</span></span>
                 </div>
                 <div class="glass-card rounded-2xl p-4 border-gold-500/20">
                     <span class="text-xs text-slate-400 block">Najlepszy wynik</span>
@@ -569,7 +705,6 @@
                 </div>
             </div>
 
-            <!-- Formularz wpisania swoich 6 liczb do wybranego losowania -->
             <div class="glass-card holiday-hero-card rounded-2xl p-5 sm:p-6 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
@@ -578,7 +713,7 @@
                             Wpisz Swoje 6 Liczb do Wybranego Losowania
                         </h2>
                         <p class="text-xs text-slate-400 mt-0.5">
-                            Wybierz dzień i godzinę losowania, wpisz 6 liczb (np. <code class="text-gold-300">7, 14, 23, 41, 55, 72</code>) — program od razu zapisze je i podświetli trafione kule na złoto.
+                            Wybierz dzień i godzinę losowania, wpisz 6 liczb — program zapisze je i sprawdzi, które z nich zostały trafione.
                         </p>
                     </div>
                     <button onclick="clearAllUserPicks()" class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-rose-950/60 border border-white/10 hover:border-rose-500/40 text-xs text-slate-300 hover:text-rose-300 transition">
@@ -612,7 +747,6 @@
                 </div>
             </div>
 
-            <!-- Lista losowań z podglądem trafień i możliwością szybkiego wpisania liczb -->
             <div class="glass-card rounded-2xl p-5 sm:p-6">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-4 mb-5">
                     <div>
@@ -632,7 +766,7 @@
             </div>
         </div>
 
-        <!-- ==================== TAB 4: BAZA DANYCH ==================== -->
+        <!-- ==================== TAB 5: BAZA DANYCH ==================== -->
         <div id="view-data" class="hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-5">
@@ -708,12 +842,25 @@
                 <i class="fa-solid fa-sleigh text-amber-300"></i>
                 <span><strong>Nota statystyczna:</strong> Gry liczbowe mają charakter losowy. Silnik służy wyłącznie do analizy statystycznej i edukacyjnej.</span>
             </div>
-            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine v4.4 • Personal 6-Number Tracker</span>
+            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine v4.5 • Independent Map AI Analyzer</span>
         </div>
     </footer>
 
     <script>
         const USER_PICKS_STORAGE_KEY = 'lottoai_user_picks_v1';
+        const MAP_DATA_STORAGE_KEY = 'lottoai_multipasko_map_v1';
+
+        const DEFAULT_MAP_DRAWS = [
+            { date: '2026-12-05', time: '14:00', numbers: [1, 5, 7, 8, 10, 23, 41, 45, 46, 49, 55, 60, 61, 63, 74, 75, 76, 78, 79, 80] },
+            { date: '2026-12-04', time: '22:00', numbers: [1, 9, 15, 19, 22, 24, 27, 36, 43, 46, 49, 50, 51, 57, 61, 64, 65, 74, 75, 78] },
+            { date: '2026-12-04', time: '14:00', numbers: [2, 9, 11, 17, 19, 20, 21, 22, 23, 24, 25, 30, 32, 42, 45, 49, 50, 60, 62, 64] },
+            { date: '2026-12-03', time: '22:00', numbers: [1, 4, 5, 6, 7, 11, 14, 15, 16, 19, 23, 31, 33, 41, 44, 47, 52, 61, 64, 79] },
+            { date: '2026-12-03', time: '14:00', numbers: [3, 19, 21, 25, 26, 28, 29, 33, 34, 35, 38, 42, 46, 48, 54, 56, 66, 68, 69, 72] },
+            { date: '2026-12-02', time: '22:00', numbers: [5, 6, 7, 26, 28, 31, 33, 37, 44, 45, 46, 47, 50, 53, 55, 56, 57, 62, 65, 68] },
+            { date: '2026-12-02', time: '14:00', numbers: [10, 14, 16, 19, 22, 29, 31, 34, 35, 42, 43, 46, 66, 67, 69, 70, 75, 76, 79, 80] },
+            { date: '2026-12-01', time: '22:00', numbers: [5, 10, 12, 13, 14, 15, 17, 23, 28, 36, 38, 40, 41, 46, 48, 57, 74, 76, 78, 79] },
+            { date: '2026-12-01', time: '14:00', numbers: [8, 10, 12, 16, 20, 22, 23, 28, 35, 42, 45, 52, 54, 55, 56, 57, 66, 67, 73, 78] }
+        ];
 
         const STATE = {
             gameType: 'MULTI',
@@ -728,7 +875,11 @@
             dataSourceLabel: 'Ładowanie...',
             snowEnabled: true,
             userPicks: loadUserPicksFromStorage(),
-            selectedDrawKey: ''
+            selectedDrawKey: '',
+            mapDraws: loadMapDrawsFromStorage(),
+            mapSourceLabel: 'Dane mapy Multi Multi (multipasko.pl/mapy/multi-lotek/)',
+            mapAutoRefresh: true,
+            mapTimerId: null
         };
 
         const GAME_CONFIG = {
@@ -773,6 +924,382 @@
             } catch (_) {}
         }
 
+        function loadMapDrawsFromStorage() {
+            try {
+                const raw = localStorage.getItem(MAP_DATA_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (Array.isArray(parsed) && parsed.length) return normalizeMapDrawArray(parsed);
+            } catch (_) {}
+            return normalizeMapDrawArray(DEFAULT_MAP_DRAWS);
+        }
+
+        function saveMapDrawsToStorage(rows) {
+            try {
+                localStorage.setItem(MAP_DATA_STORAGE_KEY, JSON.stringify(rows));
+            } catch (_) {}
+        }
+
+        function normalizeMapDrawArray(rows) {
+            const byKey = new Map();
+            (rows || []).forEach((item, idx) => {
+                if (!item || !Array.isArray(item.numbers)) return;
+                const nums = Array.from(new Set(item.numbers.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 80))).sort((a, b) => a - b);
+                if (nums.length < 6) return;
+                const dateStr = item.date || new Date().toISOString().split('T')[0];
+                const timeStr = item.time === '14:00' ? '14:00' : '22:00';
+                const key = `${dateStr}-${timeStr}-${idx}`;
+                byKey.set(`${dateStr}-${timeStr}`, { id: key, date: dateStr, time: timeStr, numbers: nums.slice(0, 20) });
+            });
+            return Array.from(byKey.values()).sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+        }
+
+        function parseRawMapText(rawText) {
+            const lines = (rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const parsed = [];
+            let currentDate = new Date().toISOString().split('T')[0];
+
+            for (const line of lines) {
+                const dMatch = line.match(/\b(\d{4}-\d{2}-\d{2}|\d{2}[./-]\d{2}[./-]\d{4})\b/);
+                if (dMatch) {
+                    const rawD = dMatch[1];
+                    if (/^\d{2}[./-]\d{2}[./-]\d{4}$/.test(rawD)) {
+                        const [dd, mm, yyyy] = rawD.split(/[./-]/);
+                        currentDate = `${yyyy}-${mm}-${dd}`;
+                    } else {
+                        currentDate = rawD;
+                    }
+                }
+                const tMatch = line.match(/\b(14:00|22:00)\b/);
+                const timeStr = tMatch ? tMatch[1] : '22:00';
+                const cleaned = line
+                    .replace(/\b(\d{4}-\d{2}-\d{2}|\d{2}[./-]\d{2}[./-]\d{4})\b/g, ' ')
+                    .replace(/\b\d{1,2}:\d{2}\b/g, ' ');
+                const nums = Array.from(new Set((cleaned.match(/\b\d{1,2}\b/g) || []).map(Number).filter(n => n >= 1 && n <= 80))).sort((a, b) => a - b);
+                if (nums.length >= 6) {
+                    parsed.push({ date: currentDate, time: timeStr, numbers: nums.slice(0, 20) });
+                }
+            }
+            return normalizeMapDrawArray(parsed);
+        }
+
+        /* ==================== NIEZALEŻNY SILNIK AI ANALIZATORA MAP ==================== */
+        function runIndependentMapAiEngine(mapRows) {
+            const maxNum = 80;
+            const rows = mapRows.length ? mapRows : DEFAULT_MAP_DRAWS;
+            const nDraws = rows.length;
+            const chrono = [...rows].reverse();
+
+            // 1. Statystyki częstości i nieobecności w danych mapy
+            const freq = new Array(maxNum + 1).fill(0);
+            const gap = new Array(maxNum + 1).fill(nDraws);
+            rows.forEach((draw, idx) => {
+                for (const n of draw.numbers) {
+                    freq[n]++;
+                    if (gap[n] === nDraws) gap[n] = idx;
+                }
+            });
+
+            // 2. Sieć neuronowa MLP na oknach mapy (waga 30%)
+            const seed = computeDatasetSeed(chrono, 'MAP_MULTIPASKO_INDEPENDENT');
+            const mlpRaw = trainAndPredictMLP(chrono, maxNum, seed, 36, 18);
+
+            // 3. Łańcuchy Markowa II rzędu + bliskość w siatce mapy 10x8 (waga 25%)
+            const stride = maxNum + 1;
+            const trans = new Float32Array(stride * stride);
+            for (let t = 0; t < chrono.length - 1; t++) {
+                for (const a of chrono[t].numbers) {
+                    for (const b of chrono[t + 1].numbers) trans[a * stride + b] += 1;
+                }
+            }
+            const last1 = chrono[chrono.length - 1]?.numbers || [];
+            const last2 = chrono.length >= 2 ? chrono[chrono.length - 2].numbers : [];
+            const markovSpatialRaw = new Array(maxNum + 1).fill(0);
+
+            const gridCoords = (num) => {
+                const idx = num - 1;
+                return { r: Math.floor(idx / 10), c: idx % 10 };
+            };
+
+            for (let n = 1; n <= maxNum; n++) {
+                let mScore = 0;
+                for (const a of last1) mScore += 0.75 * (trans[a * stride + n] / ((freq[a] * 20) || 1));
+                for (const a of last2) mScore += 0.25 * (trans[a * stride + n] / ((freq[a] * 20) || 1));
+
+                // Premia za sąsiedztwo na mapie z liczbami z ostatniego losowania
+                const gn = gridCoords(n);
+                let neighborAffinity = 0;
+                for (const a of last1) {
+                    const ga = gridCoords(a);
+                    const dist = Math.hypot(gn.r - ga.r, gn.c - ga.c);
+                    if (dist > 0 && dist <= 2.2) neighborAffinity += 1 / dist;
+                }
+                markovSpatialRaw[n] = mScore * 0.7 + (neighborAffinity / 10) * 0.3;
+            }
+
+            // 4. Model przestrzenny 2D (gęstość i równowaga stref na mapie 10x8) (waga 20%)
+            const spatial2DRaw = new Array(maxNum + 1).fill(0);
+            const rowHeat = new Array(8).fill(0);
+            const colHeat = new Array(10).fill(0);
+            for (let n = 1; n <= maxNum; n++) {
+                const { r, c } = gridCoords(n);
+                rowHeat[r] += freq[n];
+                colHeat[c] += freq[n];
+            }
+            const maxRow = Math.max(...rowHeat, 1);
+            const maxCol = Math.max(...colHeat, 1);
+            for (let n = 1; n <= maxNum; n++) {
+                const { r, c } = gridCoords(n);
+                const heat2D = (rowHeat[r] / maxRow) * 0.5 + (colHeat[c] / maxCol) * 0.5;
+                const reversionBoost = Math.min(1.5, gap[n] / 6);
+                spatial2DRaw[n] = heat2D * 0.7 + reversionBoost * 0.3;
+            }
+
+            // 5. Bayes + Extra Trees + k-NN podobieństwa map (waga 25%)
+            const bayesEtKnnRaw = new Array(maxNum + 1).fill(0);
+            const lastSet = new Set(last1);
+            const simScores = chrono.slice(0, -1).map((d, idx) => {
+                const overlap = d.numbers.filter(x => lastSet.has(x)).length;
+                return { nextDraw: chrono[idx + 1], overlap };
+            }).sort((a, b) => b.overlap - a.overlap).slice(0, 6);
+
+            const knnBoost = new Array(maxNum + 1).fill(0);
+            simScores.forEach((item, rankIdx) => {
+                const w = (item.overlap + 1) / (rankIdx + 1);
+                for (const num of item.nextDraw.numbers) knnBoost[num] += w;
+            });
+            const maxKnn = Math.max(...knnBoost, 1);
+
+            for (let n = 1; n <= maxNum; n++) {
+                const posterior = (freq[n] + 3 * (20 / 80)) / (nDraws + 3);
+                const etProxy = (freq[n] / Math.max(...freq, 1)) * 0.6 + (n / 80) * 0.4;
+                bayesEtKnnRaw[n] = posterior * 0.4 + etProxy * 0.3 + (knnBoost[n] / maxKnn) * 0.3;
+            }
+
+            // Łączna normalizacja Bordy i suma wag AI w jedną logiczną całość
+            const bMlp = getBordaData(mlpRaw, maxNum);
+            const bMarkov = getBordaData(markovSpatialRaw, maxNum);
+            const bSpatial = getBordaData(spatial2DRaw, maxNum);
+            const bBayes = getBordaData(bayesEtKnnRaw, maxNum);
+
+            const candidates = [];
+            for (let n = 1; n <= maxNum; n++) {
+                const mlpW = bMlp.points[n] * 0.30;
+                const markovW = bMarkov.points[n] * 0.25;
+                const spatialW = bSpatial.points[n] * 0.20;
+                const bayesW = bBayes.points[n] * 0.25;
+                const totalScore = mlpW + markovW + spatialW + bayesW;
+
+                candidates.push({
+                    number: n,
+                    totalScore,
+                    mlpW,
+                    markovW,
+                    spatialW,
+                    bayesW,
+                    hits: freq[n],
+                    gap: gap[n]
+                });
+            }
+
+            candidates.sort((a, b) => b.totalScore - a.totalScore || a.number - b.number);
+            const top6 = candidates.slice(0, 6).map(c => c.number).sort((a, b) => a - b);
+
+            return { candidates, top6, nDraws };
+        }
+
+        function renderMapAnalyzerTab() {
+            const { candidates, top6, nDraws } = runIndependentMapAiEngine(STATE.mapDraws);
+            const top6Set = new Set(top6);
+
+            document.getElementById('navMapDrawsBadge').textContent = `${nDraws} map`;
+            document.getElementById('mapDrawsCountBadge').textContent = `${nDraws} wpisów mapy`;
+            document.getElementById('mapSourceStatusText').textContent =
+                `${STATE.mapSourceLabel} • Przeanalizowano ${nDraws} wpisów mapy (1–80) niezależnie od pozostałych zakładek.`;
+
+            const now = new Date();
+            document.getElementById('mapLastRefreshBadge').textContent = now.toTimeString().slice(0, 8);
+
+            // 6 najbardziej prawdopodobnych liczb
+            const ballsContainer = document.getElementById('mapTop6BallsContainer');
+            ballsContainer.innerHTML = '';
+            top6.forEach((num, idx) => {
+                const item = candidates.find(c => c.number === num);
+                const pct = Math.min(99, Math.round((item.totalScore / 80) * 100));
+                const card = document.createElement('div');
+                card.className = 'bg-navy-950/90 border border-gold-500/35 rounded-2xl p-4 flex flex-col items-center justify-center';
+                card.innerHTML = `
+                    <span class="text-[10px] font-mono uppercase text-slate-400 mb-2">Typ AI #${idx + 1}</span>
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full lotto-ball-gold animate-glow flex items-center justify-center text-2xl sm:text-3xl font-extrabold mb-3">${item.number}</div>
+                    <div class="w-full text-center">
+                        <div class="text-xs font-mono font-bold text-gold-400">${item.totalScore.toFixed(2)} pkt AI</div>
+                        <div class="w-full bg-navy-800 h-1.5 rounded-full mt-1.5 overflow-hidden">
+                            <div class="bg-gradient-to-r from-gold-600 to-gold-400 h-full rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                        <span class="text-[10px] font-mono text-slate-400 mt-1.5 block">Wystąpienia na mapie: ${item.hits}/${nDraws}</span>
+                    </div>
+                `;
+                ballsContainer.appendChild(card);
+            });
+
+            // 4 karty podsumowujące zsumowane modele AI
+            const summaryGrid = document.getElementById('mapAiModelsSummary');
+            summaryGrid.innerHTML = `
+                <div class="bg-navy-950/75 p-3 rounded-xl border border-white/5">
+                    <div class="flex items-center justify-between text-gold-400 font-semibold mb-1">
+                        <span><i class="fa-solid fa-brain mr-1"></i> Sieć Neuronowa MLP</span>
+                        <span class="font-mono">30%</span>
+                    </div>
+                    <p class="text-slate-400 text-[11px]">Uczy się przejść między kolejnymi stanami mapy liczbowej.</p>
+                </div>
+                <div class="bg-navy-950/75 p-3 rounded-xl border border-white/5">
+                    <div class="flex items-center justify-between text-sky-400 font-semibold mb-1">
+                        <span><i class="fa-solid fa-route mr-1"></i> Markow II + Sąsiedztwo</span>
+                        <span class="font-mono">25%</span>
+                    </div>
+                    <p class="text-slate-400 text-[11px]">Łączy macierz przejść z bliskością liczb w siatce mapy 10×8.</p>
+                </div>
+                <div class="bg-navy-950/75 p-3 rounded-xl border border-white/5">
+                    <div class="flex items-center justify-between text-emerald-400 font-semibold mb-1">
+                        <span><i class="fa-solid fa-border-all mr-1"></i> Analiza Przestrzenna 2D</span>
+                        <span class="font-mono">20%</span>
+                    </div>
+                    <p class="text-slate-400 text-[11px]">Ocenia gęstość wierszy/kolumn mapy oraz powrót po przerwie.</p>
+                </div>
+                <div class="bg-navy-950/75 p-3 rounded-xl border border-white/5">
+                    <div class="flex items-center justify-between text-purple-400 font-semibold mb-1">
+                        <span><i class="fa-solid fa-code-branch mr-1"></i> Bayes + Extra Trees + k-NN</span>
+                        <span class="font-mono">25%</span>
+                    </div>
+                    <p class="text-slate-400 text-[11px]">Szuka najbardziej zbliżonych układów mapy i sumuje wagi.</p>
+                </div>
+            `;
+
+            // Siatka 1-80
+            const grid80 = document.getElementById('mapSpatialGrid80');
+            grid80.innerHTML = '';
+            const sortedByNum = [...candidates].sort((a, b) => a.number - b.number);
+            const maxScore = Math.max(...sortedByNum.map(x => x.totalScore), 1);
+            const minScore = Math.min(...sortedByNum.map(x => x.totalScore));
+
+            sortedByNum.forEach(item => {
+                const ratio = (item.totalScore - minScore) / (maxScore - minScore || 1);
+                let cls = 'bg-navy-900/90 text-slate-300 border-white/10';
+                if (ratio > 0.72) cls = 'bg-amber-600/35 text-amber-200 border-amber-500/45';
+                else if (ratio < 0.28) cls = 'bg-blue-950/80 text-blue-300 border-blue-700/40';
+                const isTop = top6Set.has(item.number);
+                const topCls = isTop ? 'ring-2 ring-gold-400 bg-gold-500/25 text-gold-300 font-extrabold scale-105 z-10' : '';
+
+                const cell = document.createElement('div');
+                cell.className = `aspect-square rounded-lg border flex flex-col items-center justify-center ${cls} ${topCls}`;
+                cell.innerHTML = `<span class="text-xs sm:text-sm font-bold leading-none">${item.number}</span><span class="text-[9px] font-mono opacity-80 mt-0.5">${item.totalScore.toFixed(1)}</span>`;
+                grid80.appendChild(cell);
+            });
+
+            // Tabela Top 12
+            const tbody = document.getElementById('mapAiTableBody');
+            tbody.innerHTML = '';
+            candidates.slice(0, 12).forEach((item, idx) => {
+                const isTop = idx < 6;
+                const tr = document.createElement('tr');
+                tr.className = isTop ? 'bg-gold-500/5' : '';
+                tr.innerHTML = `
+                    <td class="py-2.5 px-3 font-mono text-xs ${isTop ? 'text-gold-400 font-bold' : 'text-slate-400'}">#${idx + 1}</td>
+                    <td class="py-2.5 px-3"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-extrabold ${isTop ? 'lotto-ball-small-gold' : 'lotto-ball-small text-white'}">${item.number}</span></td>
+                    <td class="py-2.5 px-3 font-mono font-bold text-gold-400">${item.totalScore.toFixed(2)}</td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-amber-200">${item.mlpW.toFixed(2)}</td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-sky-300">${item.markovW.toFixed(2)}</td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-emerald-300">${item.spatialW.toFixed(2)}</td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-purple-300">${item.bayesW.toFixed(2)}</td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-slate-300">${item.hits} / ${nDraws}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function refreshMapAnalyzer(manualClick = false) {
+            const icon = document.getElementById('mapSyncIcon');
+            if (manualClick && icon) icon.classList.add('fa-spin');
+
+            try {
+                const res = await fetch(`./mapa_multipasko.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    const normalized = normalizeMapDrawArray(Array.isArray(data) ? data : []);
+                    if (normalized.length) {
+                        STATE.mapDraws = normalized;
+                        STATE.mapSourceLabel = 'Plik mapa_multipasko.json (multipasko.pl/mapy/multi-lotek/)';
+                        saveMapDrawsToStorage(normalized);
+                    }
+                }
+            } catch (_) {}
+
+            renderMapAnalyzerTab();
+            if (icon) icon.classList.remove('fa-spin');
+            if (manualClick) showToast('Analizator mapy AI został przeliczony na świeżych danych.', 'success');
+        }
+
+        function applyPastedMapData() {
+            const raw = document.getElementById('mapRawPasteInput')?.value || '';
+            const parsed = parseRawMapText(raw);
+            if (!parsed.length) {
+                return showToast('Nie wykryto poprawnych liczb (1–80) w wklejonym tekście mapy.', 'error');
+            }
+            const merged = normalizeMapDrawArray([...parsed, ...STATE.mapDraws]);
+            STATE.mapDraws = merged;
+            STATE.mapSourceLabel = 'Wklejone dane mapy z multipasko.pl/mapy/multi-lotek/';
+            saveMapDrawsToStorage(merged);
+            document.getElementById('mapRawPasteInput').value = '';
+            renderMapAnalyzerTab();
+            showToast(`Zaktualizowano mapę (${merged.length} wpisów) i wyznaczono Top 6 AI.`, 'success');
+        }
+
+        function handleMapFileUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const text = String(e.target?.result || '');
+                let parsed = [];
+                try {
+                    const json = JSON.parse(text);
+                    if (Array.isArray(json)) parsed = normalizeMapDrawArray(json);
+                } catch (_) {
+                    parsed = parseRawMapText(text);
+                }
+                if (!parsed.length) return showToast('Nie udało się odczytać danych mapy z pliku.', 'error');
+                STATE.mapDraws = parsed;
+                STATE.mapSourceLabel = `Plik mapy: ${file.name}`;
+                saveMapDrawsToStorage(parsed);
+                renderMapAnalyzerTab();
+                showToast(`Załadowano ${parsed.length} wpisów mapy do niezależnego analizatora AI.`, 'success');
+            };
+            reader.readAsText(file, 'utf-8');
+        }
+
+        function resetMapAnalyzerSample() {
+            STATE.mapDraws = normalizeMapDrawArray(DEFAULT_MAP_DRAWS);
+            STATE.mapSourceLabel = 'Domyślny zestaw mapy Multi Multi (multipasko.pl/mapy/multi-lotek/)';
+            saveMapDrawsToStorage(STATE.mapDraws);
+            renderMapAnalyzerTab();
+            showToast('Przywrócono domyślne dane mapy.', 'info');
+        }
+
+        function toggleMapAutoRefresh() {
+            STATE.mapAutoRefresh = !STATE.mapAutoRefresh;
+            const label = document.getElementById('mapAutoRefreshLabel');
+            if (label) {
+                label.textContent = STATE.mapAutoRefresh ? 'Auto-odświeżanie: ON (5m)' : 'Auto-odświeżanie: OFF';
+            }
+            if (STATE.mapTimerId) {
+                clearInterval(STATE.mapTimerId);
+                STATE.mapTimerId = null;
+            }
+            if (STATE.mapAutoRefresh) {
+                STATE.mapTimerId = setInterval(() => refreshMapAnalyzer(false), 5 * 60 * 1000);
+            }
+        }
+
+        /* ==================== POZOSTAŁE FUNKCJE APLIKACJI ==================== */
         function getScopeLabel(scopeMode) {
             return SCOPE_LABELS[scopeMode] || `Ostatnie ${scopeMode} dni`;
         }
@@ -1578,7 +2105,7 @@
             document.getElementById('hitsTotalMatched').textContent = `${totalMatched} / ${evaluatedCount * 6}`;
             document.getElementById('hitsHitRatePct').textContent = `${pct.toFixed(1)}%`;
             document.getElementById('hitsAvgPerDraw').textContent = `${avgHits.toFixed(2)} / 6`;
-            document.getElementById('hitsExpectedRandom').textContent = expRand.toFixed(2);
+            document.getElementById('hitsExpectedRandomVal').textContent = expRand.toFixed(2);
             document.getElementById('hitsBestDrawScore').textContent = `${bestScore} / 6`;
             document.getElementById('hitsBestDrawDate').textContent = evaluatedCount ? bestLabel : '--';
             document.getElementById('navHitsBadge').textContent = evaluatedCount ? `${avgHits.toFixed(2)}/6` : `${evaluatedCount}`;
@@ -1753,12 +2280,13 @@
         }
 
         function switchTab(tabName) {
-            ['dashboard', 'models180', 'hits', 'data'].forEach(t => {
+            ['dashboard', 'models180', 'mapy', 'hits', 'data'].forEach(t => {
                 document.getElementById(`view-${t}`).classList.add('hidden');
                 document.getElementById(`tab-${t}`).className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900/90 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition';
             });
             document.getElementById(`view-${tabName}`).classList.remove('hidden');
             document.getElementById(`tab-${tabName}`).className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-gold-500 text-navy-950 flex items-center gap-2 transition';
+            if (tabName === 'mapy') renderMapAnalyzerTab();
             syncStickyHeaderOffset();
         }
 
@@ -1788,6 +2316,8 @@
             if (STATE.gameType !== 'MULTI') return;
             const icon = document.getElementById('syncIcon');
             if (manualClick && icon) icon.classList.add('fa-spin');
+
+            refreshMapAnalyzer(false);
 
             const candidates = [
                 { url: `./wyniki_lotto_pelna_baza.json?t=${Date.now()}`, label: 'Pełne Archiwum Multipasko (wyniki_lotto_pelna_baza.json)' },
@@ -1823,6 +2353,10 @@
             initFestiveEffects();
             syncStickyHeaderOffset();
             document.getElementById('manualDate').value = new Date().toISOString().split('T')[0];
+            renderMapAnalyzerTab();
+            if (STATE.mapAutoRefresh) {
+                STATE.mapTimerId = setInterval(() => refreshMapAnalyzer(false), 5 * 60 * 1000);
+            }
             syncAllSectionsFromRepo(false);
         });
     </script>
