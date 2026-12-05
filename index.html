@@ -40,18 +40,93 @@
             background-color: #060B19;
             color: #F8FAFC;
             background-image: 
-                radial-gradient(at 0% 0%, rgba(234, 179, 8, 0.07) 0px, transparent 50%),
-                radial-gradient(at 100% 0%, rgba(28, 37, 65, 0.5) 0px, transparent 50%);
+                radial-gradient(at 10% 0%, rgba(234, 179, 8, 0.11) 0px, transparent 48%),
+                radial-gradient(at 90% 5%, rgba(16, 185, 129, 0.08) 0px, transparent 46%),
+                radial-gradient(at 50% 0%, rgba(28, 37, 65, 0.65) 0px, transparent 60%);
+            overflow-x: hidden;
         }
+
+        /* Warstwa padającego śniegu */
+        #snowLayer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 30;
+            overflow: hidden;
+            transition: opacity 0.35s ease;
+        }
+        #snowLayer.snow-hidden {
+            opacity: 0;
+        }
+        .snowflake {
+            position: absolute;
+            top: -12px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 30% 30%, #FFFFFF, #E0F2FE 70%, rgba(255,255,255,0.2));
+            box-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
+            animation-name: snowfall, snowsway;
+            animation-timing-function: linear, ease-in-out;
+            animation-iteration-count: infinite, infinite;
+            animation-direction: normal, alternate;
+        }
+        @keyframes snowfall {
+            0% { transform: translateY(-16px); }
+            100% { transform: translateY(105vh); }
+        }
+        @keyframes snowsway {
+            0% { margin-left: -14px; }
+            100% { margin-left: 14px; }
+        }
+
+        /* Świąteczna girlanda lampek pod nagłówkiem */
+        .holiday-lights {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 2px 12px 6px;
+            pointer-events: none;
+            user-select: none;
+        }
+        .holiday-bulb {
+            width: 7px;
+            height: 10px;
+            border-radius: 50% 50% 45% 45%;
+            position: relative;
+            animation: bulbTwinkle 2.4s infinite ease-in-out;
+        }
+        .holiday-bulb::before {
+            content: "";
+            position: absolute;
+            top: -3px;
+            left: 1.5px;
+            width: 4px;
+            height: 3px;
+            background: #334155;
+            border-radius: 1px;
+        }
+        .bulb-gold { background: #FACC15; box-shadow: 0 0 10px rgba(250, 204, 21, 0.8); animation-delay: 0s; }
+        .bulb-red { background: #FB7185; box-shadow: 0 0 10px rgba(251, 113, 133, 0.75); animation-delay: 0.45s; }
+        .bulb-green { background: #34D399; box-shadow: 0 0 10px rgba(52, 211, 153, 0.75); animation-delay: 0.9s; }
+        .bulb-ice { background: #7DD3FC; box-shadow: 0 0 10px rgba(125, 211, 252, 0.75); animation-delay: 1.35s; }
+
+        @keyframes bulbTwinkle {
+            0%, 100% { opacity: 0.45; transform: scale(0.92); }
+            50% { opacity: 1; transform: scale(1.12); }
+        }
+
         .glass-card {
-            background: rgba(11, 19, 43, 0.85);
+            background: rgba(11, 19, 43, 0.86);
             backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+        .holiday-hero-card {
+            border-color: rgba(250, 204, 21, 0.32);
+            box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.75), 0 0 28px rgba(234, 179, 8, 0.08);
         }
         .lotto-ball-gold {
             background: radial-gradient(circle at 30% 30%, #FEF08A, #EAB308 60%, #854D0E 100%);
-            box-shadow: 0 8px 20px rgba(234, 179, 8, 0.35), inset 0 -3px 6px rgba(0,0,0,0.4);
+            box-shadow: 0 8px 22px rgba(234, 179, 8, 0.38), 0 0 14px rgba(254, 240, 138, 0.25), inset 0 -3px 6px rgba(0,0,0,0.4);
             color: #060B19;
             text-shadow: 0 1px 1px rgba(255,255,255,0.4);
         }
@@ -75,28 +150,41 @@
         ::-webkit-scrollbar-thumb { background: #1C2541; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #EAB308; }
         @keyframes pulse-glow {
-            0%, 100% { box-shadow: 0 0 15px rgba(234, 179, 8, 0.25); }
-            50% { box-shadow: 0 0 28px rgba(234, 179, 8, 0.55); }
+            0%, 100% { box-shadow: 0 0 15px rgba(234, 179, 8, 0.28), 0 0 6px rgba(125, 211, 252, 0.12); }
+            50% { box-shadow: 0 0 28px rgba(234, 179, 8, 0.6), 0 0 14px rgba(254, 240, 138, 0.35); }
         }
         .animate-glow { animation: pulse-glow 3s infinite; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .snowflake, .holiday-bulb, .animate-glow {
+                animation: none !important;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-gold-500 selection:text-navy-950">
+
+    <!-- Animowane tło ze spadającymi płatkami śniegu -->
+    <div id="snowLayer" aria-hidden="true"></div>
 
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
     <!-- Header -->
     <header class="border-b border-white/10 bg-navy-950/90 sticky top-0 z-40 backdrop-blur-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2 flex flex-col md:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl lotto-ball-gold flex items-center justify-center font-extrabold text-xl tracking-tighter">
+                <div class="w-11 h-11 rounded-xl lotto-ball-gold flex items-center justify-center font-extrabold text-xl tracking-tighter relative">
                     AI
+                    <i class="fa-solid fa-snowflake text-[10px] text-sky-900 absolute -top-1 -right-1 bg-sky-200 rounded-full p-0.5"></i>
                 </div>
                 <div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
                         <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
                             Lotto<span class="text-gold-400">AI</span> Analytics
                         </h1>
+                        <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-rose-500/15 text-rose-200 border border-rose-400/30 rounded-full flex items-center gap-1">
+                            <i class="fa-solid fa-holly-berry text-emerald-400"></i> Edycja Świąteczna
+                        </span>
                         <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full flex items-center gap-1.5">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
                             Auto-Sync Live
@@ -116,16 +204,43 @@
                     </button>
                 </div>
 
+                <button id="btnToggleSnow" onclick="toggleSnow()" title="Włącz lub wyłącz opady śniegu" class="px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 border border-sky-400/30 text-sky-300 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+                    <i class="fa-regular fa-snowflake"></i>
+                    <span id="snowLabel">Śnieg: ON</span>
+                </button>
+
                 <button onclick="syncAllSectionsFromRepo(true)" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-gold-500/40 text-gold-400 text-xs font-semibold flex items-center gap-2 transition active:scale-95">
                     <i id="syncIcon" class="fa-solid fa-rotate"></i>
                     <span>Odśwież Wszystkie Sekcje</span>
                 </button>
             </div>
         </div>
+
+        <!-- Świąteczny sznur lampek -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="holiday-lights" aria-hidden="true">
+                <span class="holiday-bulb bulb-gold"></span>
+                <span class="holiday-bulb bulb-red"></span>
+                <span class="holiday-bulb bulb-green"></span>
+                <span class="holiday-bulb bulb-ice"></span>
+                <span class="holiday-bulb bulb-gold"></span>
+                <span class="holiday-bulb bulb-red"></span>
+                <span class="holiday-bulb bulb-green"></span>
+                <span class="holiday-bulb bulb-ice"></span>
+                <span class="holiday-bulb bulb-gold"></span>
+                <span class="holiday-bulb bulb-red"></span>
+                <span class="holiday-bulb bulb-green"></span>
+                <span class="holiday-bulb bulb-ice"></span>
+                <span class="holiday-bulb bulb-gold"></span>
+                <span class="holiday-bulb bulb-red"></span>
+                <span class="holiday-bulb bulb-green"></span>
+                <span class="holiday-bulb bulb-ice"></span>
+            </div>
+        </div>
     </header>
 
     <!-- Main Container -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 relative z-10">
 
         <!-- Navigation Tabs (Menu Główne) -->
         <div class="flex flex-wrap gap-2 border-b border-white/10 pb-3">
@@ -187,15 +302,15 @@
             </div>
 
             <!-- MAIN HERO: Wytypowana Szóstka -->
-            <div class="glass-card rounded-2xl p-6 sm:p-8 border-gold-500/30 relative overflow-hidden">
+            <div class="glass-card holiday-hero-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
                 <div class="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
-                    <i class="fa-solid fa-microchip text-8xl text-gold-400"></i>
+                    <i class="fa-solid fa-snowflake text-8xl text-sky-300"></i>
                 </div>
 
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-6">
                     <div>
                         <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-gold-400 mb-1">
-                            <i class="fa-solid fa-trophy"></i> Konsensus Rady Modeli (Metoda Bordy • Stałe Wagi AI)
+                            <i class="fa-solid fa-star"></i> Konsensus Rady Modeli (Metoda Bordy • Stałe Wagi AI)
                         </span>
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
                             Wytypowana Najbardziej Prawdopodobna Szóstka
@@ -317,9 +432,9 @@
         <div id="view-models180" class="hidden space-y-6">
 
             <!-- MAIN HERO: Konsensus Rady Modeli II (180 dni) -->
-            <div class="glass-card rounded-2xl p-6 sm:p-8 border-gold-500/30 relative overflow-hidden">
+            <div class="glass-card holiday-hero-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
                 <div class="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
-                    <i class="fa-solid fa-layer-group text-8xl text-gold-400"></i>
+                    <i class="fa-solid fa-snowflake text-8xl text-gold-300"></i>
                 </div>
 
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-6">
@@ -539,15 +654,15 @@
 
     </main>
 
-    <footer class="border-t border-white/10 bg-navy-950/90 mt-10 py-6">
+    <footer class="border-t border-white/10 bg-navy-950/90 mt-10 py-6 relative z-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
             <div class="flex items-center gap-2">
-                <i class="fa-solid fa-scale-balanced text-gold-400"></i>
+                <i class="fa-solid fa-snowflake text-sky-300"></i>
                 <span>
                     <strong>Nota statystyczna:</strong> Gry liczbowe mają charakter losowy i każde losowanie jest zdarzeniem niezależnym. Silnik służy wyłącznie do analizy statystycznej i edukacyjnej.
                 </span>
             </div>
-            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine v3.3 • Rada Modeli II (180d)</span>
+            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine v3.4 • Holiday Edition</span>
         </div>
     </footer>
 
@@ -564,13 +679,54 @@
             lastResults: [],
             currentTop6: [],
             nextTargetDraw: null,
-            lastDataSignature: ''
+            lastDataSignature: '',
+            snowEnabled: true
         };
 
         const GAME_CONFIG = {
             MULTI: { name: 'Multi Multi', maxNum: 80, drawSize: 20, pickSize: 6 },
             LOTTO: { name: 'Lotto / Lotto Plus', maxNum: 49, drawSize: 6, pickSize: 6 }
         };
+
+        function initSnowfall() {
+            const snowLayer = document.getElementById('snowLayer');
+            if (!snowLayer) return;
+            snowLayer.innerHTML = '';
+
+            const flakeCount = 46;
+            const rng = createSeededRandom(20261205);
+
+            for (let i = 0; i < flakeCount; i++) {
+                const flake = document.createElement('span');
+                flake.className = 'snowflake';
+                const size = (2.5 + rng() * 4.5).toFixed(1);
+                const leftPct = (rng() * 100).toFixed(2);
+                const fallDur = (8 + rng() * 11).toFixed(2);
+                const swayDur = (2.8 + rng() * 3.4).toFixed(2);
+                const fallDelay = (-rng() * 15).toFixed(2);
+                const opacity = (0.35 + rng() * 0.55).toFixed(2);
+
+                flake.style.width = `${size}px`;
+                flake.style.height = `${size}px`;
+                flake.style.left = `${leftPct}%`;
+                flake.style.opacity = opacity;
+                flake.style.animationDuration = `${fallDur}s, ${swayDur}s`;
+                flake.style.animationDelay = `${fallDelay}s, ${fallDelay}s`;
+                snowLayer.appendChild(flake);
+            }
+        }
+
+        function toggleSnow() {
+            STATE.snowEnabled = !STATE.snowEnabled;
+            const snowLayer = document.getElementById('snowLayer');
+            const label = document.getElementById('snowLabel');
+            if (snowLayer) {
+                snowLayer.classList.toggle('snow-hidden', !STATE.snowEnabled);
+            }
+            if (label) {
+                label.textContent = STATE.snowEnabled ? 'Śnieg: ON' : 'Śnieg: OFF';
+            }
+        }
 
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
@@ -582,7 +738,7 @@
             };
             const icons = {
                 success: 'fa-circle-check text-emerald-400',
-                info: 'fa-circle-info text-gold-400',
+                info: 'fa-snowflake text-sky-300',
                 error: 'fa-triangle-exclamation text-rose-400'
             };
 
@@ -625,9 +781,6 @@
             return d.toISOString().split('T')[0];
         }
 
-        /**
-         * WYZNACZA NAJBLIŻSZE KOLEJNE LOSOWANIE PO OSTATNIM OPUBLIKOWANYM WYNIKU
-         */
         function computeNextUpcomingDraw(publishedDraws, sessionFilter = 'ALL') {
             if (!publishedDraws || publishedDraws.length === 0) {
                 const today = new Date().toISOString().split('T')[0];
@@ -656,9 +809,6 @@
             }
         }
 
-        /**
-         * POBIERA ZBIÓR LOSOWAŃ Z OSTATNICH 180 DNI (lub do 360 losowań przy 14:00 i 22:00)
-         */
         function getLast180DaysDraws(publishedDraws, sessionFilter = 'ALL') {
             const maxDraws180 = 180 * (sessionFilter === 'ALL' ? 2 : 1);
             let draws180 = publishedDraws.filter(d => {
@@ -672,14 +822,6 @@
             return draws180;
         }
 
-        /**
-         * NOWY SILNIK RADY MODELI II (180 DNI):
-         * 1. Bayes częstościowy
-         * 2. Extra Trees multi-output
-         * 3. Dni analogowe (k-NN)
-         * 4. Model kształtu
-         * Każdy model wyznacza swoją Top 6 liczb oraz punkty Bordy.
-         */
         function calculateModels180Ensemble(draws180, maxNum, drawSize) {
             const chronoDraws = [...draws180].reverse();
             const nDraws = draws180.length;
@@ -699,7 +841,6 @@
 
             const recentLastSet = new Set(chronoDraws[chronoDraws.length - 1].numbers);
 
-            // 1. BAYES CZĘSTOŚCIOWY (Beta-Binomial posterior + korekta na ostatnie losowanie)
             const priorStrength = 12;
             const priorProb = drawSize / maxNum;
             const bayesScores = new Array(maxNum + 1).fill(0);
@@ -709,12 +850,10 @@
                 bayesScores[n] = posteriorMean * recencyFactor;
             }
 
-            // 2. EXTRA TREES MULTI-OUTPUT (losowe podziały progów na cechach historii 180d)
             const rngET = createSeededRandom(seed ^ 0x517CC1B7);
             const numTrees = 28;
             const etScores = new Array(maxNum + 1).fill(0);
 
-            // Cechy kandydata n: [częstość znormalizowana, pilność wg odstępu, pozycja na osi liczb, czy padł ostatnio]
             const features = new Array(maxNum + 1);
             const maxFreq = Math.max(...freqCounts, 1);
             for (let n = 1; n <= maxNum; n++) {
@@ -726,7 +865,6 @@
                 ];
             }
 
-            // Cele multi-output: średnia trafień z 2 części okna 180d + premia za stabilność
             const halfIdx = Math.max(1, Math.floor(draws180.length / 2));
             const firstHalfFreq = new Array(maxNum + 1).fill(0);
             const secondHalfFreq = new Array(maxNum + 1).fill(0);
@@ -767,7 +905,6 @@
                 }
             }
 
-            // 3. DNI ANALOGOWE (k-NN po podobieństwie wektorowym w oknie 180 dni)
             const knnScores = new Array(maxNum + 1).fill(0);
             const vecs = chronoDraws.map(d => {
                 const v = new Float32Array(maxNum + 1);
@@ -800,7 +937,6 @@
                 }
             });
 
-            // 4. MODEL KSZTAŁTU (dopasowanie struktury parzystości, dekad/przedziałów i rozpiętości w 180d)
             const shapeScores = new Array(maxNum + 1).fill(0);
             const numBuckets = 4;
             const bucketSize = Math.ceil(maxNum / numBuckets);
@@ -831,13 +967,11 @@
                 shapeScores[n] = (parityAffinity * 0.55) + (bucketAffinity * 0.45);
             }
 
-            // Punkty Bordy dla każdego z 4 modeli
             const rankBayes = getBordaPoints(bayesScores, maxNum);
             const rankET = getBordaPoints(etScores, maxNum);
             const rankKNN = getBordaPoints(knnScores, maxNum);
             const rankShape = getBordaPoints(shapeScores, maxNum);
 
-            // Indywidualne Top 6 każdego modelu
             const pickTop6FromPoints = (ptsArr) => {
                 const arr = [];
                 for (let n = 1; n <= maxNum; n++) arr.push({ n, pts: ptsArr[n] });
@@ -914,9 +1048,6 @@
             };
         }
 
-        /**
-         * RENDEROWANIE ZAKŁADKI: RADA MODELI II (180 DNI)
-         */
         function renderModels180Tab(publishedDraws) {
             const cfg = GAME_CONFIG[STATE.gameType];
             const maxNum = cfg.maxNum;
@@ -936,7 +1067,6 @@
             const top6 = ensemble.top6;
             const top6Set = new Set(top6);
 
-            // 6 złotych kul konsensusu 180d
             const ballsContainer = document.getElementById('m180PredictedBallsContainer');
             ballsContainer.innerHTML = '';
 
@@ -961,7 +1091,6 @@
                 ballsContainer.appendChild(card);
             });
 
-            // 4 karty modeli — każdy wybiera swoją szóstkę liczb
             const modelsGrid = document.getElementById('m180IndividualModelsGrid');
             modelsGrid.innerHTML = '';
 
@@ -994,7 +1123,6 @@
                 modelsGrid.appendChild(card);
             });
 
-            // Mapa ciepła 180d
             const heatmapGrid = document.getElementById('m180HeatmapGrid');
             heatmapGrid.innerHTML = '';
             const byNumber = [...ensemble.results].sort((a, b) => a.number - b.number);
@@ -1020,7 +1148,6 @@
                 heatmapGrid.appendChild(cell);
             });
 
-            // Tabela Top 12 (180d)
             const tbody = document.getElementById('m180BordaTableBody');
             tbody.innerHTML = '';
             ensemble.results.slice(0, 12).forEach((item, idx) => {
@@ -1100,9 +1227,6 @@
             });
         }
 
-        /**
-         * UJEDNOLICONA FUNKCJA OBLICZAJĄCA RANKING BORDY (MLP + MARKOW + CZĘSTOŚĆ + PARY)
-         */
         function calculateUnifiedEnsemble(filteredDraws, maxNum, drawSize, useFullMLP = true) {
             const chronoDraws = [...filteredDraws].reverse();
             const seed = computeDatasetSeed(chronoDraws);
@@ -1209,9 +1333,6 @@
             return combinedResults;
         }
 
-        /**
-         * CENTRALNA FUNKCJA AKTUALIZUJĄCA WSZYSTKIE SEKCJE JEDNOCZEŚNIE
-         */
         function recalculateAllSections() {
             const cfg = GAME_CONFIG[STATE.gameType];
             const maxNum = cfg.maxNum;
@@ -1935,6 +2056,7 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            initSnowfall();
             document.getElementById('manualDate').value = new Date().toISOString().split('T')[0];
             updateDaysLabel(180);
             syncAllSectionsFromRepo(false, false);
