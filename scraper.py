@@ -3,15 +3,15 @@ import os
 import re
 import time
 from datetime import datetime, timezone, timedelta
+from urllib.parse import urljoin
 import requests
 from bs4 import BeautifulSoup
 
 BASE_URL = "https://www.multipasko.pl/wyniki-lotto/multi-lotek/"
 DATA_FILE = "wyniki_lotto_30dni.json"
-MAX_PAGES_BACKFILL = 30
-MAX_PAGES_INCREMENTAL = 3
+MAX_ARCHIVE_PAGES = 6
 MAX_DRAWS = 360
-TARGET_BACKFILL_DRAWS = 300
+TARGET_BACKFILL_DRAWS = 320
 
 
 def wczytaj_istniejaca_baze():
@@ -63,7 +63,7 @@ def parsuj_strone(html_text, dzis_str, teraz_godz):
             if 1 <= int(n) <= 80
         ]
 
-        if len(nums) >= 10:
+        if len(nums) >= 15:
             if len(nums) >= 38:
                 surowe_wpisy.append({
                     "date": ostatnia_znana_data,
@@ -107,6 +107,43 @@ def parsuj_strone(html_text, dzis_str, teraz_godz):
     return wyniki_strony
 
 
+def wyciagnij_urle_archiwum(html_text):
+    soup = BeautifulSoup(html_text, "html.parser")
+    znalezione = []
+    widziane = set()
+    numery_id = []
+
+    for a in soup.select("a[href]"):
+        href = a.get("href", "").strip()
+        if "/wyniki-lotto/multi-lotek/" not in href:
+            continue
+        full_url = urljoin(BASE_URL, href)
+        m = re.search(r"/wyniki-lotto/multi-lotek/(?:[^/]+/)?(\d+)/?$", full_url)
+        if m:
+            draw_id = int(m.group(1))
+            numery_id.append((draw_id, full_url))
+
+    # Sortuj malejąco od najnowszych paczek archiwalnych
+    numery_id.sort(key=lambda x: x[0], reverse=True)
+    for _, u in numery_id:
+        if u not in widziane:
+            widziane.add(u)
+            znalezione.append(u)
+
+    # Jeśli znaleziono ID (np. 17157), dołóż kolejne paczki co -100 w dół jako zapas
+    if numery_id:
+        max_id = numery_id[0][0]
+        for step in range(1, MAX_ARCHIVE_PAGES + 1):
+            candidate_id = max_id - (step * 100)
+            if candidate_id > 0:
+                candidate_url = f"{BASE_URL}niesortowane/{candidate_id}/"
+                if candidate_url not in widziane:
+                    widziane.add(candidate_url)
+                    znalezione.append(candidate_url)
+
+    return znalezione[:MAX_ARCHIVE_PAGES]
+
+
 def pobierz_wyniki_14_22():
     pl_tz = timezone(timedelta(hours=1))
     teraz_pl = datetime.now(pl_tz)
@@ -133,45 +170,52 @@ def pobierz_wyniki_14_22():
             "numbers": sorted(item["numbers"])[:20]
         }
 
-    # Jeśli mamy mało danych historycznych, dociągamy głębiej z archiwum (do 180 dni)
-    need_backfill = len(unikalne) < TARGET_BACKFILL_DRAWS
-    max_pages = MAX_PAGES_BACKFILL if need_backfill else MAX_PAGES_INCREMENTAL
+    print(f"Start: w bazie jest {len(unikalne)} opublikowanych losowań.")
 
-    for page in range(1, max_pages + 1):
-        url = BASE_URL if page == 1 else f"{BASE_URL}?strona={page}"
-        try:
-            resp = requests.get(url, headers=headers, timeout=20)
-            if resp.status_code != 200:
-                break
-
-            wpisy = parsuj_strone(resp.text, dzis_str, teraz_pl.hour)
-            if not wpisy:
-                break
-
-            nowe_na_stronie = 0
-            for item in wpisy:
+    archive_urls = []
+    try:
+        resp_main = requests.get(BASE_URL, headers=headers, timeout=20)
+        if resp_main.status_code == 200:
+            wpisy_main = parsuj_strone(resp_main.text, dzis_str, teraz_pl.hour)
+            nowe_main = 0
+            for item in wpisy_main:
                 klucz = f"{item['date']}_{item['time']}"
                 if klucz not in unikalne:
                     unikalne[klucz] = item
-                    nowe_na_stronie += 1
+                    nowe_main += 1
+            print(f"Strona główna: {len(wpisy_main)} wpisów, +{nowe_main} nowych.")
+            archive_urls = wyciagnij_urle_archiwum(resp_main.text)
+    except Exception as e:
+        print(f"Błąd na stronie głównej: {e}")
 
-            # W trybie przyrostowym (gdy baza ma już dużo historii), jeśli na stronie nie ma nic nowego, kończymy
-            if not need_backfill and page >= 2 and nowe_na_stronie == 0:
-                break
+    if len(unikalne) < TARGET_BACKFILL_DRAWS:
+        for idx, arch_url in enumerate(archive_urls, start=1):
+            try:
+                resp_arch = requests.get(arch_url, headers=headers, timeout=20)
+                if resp_arch.status_code != 200:
+                    print(f"Archiwum #{idx} ({arch_url}): status {resp_arch.status_code}")
+                    continue
 
-            if len(unikalne) >= MAX_DRAWS:
-                break
+                wpisy_arch = parsuj_strone(resp_arch.text, dzis_str, teraz_pl.hour)
+                nowe_arch = 0
+                for item in wpisy_arch:
+                    klucz = f"{item['date']}_{item['time']}"
+                    if klucz not in unikalne:
+                        unikalne[klucz] = item
+                        nowe_arch += 1
 
-            time.sleep(0.5)
-        except Exception as e:
-            print(f"Błąd na stronie {page}: {e}")
-            break
+                print(f"Archiwum #{idx} ({arch_url}): {len(wpisy_arch)} wpisów, +{nowe_arch} nowych (łącznie: {len(unikalne)}).")
+
+                if len(unikalne) >= MAX_DRAWS:
+                    break
+                time.sleep(0.6)
+            except Exception as e:
+                print(f"Błąd pobierania archiwum {arch_url}: {e}")
 
     finalne = list(unikalne.values())
     finalne.sort(key=lambda x: (x["date"], x["time"]), reverse=True)
     finalne = finalne[:MAX_DRAWS]
 
-    # Dopisanie najbliższego nadchodzącego losowania ("Wyniki wkrótce")
     if finalne:
         najnowsze = finalne[0]
         if najnowsze["time"] == "14:00":
