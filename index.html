@@ -274,10 +274,10 @@
         <nav aria-label="Sekcje aplikacji" class="sticky-tabs-bar rounded-2xl p-2 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap gap-2">
                 <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-gold-500 text-navy-950 flex items-center gap-2 transition">
-                    <i class="fa-solid fa-chart-line"></i> Panel Predykcyjny (Pełna Baza)
+                    <i class="fa-solid fa-chart-line"></i> Panel Predykcyjny
                 </button>
                 <button onclick="switchTab('models180')" id="tab-models180" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900/90 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition">
-                    <i class="fa-solid fa-layer-group text-gold-400"></i> Rada Modeli II (1996–2026)
+                    <i class="fa-solid fa-layer-group text-gold-400"></i> Rada Modeli II
                     <span class="ml-1 px-1.5 py-0.5 text-[10px] font-mono rounded bg-amber-500/20 text-gold-300 border border-gold-500/30">4 Modele</span>
                 </button>
                 <button onclick="switchTab('hits')" id="tab-hits" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900/90 text-slate-300 hover:text-white border border-white/10 flex items-center gap-2 transition">
@@ -301,14 +301,16 @@
             <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-center justify-between gap-4">
                 <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full lg:w-auto">
                     <div>
-                        <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold block">Zakres Danych Historycznych</span>
+                        <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold block">Wybrany Okres Dla Wszystkich Algorytmów</span>
                         <div class="flex items-center gap-3 mt-1">
                             <select id="scopeSelect" onchange="onScopeChange(this.value)" class="bg-navy-950 border border-gold-500/40 text-sm font-bold rounded-lg px-3 py-1.5 text-gold-400 focus:outline-none focus:border-gold-400">
-                                <option value="ALL_TIME" selected>Cała baza od 1996 (100% historii)</option>
+                                <option value="ALL_TIME" selected>Pełna baza wyników (od 1996)</option>
                                 <option value="3650">Ostatnie 10 lat (3650 dni)</option>
                                 <option value="1825">Ostatnie 5 lat (1825 dni)</option>
                                 <option value="365">Ostatni 1 rok (365 dni)</option>
                                 <option value="180">Ostatnie 180 dni</option>
+                                <option value="90">Ostatnie 90 dni</option>
+                                <option value="30">Ostatnie 30 dni</option>
                             </select>
                             <span id="daysLabel" class="font-mono text-xs font-bold text-slate-300 bg-navy-950 px-2.5 py-1.5 rounded-lg border border-white/10">--</span>
                         </div>
@@ -327,6 +329,10 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-end">
+                    <div id="periodBadge" class="text-xs font-mono text-amber-300 flex items-center gap-1.5 bg-amber-950/50 border border-amber-500/30 px-3 py-1.5 rounded-lg">
+                        <i class="fa-solid fa-calendar-days text-amber-400"></i>
+                        <span>Okres: <strong>Pełna baza</strong></span>
+                    </div>
                     <div id="backtestBadge" class="text-xs font-mono text-sky-300 flex items-center gap-1.5 bg-sky-950/60 border border-sky-500/30 px-3 py-1.5 rounded-lg">
                         <i class="fa-solid fa-flask-vial text-sky-400"></i>
                         <span>Backtest: <strong>--</strong></span>
@@ -345,14 +351,14 @@
 
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-6">
                     <div>
-                        <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-gold-400 mb-1">
-                            <i class="fa-solid fa-star"></i> Konsensus Rady Modeli (Pełna Historia od 1996 • Metoda Bordy)
+                        <span id="dashboardPeriodTag" class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-gold-400 mb-1">
+                            <i class="fa-solid fa-star"></i> Konsensus Rady Modeli • Okres: Pełna baza wyników
                         </span>
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
                             Wytypowana Najbardziej Prawdopodobna Szóstka
                         </h2>
                         <p id="datasetSummaryText" class="text-xs text-slate-400 mt-1">
-                            Analizowana próba: ładowanie pełnej bazy losowań...
+                            Analizowana próba: ładowanie bazy losowań...
                         </p>
                     </div>
                     <div class="text-left md:text-right bg-navy-950/80 border border-gold-500/25 px-4 py-2.5 rounded-xl">
@@ -369,28 +375,28 @@
                             <span><i class="fa-solid fa-network-wired mr-1"></i> Deterministyczna Sieć MLP</span>
                             <span class="font-mono">Waga: 30%</span>
                         </div>
-                        <p class="text-slate-400 text-[11px]">Uczona na całej historii ze stałym ziarnem wag.</p>
+                        <p class="text-slate-400 text-[11px]">Uczona wyłącznie na losowaniach z wybranego okresu.</p>
                     </div>
                     <div class="bg-navy-950/70 p-3 rounded-xl border border-white/5">
                         <div class="flex items-center justify-between text-sky-400 font-semibold mb-1">
                             <span><i class="fa-solid fa-diagram-project mr-1"></i> Łańcuchy Markowa II rz.</span>
                             <span class="font-mono">Waga: 25%</span>
                         </div>
-                        <p class="text-slate-400 text-[11px]">Macierz przejść zbudowana na całym archiwum.</p>
+                        <p class="text-slate-400 text-[11px]">Macierz przejść liczona na wybranym oknie czasowym.</p>
                     </div>
                     <div class="bg-navy-950/70 p-3 rounded-xl border border-white/5">
                         <div class="flex items-center justify-between text-emerald-400 font-semibold mb-1">
                             <span><i class="fa-solid fa-fire mr-1"></i> Częstość &amp; Mean Reversion</span>
                             <span class="font-mono">Waga: 25%</span>
                         </div>
-                        <p class="text-slate-400 text-[11px]">Łączy długoterminową częstość z aktualną serią nieobecności.</p>
+                        <p class="text-slate-400 text-[11px]">Częstość i nieobecności liczone w granicach wybranego okresu.</p>
                     </div>
                     <div class="bg-navy-950/70 p-3 rounded-xl border border-white/5">
                         <div class="flex items-center justify-between text-purple-400 font-semibold mb-1">
                             <span><i class="fa-solid fa-link mr-1"></i> Korelacja Par (Lift)</span>
                             <span class="font-mono">Waga: 20%</span>
                         </div>
-                        <p class="text-slate-400 text-[11px]">Wykrywa pary liczb współwystępujące częściej niż losowo.</p>
+                        <p class="text-slate-400 text-[11px]">Współwystępowanie par liczone na wybranym okresie.</p>
                     </div>
                 </div>
             </div>
@@ -402,7 +408,7 @@
                             <i class="fa-solid fa-ranking-star text-gold-400"></i>
                             Ranking Top 10 (Punkty Bordy)
                         </h3>
-                        <p class="text-xs text-slate-400 mb-4">Stabilny wynik konsensusu na wybranej bazie historycznej</p>
+                        <p id="bordaChartSubtitle" class="text-xs text-slate-400 mb-4">Wynik konsensusu dla wybranego okresu</p>
                     </div>
                     <div class="relative h-64 w-full">
                         <canvas id="bordaChart"></canvas>
@@ -414,9 +420,9 @@
                         <div>
                             <h3 class="text-base font-bold text-white flex items-center gap-2">
                                 <i class="fa-solid fa-border-all text-gold-400"></i>
-                                Mapa Ciepła Liczb (Pełne Archiwum)
+                                Mapa Ciepła Liczb
                             </h3>
-                            <p class="text-xs text-slate-400">Złota obwódka oznacza liczby wytypowane do finałowej 6-tki</p>
+                            <p id="heatmapSubtitle" class="text-xs text-slate-400">Złota obwódka oznacza liczby wytypowane do finałowej 6-tki</p>
                         </div>
                         <div class="flex items-center gap-2 text-[11px] font-mono">
                             <span class="px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-700/40">Zimne</span>
@@ -434,7 +440,7 @@
                         <i class="fa-solid fa-table-list text-gold-400"></i>
                         Szczegółowa Macierz Głosowania Rady Modeli (Top 12 Kandydatów)
                     </h3>
-                    <p class="text-xs text-slate-400">Punktacja Bordy oraz pozycja (#) w każdym z 4 modeli na całej bazie</p>
+                    <p id="bordaTableSubtitle" class="text-xs text-slate-400">Punktacja Bordy oraz pozycja (#) w każdym z 4 modeli dla wybranego okresu</p>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
@@ -447,7 +453,7 @@
                                 <th class="py-3 px-3">Markow (14/22)</th>
                                 <th class="py-3 px-3">Częstość / Reversion</th>
                                 <th class="py-3 px-3">Korelacja Par</th>
-                                <th class="py-3 px-3">Trafienia w bazie</th>
+                                <th class="py-3 px-3">Trafienia (Okres)</th>
                                 <th class="py-3 px-3">Ostatnio padła</th>
                             </tr>
                         </thead>
@@ -466,11 +472,11 @@
 
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-6">
                     <div>
-                        <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-gold-400 mb-1">
-                            <i class="fa-solid fa-calendar-check"></i> Pełna Historia od 18.03.1996 • Bayes + Extra Trees + k-NN + Kształt
+                        <span id="m180PeriodTag" class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-gold-400 mb-1">
+                            <i class="fa-solid fa-calendar-check"></i> Okres: Pełna baza wyników • Bayes + Extra Trees + k-NN + Kształt
                         </span>
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
-                            Rada Modeli II — Najbardziej Prawdopodobna Szóstka (Cała Baza)
+                            Rada Modeli II — Najbardziej Prawdopodobna Szóstka
                         </h2>
                         <p id="m180SummaryText" class="text-xs text-slate-400 mt-1">Ładowanie bazy...</p>
                     </div>
@@ -489,9 +495,9 @@
                     <div>
                         <h3 class="text-base font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-ranking-star text-gold-400"></i>
-                            Ranking Top 10 (Rada Modeli II • Cała Baza)
+                            Ranking Top 10 (Rada Modeli II)
                         </h3>
-                        <p class="text-xs text-slate-400 mb-4">Łączna punktacja Bordy 4 modeli liczona na pełnym archiwum</p>
+                        <p id="m180ChartSubtitle" class="text-xs text-slate-400 mb-4">Łączna punktacja Bordy 4 modeli dla wybranego okresu</p>
                     </div>
                     <div class="relative h-64 w-full">
                         <canvas id="m180BordaChart"></canvas>
@@ -502,7 +508,7 @@
                     <div class="mb-4">
                         <h3 class="text-base font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-border-all text-gold-400"></i>
-                            Mapa Ciepła Liczb (Cała Historia od 1996)
+                            Mapa Ciepła Liczb (Wybrany Okres)
                         </h3>
                         <p class="text-xs text-slate-400">Złota obwódka oznacza liczby wytypowane do szóstki konsensusu</p>
                     </div>
@@ -514,7 +520,7 @@
                 <div class="mb-4">
                     <h3 class="text-base font-bold text-white flex items-center gap-2">
                         <i class="fa-solid fa-table-list text-gold-400"></i>
-                        Macierz Głosowania Modeli (Top 12 Kandydatów • Pełna Baza)
+                        Macierz Głosowania Modeli (Top 12 Kandydatów)
                     </h3>
                 </div>
                 <div class="overflow-x-auto">
@@ -528,7 +534,7 @@
                                 <th class="py-3 px-3">Extra Trees</th>
                                 <th class="py-3 px-3">Dni Anal. (k-NN)</th>
                                 <th class="py-3 px-3">Model Kształtu</th>
-                                <th class="py-3 px-3">Trafienia (Baza)</th>
+                                <th class="py-3 px-3">Trafienia (Okres)</th>
                                 <th class="py-3 px-3">Ostatnio padła</th>
                             </tr>
                         </thead>
@@ -544,7 +550,7 @@
                 <div class="glass-card rounded-2xl p-4 border-gold-500/20">
                     <span class="text-xs text-slate-400 block">Zweryfikowane losowania w puli</span>
                     <div id="hitsTotalEvaluated" class="text-2xl font-extrabold font-mono text-white mt-1">0</div>
-                    <span class="text-[11px] text-slate-400 mt-1 block">Sesje 14:00 oraz 22:00</span>
+                    <span id="hitsPeriodCaption" class="text-[11px] text-slate-400 mt-1 block">Okres: Pełna baza wyników</span>
                 </div>
                 <div class="glass-card rounded-2xl p-4 border-gold-500/20">
                     <span class="text-xs text-slate-400 block">Łącznie trafionych (Złote kule)</span>
@@ -570,7 +576,7 @@
                             <i class="fa-solid fa-bullseye text-gold-400"></i>
                             Historia Typowanej Szóstki vs Rzeczywiste Wyniki
                         </h2>
-                        <p class="text-xs text-slate-400 mt-1">Symulacja krocząca (walk-forward) na bazie historycznej.</p>
+                        <p class="text-xs text-slate-400 mt-1">Symulacja krocząca (walk-forward) liczona ściśle na wybranym okresie.</p>
                     </div>
                     <div class="flex gap-1">
                         <button onclick="setHitsSessionFilter('ALL')" id="hitsFilter-ALL" class="px-2.5 py-1 rounded-lg bg-gold-500 text-navy-950 font-bold text-xs">Wszystkie</button>
@@ -658,7 +664,7 @@
                 <i class="fa-solid fa-sleigh text-amber-300"></i>
                 <span><strong>Nota statystyczna:</strong> Gry liczbowe mają charakter losowy. Silnik służy wyłącznie do analizy statystycznej i edukacyjnej.</span>
             </div>
-            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine v4.2 • Holiday Archive 1996</span>
+            <span class="font-mono text-slate-500 shrink-0">LottoAI Engine v4.3 • Period-Driven Models</span>
         </div>
     </footer>
 
@@ -673,7 +679,6 @@
             bordaChartInstance: null,
             m180ChartInstance: null,
             currentTop6: [],
-            lastDataSignature: '',
             dataSourceLabel: 'Ładowanie...',
             snowEnabled: true
         };
@@ -682,6 +687,20 @@
             MULTI: { name: 'Multi Multi', maxNum: 80, drawSize: 20, pickSize: 6 },
             LOTTO: { name: 'Lotto / Lotto Plus', maxNum: 49, drawSize: 6, pickSize: 6 }
         };
+
+        const SCOPE_LABELS = {
+            ALL_TIME: 'Pełna baza wyników (od 1996)',
+            '3650': 'Ostatnie 10 lat (3650 dni)',
+            '1825': 'Ostatnie 5 lat (1825 dni)',
+            '365': 'Ostatni 1 rok (365 dni)',
+            '180': 'Ostatnie 180 dni',
+            '90': 'Ostatnie 90 dni',
+            '30': 'Ostatnie 30 dni'
+        };
+
+        function getScopeLabel(scopeMode) {
+            return SCOPE_LABELS[scopeMode] || `Ostatnie ${scopeMode} dni`;
+        }
 
         function syncStickyHeaderOffset() {
             const header = document.getElementById('mainHeader');
@@ -765,7 +784,7 @@
             }, 3500);
         }
 
-        function computeDatasetSeed(draws) {
+        function computeDatasetSeed(draws, scopeMode = 'ALL_TIME') {
             let hash = 2166136261;
             const step = Math.max(1, Math.floor(draws.length / 600));
             for (let i = 0; i < draws.length; i += step) {
@@ -773,6 +792,10 @@
                     hash ^= n + (i * 31);
                     hash = Math.imul(hash, 16777619);
                 }
+            }
+            for (let c = 0; c < scopeMode.length; c++) {
+                hash ^= scopeMode.charCodeAt(c) + c * 17;
+                hash = Math.imul(hash, 16777619);
             }
             return (hash ^ draws.length) >>> 0;
         }
@@ -783,17 +806,17 @@
             return d.toISOString().split('T')[0];
         }
 
-        function computeNextUpcomingDraw(publishedDraws, sessionFilter = 'ALL') {
-            if (!publishedDraws.length) {
+        function computeNextUpcomingDraw(periodDraws, sessionFilter = 'ALL') {
+            if (!periodDraws.length) {
                 return { date: new Date().toISOString().split('T')[0], time: sessionFilter === '22:00' ? '22:00' : '14:00' };
             }
-            const latest = publishedDraws[0];
+            const latest = periodDraws[0];
             if (sessionFilter === '14:00') {
-                const latest14 = publishedDraws.find(d => d.time === '14:00') || latest;
+                const latest14 = periodDraws.find(d => d.time === '14:00') || latest;
                 return { date: addDaysToIsoDate(latest14.date, 1), time: '14:00' };
             }
             if (sessionFilter === '22:00') {
-                const latest22 = publishedDraws.find(d => d.time === '22:00') || latest;
+                const latest22 = periodDraws.find(d => d.time === '22:00') || latest;
                 if (latest.time === '14:00' && latest.date > latest22.date) return { date: latest.date, time: '22:00' };
                 return { date: addDaysToIsoDate(latest22.date, 1), time: '22:00' };
             }
@@ -802,16 +825,22 @@
                 : { date: addDaysToIsoDate(latest.date, 1), time: '14:00' };
         }
 
+        // Ściśle wycina zbiór losowań do wybranego okresu i sesji (bez podglądu poza wybrane okno)
         function filterDrawsByScope(publishedDraws, scopeMode, sessionFilter) {
             const bySession = publishedDraws.filter(d => sessionFilter === 'ALL' || d.time === sessionFilter);
-            if (scopeMode === 'ALL_TIME' || !bySession.length) return bySession;
+            if (!bySession.length) return [];
+            if (scopeMode === 'ALL_TIME') return bySession;
+
             const days = Number(scopeMode);
+            if (!Number.isFinite(days) || days <= 0) return bySession;
+
             const newestDate = new Date(bySession[0].date + 'T12:00:00');
             const cutoff = new Date(newestDate);
             cutoff.setDate(cutoff.getDate() - days);
             const cutoffIso = cutoff.toISOString().split('T')[0];
+
             const scoped = bySession.filter(d => d.date >= cutoffIso);
-            return scoped.length >= 4 ? scoped : bySession;
+            return scoped.length ? scoped : bySession.slice(0, Math.min(bySession.length, 30));
         }
 
         function getBordaData(scoreArray, maxNum) {
@@ -828,6 +857,13 @@
         }
 
         function trainAndPredictMLP(chronoDraws, maxNum, seed, hiddenSize = 32, epochs = 16) {
+            if (!chronoDraws.length) return new Array(maxNum + 1).fill(0.5);
+            if (chronoDraws.length === 1) {
+                const singleVec = new Array(maxNum + 1).fill(0.25);
+                for (const n of chronoDraws[0].numbers) singleVec[n] = 0.85;
+                return singleVec;
+            }
+
             const rng = createSeededRandom(seed);
             const lr = 0.05;
             const W1 = Array.from({ length: hiddenSize }, () => Array.from({ length: maxNum }, () => (rng() - 0.5) * Math.sqrt(2 / maxNum)));
@@ -910,16 +946,16 @@
             return predictions;
         }
 
-        function calculateUnifiedEnsemble(filteredDraws, maxNum, drawSize, useFullMLP = true) {
-            const nDraws = filteredDraws.length;
-            const chronoDraws = [...filteredDraws].reverse();
-            const seed = computeDatasetSeed(chronoDraws);
+        function calculateUnifiedEnsemble(periodDraws, maxNum, drawSize, useFullMLP = true, scopeMode = 'ALL_TIME') {
+            const nDraws = periodDraws.length;
+            const chronoDraws = [...periodDraws].reverse();
+            const seed = computeDatasetSeed(chronoDraws, scopeMode);
 
             const freqCounts = new Array(maxNum + 1).fill(0);
             const lastSeenAgo = new Array(maxNum + 1).fill(nDraws);
 
             for (let idx = 0; idx < nDraws; idx++) {
-                for (const num of filteredDraws[idx].numbers) {
+                for (const num of periodDraws[idx].numbers) {
                     freqCounts[num]++;
                     if (lastSeenAgo[num] === nDraws) lastSeenAgo[num] = idx;
                 }
@@ -929,7 +965,7 @@
             const freqScores = new Array(maxNum + 1).fill(0);
             for (let n = 1; n <= maxNum; n++) {
                 const hotScore = freqCounts[n] / (expectedFreq || 1);
-                const overdueScore = Math.min(lastSeenAgo[n] / (maxNum / drawSize), 2.2);
+                const overdueScore = Math.min(lastSeenAgo[n] / Math.max(1, maxNum / drawSize), 2.2);
                 freqScores[n] = (hotScore * 0.65) + (overdueScore * 0.35);
             }
 
@@ -999,22 +1035,22 @@
             return combined;
         }
 
-        function calculateFullArchiveEnsembleII(fullDraws, maxNum, drawSize) {
-            const nDraws = fullDraws.length;
-            const chronoDraws = [...fullDraws].reverse();
-            const seed = computeDatasetSeed(chronoDraws) ^ 0x9E3779B9;
+        function calculatePeriodEnsembleII(periodDraws, maxNum, drawSize, scopeMode = 'ALL_TIME') {
+            const nDraws = periodDraws.length;
+            const chronoDraws = [...periodDraws].reverse();
+            const seed = computeDatasetSeed(chronoDraws, scopeMode) ^ 0x9E3779B9;
 
             const freqCounts = new Array(maxNum + 1).fill(0);
             const lastSeenAgo = new Array(maxNum + 1).fill(nDraws);
             for (let idx = 0; idx < nDraws; idx++) {
-                for (const num of fullDraws[idx].numbers) {
+                for (const num of periodDraws[idx].numbers) {
                     freqCounts[num]++;
                     if (lastSeenAgo[num] === nDraws) lastSeenAgo[num] = idx;
                 }
             }
 
             const recentLastSet = new Set(chronoDraws[chronoDraws.length - 1].numbers);
-            const priorStrength = 25;
+            const priorStrength = Math.min(25, Math.max(2, Math.floor(nDraws * 0.05)));
             const priorProb = drawSize / maxNum;
             const bayesScores = new Array(maxNum + 1).fill(0);
             for (let n = 1; n <= maxNum; n++) {
@@ -1040,7 +1076,7 @@
             const firstHalfFreq = new Array(maxNum + 1).fill(0);
             const secondHalfFreq = new Array(maxNum + 1).fill(0);
             for (let idx = 0; idx < nDraws; idx++) {
-                for (const num of fullDraws[idx].numbers) {
+                for (const num of periodDraws[idx].numbers) {
                     if (idx < halfIdx) secondHalfFreq[num]++;
                     else firstHalfFreq[num]++;
                 }
@@ -1083,13 +1119,14 @@
                 return (((v + (v >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24;
             };
             const lastIdx = nDraws - 1;
+            const neighborLimit = Math.min(15, Math.max(1, lastIdx));
             const topNeighbors = [];
             for (let i = 0; i < lastIdx; i++) {
                 const matches = popcnt32(lowMasks[lastIdx] & lowMasks[i]) + popcnt32(midMasks[lastIdx] & midMasks[i]) + popcnt32(highMasks[lastIdx] & highMasks[i]);
-                if (topNeighbors.length < 15 || matches > topNeighbors[topNeighbors.length - 1].matches) {
+                if (topNeighbors.length < neighborLimit || matches > topNeighbors[topNeighbors.length - 1].matches) {
                     topNeighbors.push({ nextIdx: i + 1, matches });
                     topNeighbors.sort((a, b) => b.matches - a.matches);
-                    if (topNeighbors.length > 15) topNeighbors.pop();
+                    if (topNeighbors.length > neighborLimit) topNeighbors.pop();
                 }
             }
             topNeighbors.forEach((nb, rankIdx) => {
@@ -1102,7 +1139,7 @@
             const bucketSize = Math.ceil(maxNum / numBuckets);
             let evenTotal = 0, totalNumbersDrawn = 0;
             const bucketTotals = new Array(numBuckets).fill(0);
-            for (const draw of fullDraws) {
+            for (const draw of periodDraws) {
                 for (const x of draw.numbers) {
                     totalNumbersDrawn++;
                     if (x % 2 === 0) evenTotal++;
@@ -1129,10 +1166,10 @@
             };
 
             const individualModels = [
-                { id: 'bayes', name: 'Bayes częstościowy', weightLabel: '25%', icon: 'fa-scale-balanced', colorClass: 'text-emerald-400', desc: `Beta-Binomial na ${nDraws.toLocaleString('pl-PL')} losowaniach.`, top6: pickTop6(bBayes.points) },
-                { id: 'et', name: 'Extra Trees multi-output', weightLabel: '30%', icon: 'fa-tree', colorClass: 'text-gold-400', desc: `Zespół 32 drzew na ${nDraws.toLocaleString('pl-PL')} losowaniach.`, top6: pickTop6(bET.points) },
-                { id: 'knn', name: 'Dni analogowe (k-NN)', weightLabel: '25%', icon: 'fa-clone', colorClass: 'text-sky-400', desc: '15 najbardziej zbliżonych losowań w bazie.', top6: pickTop6(bKNN.points) },
-                { id: 'shape', name: 'Model kształtu', weightLabel: '20%', icon: 'fa-shapes', colorClass: 'text-purple-400', desc: 'Rozkład parzystości i przedziałów.', top6: pickTop6(bShape.points) }
+                { id: 'bayes', name: 'Bayes częstościowy', weightLabel: '25%', icon: 'fa-scale-balanced', colorClass: 'text-emerald-400', desc: `Beta-Binomial na ${nDraws.toLocaleString('pl-PL')} losowaniach z okresu.`, top6: pickTop6(bBayes.points) },
+                { id: 'et', name: 'Extra Trees multi-output', weightLabel: '30%', icon: 'fa-tree', colorClass: 'text-gold-400', desc: `Zespół 32 drzew na ${nDraws.toLocaleString('pl-PL')} losowaniach z okresu.`, top6: pickTop6(bET.points) },
+                { id: 'knn', name: 'Dni analogowe (k-NN)', weightLabel: '25%', icon: 'fa-clone', colorClass: 'text-sky-400', desc: `Do ${neighborLimit} najbardziej zbliżonych losowań w wybranym okresie.`, top6: pickTop6(bKNN.points) },
+                { id: 'shape', name: 'Model kształtu', weightLabel: '20%', icon: 'fa-shapes', colorClass: 'text-purple-400', desc: 'Rozkład parzystości i przedziałów w wybranym okresie.', top6: pickTop6(bShape.points) }
             ];
 
             const results = [];
@@ -1247,16 +1284,18 @@
             STATE.bordaChartInstance = renderBarChart('bordaChart', STATE.bordaChartInstance, results.slice(0, 10), 'Punkty Bordy');
         }
 
-        function renderModels180Tab(publishedDraws) {
+        function renderModels180Tab(periodDraws) {
             const cfg = GAME_CONFIG[STATE.gameType];
-            const scopedDraws = filterDrawsByScope(publishedDraws, STATE.scopeMode, STATE.sessionFilter);
-            if (!scopedDraws.length) return;
+            if (!periodDraws.length) return;
 
-            const nextDraw = computeNextUpcomingDraw(publishedDraws, STATE.sessionFilter);
+            const scopeText = getScopeLabel(STATE.scopeMode);
+            const nextDraw = computeNextUpcomingDraw(periodDraws, STATE.sessionFilter);
+            document.getElementById('m180PeriodTag').innerHTML = `<i class="fa-solid fa-calendar-check"></i> Okres: ${scopeText} • Bayes + Extra Trees + k-NN + Kształt`;
+            document.getElementById('m180ChartSubtitle').textContent = `Łączna punktacja Bordy 4 modeli • ${scopeText}`;
             document.getElementById('m180NextDrawTarget').textContent = `${nextDraw.date}, godz. ${nextDraw.time}`;
-            document.getElementById('m180SummaryText').textContent = `Analizowana baza: ${scopedDraws.length.toLocaleString('pl-PL')} losowań (${scopedDraws[scopedDraws.length - 1].date} → ${scopedDraws[0].date})`;
+            document.getElementById('m180SummaryText').textContent = `Okres: ${scopeText} • ${periodDraws.length.toLocaleString('pl-PL')} losowań (${periodDraws[periodDraws.length - 1].date} → ${periodDraws[0].date})`;
 
-            const ensemble = calculateFullArchiveEnsembleII(scopedDraws, cfg.maxNum, cfg.drawSize);
+            const ensemble = calculatePeriodEnsembleII(periodDraws, cfg.maxNum, cfg.drawSize, STATE.scopeMode);
             const top6Set = new Set(ensemble.top6);
 
             const ballsContainer = document.getElementById('m180PredictedBallsContainer');
@@ -1316,7 +1355,7 @@
                     <td class="py-2.5 px-3 font-mono text-xs text-gold-300">${item.etPts} <span class="text-slate-500">(#${item.etRank})</span></td>
                     <td class="py-2.5 px-3 font-mono text-xs text-sky-300">${item.knnPts} <span class="text-slate-500">(#${item.knnRank})</span></td>
                     <td class="py-2.5 px-3 font-mono text-xs text-purple-300">${item.shapePts} <span class="text-slate-500">(#${item.shapeRank})</span></td>
-                    <td class="py-2.5 px-3 font-mono text-xs text-white">${item.hits.toLocaleString('pl-PL')} / ${scopedDraws.length.toLocaleString('pl-PL')}</td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-white">${item.hits.toLocaleString('pl-PL')} / ${periodDraws.length.toLocaleString('pl-PL')}</td>
                     <td class="py-2.5 px-3 text-xs text-slate-400">${item.lastSeenAgo === 0 ? 'Ostatnie' : `${item.lastSeenAgo} los. temu`}</td>
                 `;
                 tbody.appendChild(tr);
@@ -1325,22 +1364,26 @@
             STATE.m180ChartInstance = renderBarChart('m180BordaChart', STATE.m180ChartInstance, ensemble.results.slice(0, 10), 'Punkty Rady Modeli II');
         }
 
-        function renderHitsVerificationTab(publishedAllInput = null) {
+        function renderHitsVerificationTab(periodDrawsInput = null) {
             const cfg = GAME_CONFIG[STATE.gameType];
-            const publishedAll = publishedAllInput || STATE.draws
+            const publishedAll = STATE.draws
                 .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6)
                 .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
 
-            const sessionScoped = publishedAll.filter(d => STATE.hitsSessionFilter === 'ALL' || d.time === STATE.hitsSessionFilter);
-            const maxEval = Math.min(25, Math.max(0, sessionScoped.length - 10));
+            const periodPool = periodDrawsInput || filterDrawsByScope(publishedAll, STATE.scopeMode, STATE.sessionFilter);
+            const sessionScoped = periodPool.filter(d => STATE.hitsSessionFilter === 'ALL' || d.time === STATE.hitsSessionFilter);
+
+            const maxEval = Math.min(25, Math.max(0, sessionScoped.length - 1));
             const records = [];
             let totalMatched = 0, bestScore = -1, bestLabel = '--';
 
             for (let idx = 0; idx < maxEval; idx++) {
                 const target = sessionScoped[idx];
-                const prior = filterDrawsByScope(sessionScoped.slice(idx + 1), STATE.scopeMode, 'ALL');
-                if (prior.length < 4) break;
-                const pred6 = calculateUnifiedEnsemble(prior, cfg.maxNum, cfg.drawSize, false).slice(0, 6).map(x => x.number).sort((a, b) => a - b);
+                // Używamy wyłącznie wcześniejszych losowań należących do wybranego okresu
+                const priorInPeriod = sessionScoped.slice(idx + 1);
+                if (!priorInPeriod.length) break;
+                const pred6 = calculateUnifiedEnsemble(priorInPeriod, cfg.maxNum, cfg.drawSize, false, STATE.scopeMode)
+                    .slice(0, 6).map(x => x.number).sort((a, b) => a - b);
                 const actualSet = new Set(target.numbers);
                 const hits = pred6.filter(n => actualSet.has(n)).length;
                 totalMatched += hits;
@@ -1351,7 +1394,9 @@
             const avgHits = records.length ? totalMatched / records.length : 0;
             const pct = records.length ? (totalMatched / (records.length * 6)) * 100 : 0;
             const expRand = (6 * cfg.drawSize) / cfg.maxNum;
+            const scopeText = getScopeLabel(STATE.scopeMode);
 
+            document.getElementById('hitsPeriodCaption').textContent = `Okres: ${scopeText}`;
             document.getElementById('hitsTotalEvaluated').textContent = records.length;
             document.getElementById('hitsTotalMatched').textContent = `${totalMatched} / ${records.length * 6}`;
             document.getElementById('hitsHitRatePct').textContent = `${pct.toFixed(1)}%`;
@@ -1360,7 +1405,7 @@
             document.getElementById('hitsBestDrawScore').textContent = `${Math.max(0, bestScore)} / 6`;
             document.getElementById('hitsBestDrawDate').textContent = bestLabel;
             document.getElementById('navHitsBadge').textContent = `${avgHits.toFixed(2)}/6`;
-            document.getElementById('backtestBadge').innerHTML = `<i class="fa-solid fa-flask-vial text-sky-400"></i><span>Backtest (ost. ${records.length}): <strong>${avgHits.toFixed(2)} / 6</strong></span>`;
+            document.getElementById('backtestBadge').innerHTML = `<i class="fa-solid fa-flask-vial text-sky-400"></i><span>Backtest (${records.length}): <strong>${avgHits.toFixed(2)} / 6</strong></span>`;
 
             const container = document.getElementById('hitsHistoryContainer');
             container.innerHTML = '';
@@ -1390,22 +1435,29 @@
                 .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
 
             document.getElementById('navDrawsBadge').textContent = publishedDraws.length.toLocaleString('pl-PL');
-            const filteredDraws = filterDrawsByScope(publishedDraws, STATE.scopeMode, STATE.sessionFilter);
-            if (!filteredDraws.length) return;
+            const scopeText = getScopeLabel(STATE.scopeMode);
+            document.getElementById('periodBadge').innerHTML = `<i class="fa-solid fa-calendar-days text-amber-400"></i><span>Okres: <strong>${scopeText}</strong></span>`;
+            document.getElementById('dashboardPeriodTag').innerHTML = `<i class="fa-solid fa-star"></i> Konsensus Rady Modeli • Okres: ${scopeText}`;
+            document.getElementById('bordaChartSubtitle').textContent = `Wynik konsensusu • ${scopeText}`;
+            document.getElementById('heatmapSubtitle').textContent = `Częstość i typowana 6-tka dla: ${scopeText}`;
+            document.getElementById('bordaTableSubtitle').textContent = `Punktacja Bordy oraz pozycja (#) w każdym z 4 modeli • ${scopeText}`;
 
-            document.getElementById('daysLabel').textContent = `${filteredDraws.length.toLocaleString('pl-PL')} losowań`;
-            const nextDraw = computeNextUpcomingDraw(publishedDraws, STATE.sessionFilter);
+            const periodDraws = filterDrawsByScope(publishedDraws, STATE.scopeMode, STATE.sessionFilter);
+            if (!periodDraws.length) return;
+
+            document.getElementById('daysLabel').textContent = `${periodDraws.length.toLocaleString('pl-PL')} losowań`;
+            const nextDraw = computeNextUpcomingDraw(periodDraws, STATE.sessionFilter);
             document.getElementById('nextDrawTarget').textContent = `${nextDraw.date}, godz. ${nextDraw.time}`;
 
-            const results = calculateUnifiedEnsemble(filteredDraws, cfg.maxNum, cfg.drawSize, true);
+            const results = calculateUnifiedEnsemble(periodDraws, cfg.maxNum, cfg.drawSize, true, STATE.scopeMode);
             STATE.currentTop6 = results.slice(0, 6).map(x => x.number).sort((a, b) => a - b);
 
             document.getElementById('datasetSummaryText').textContent =
-                `Próba: ${filteredDraws.length.toLocaleString('pl-PL')} losowań (${filteredDraws[filteredDraws.length - 1].date} → ${filteredDraws[0].date}) • ${STATE.dataSourceLabel}`;
+                `Okres: ${scopeText} • Próba: ${periodDraws.length.toLocaleString('pl-PL')} losowań (${periodDraws[periodDraws.length - 1].date} → ${periodDraws[0].date}) • ${STATE.dataSourceLabel}`;
 
-            updateDashboardUI(results, cfg.maxNum, filteredDraws.length);
-            renderModels180Tab(publishedDraws);
-            renderHitsVerificationTab(publishedDraws);
+            updateDashboardUI(results, cfg.maxNum, periodDraws.length);
+            renderModels180Tab(periodDraws);
+            renderHitsVerificationTab(periodDraws);
             renderHistoryList();
         }
 
@@ -1503,7 +1555,11 @@
             syncStickyHeaderOffset();
         }
 
-        function onScopeChange(val) { STATE.scopeMode = val; recalculateAllSections(); }
+        function onScopeChange(val) {
+            STATE.scopeMode = val;
+            recalculateAllSections();
+            showToast(`Przeliczono modele dla okresu: ${getScopeLabel(val)}`, 'info');
+        }
         function onGlobalSessionChange(val) {
             STATE.sessionFilter = val; STATE.hitsSessionFilter = val; STATE.historyFilter = val;
             recalculateAllSections();
