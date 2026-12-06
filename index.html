@@ -1,46 +1,50 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="pl" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LOTTO AI // Cyber Matrix Studio</title>
+    <title>LOTTO MATRIX // Cybernetic Lottery Intelligence</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                        display: ['Chakra Petch', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Orbitron', 'sans-serif'],
                         mono: ['JetBrains Mono', 'monospace']
                     },
                     colors: {
                         voidBg: '#030704',
                         matrixCard: '#07120A',
-                        matrixRaised: '#0C1D11',
-                        matrixLine: 'rgba(74, 222, 128, 0.18)',
-                        matrixText: '#DCFCE7',
-                        matrixMuted: '#86EFAC',
+                        matrixRaised: '#0C1E11',
+                        matrixLine: 'rgba(74, 222, 128, 0.22)',
                         phosphor: '#22C55E',
                         phosphorBright: '#4ADE80',
                         cyberTeal: '#14B8A6',
-                        amberAlert: '#F59E0B'
+                        amberAlert: '#FBBF24',
+                        matrixText: '#DCFCE7',
+                        matrixMuted: '#86EFAC'
                     }
                 }
             }
-        };
+        }
     </script>
     <style>
-        body {
+        html, body {
             background-color: #030704;
             color: #DCFCE7;
+            font-family: 'Inter', sans-serif;
             overflow-x: hidden;
         }
+
+        /* ==================== MATRIX DIGITAL RAIN ==================== */
         #matrixCanvas {
             position: fixed;
             inset: 0;
@@ -49,250 +53,474 @@
             z-index: 0;
             pointer-events: none;
             opacity: 0.28;
+            transition: opacity 0.35s ease;
         }
+
+        .matrix-scanlines {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                to bottom,
+                rgba(0, 0, 0, 0) 0px,
+                rgba(0, 0, 0, 0) 2px,
+                rgba(0, 12, 4, 0.22) 3px,
+                rgba(0, 12, 4, 0.22) 4px
+            );
+        }
+
+        .matrix-vignette {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 45%, transparent 45%, rgba(2, 5, 3, 0.86) 100%);
+        }
+
+        .effects-off #matrixCanvas,
+        .effects-off .matrix-scanlines {
+            opacity: 0 !important;
+        }
+
         .app-layer {
             position: relative;
-            z-index: 1;
+            z-index: 2;
         }
+
+        /* ==================== MATRIX PANELS & BORDERS ==================== */
         .matrix-panel {
-            background: rgba(7, 18, 10, 0.88);
-            border: 1px solid rgba(74, 222, 128, 0.2);
+            background: linear-gradient(180deg, rgba(9, 22, 13, 0.90) 0%, rgba(5, 13, 8, 0.94) 100%);
+            border: 1px solid rgba(74, 222, 128, 0.24);
+            box-shadow: 0 12px 34px -16px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(74, 222, 128, 0.14);
             backdrop-filter: blur(12px);
-            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
         }
+
+        .matrix-panel-raised {
+            background: linear-gradient(160deg, rgba(12, 30, 17, 0.94) 0%, rgba(6, 16, 10, 0.96) 100%);
+            border: 1px solid rgba(74, 222, 128, 0.36);
+            box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.92), 0 0 24px -10px rgba(34, 197, 94, 0.24);
+            backdrop-filter: blur(14px);
+        }
+
+        .matrix-glow-text {
+            text-shadow: 0 0 12px rgba(74, 222, 128, 0.55);
+        }
+
+        /* ==================== LOTTERY SPHERES (MATRIX CYBER EDITION) ==================== */
         .lotto-sphere-gold {
-            background: radial-gradient(circle at 30% 28%, #FEF08A 0%, #FACC15 38%, #CA8A04 78%, #713F12 100%);
-            color: #1A1203;
-            box-shadow: 0 0 18px rgba(250, 204, 21, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.65);
+            background: radial-gradient(circle at 32% 28%, #ECFDF5 0%, #4ADE80 34%, #16A34A 74%, #052E16 100%);
+            color: #021408;
+            box-shadow:
+                inset -4px -5px 10px rgba(2, 20, 8, 0.55),
+                inset 3px 3px 8px rgba(255, 255, 255, 0.72),
+                0 6px 18px rgba(34, 197, 94, 0.40);
+            border: 1px solid rgba(187, 247, 208, 0.75);
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
         }
+
+        .lotto-sphere-vermilion {
+            background: radial-gradient(circle at 32% 28%, #CCFBF1 0%, #2DD4BF 36%, #0D9488 76%, #042F2E 100%);
+            color: #021A18;
+            box-shadow:
+                inset -4px -5px 9px rgba(4, 47, 46, 0.5),
+                inset 3px 3px 7px rgba(255, 255, 255, 0.55),
+                0 6px 16px rgba(20, 184, 166, 0.35);
+            border: 1px solid rgba(153, 246, 228, 0.65);
+        }
+
         .lotto-sphere-ink {
-            background: radial-gradient(circle at 32% 28%, #22422B 0%, #102416 65%, #07120A 100%);
-            color: #DCFCE7;
+            background: radial-gradient(circle at 32% 28%, #1E3A28 0%, #0D2014 64%, #040C07 100%);
+            color: #BBF7D0;
+            box-shadow:
+                inset -3px -4px 8px rgba(0, 0, 0, 0.7),
+                inset 2px 2px 6px rgba(74, 222, 128, 0.25),
+                0 4px 10px rgba(0, 0, 0, 0.45);
             border: 1px solid rgba(74, 222, 128, 0.35);
         }
+
         .lotto-sphere-muted {
-            background: #09140C;
-            color: #6B8F76;
-            border: 1px solid rgba(74, 222, 128, 0.12);
-            opacity: 0.55;
+            background: radial-gradient(circle at 32% 28%, #111F16 0%, #08110B 85%);
+            color: #4D7C5D;
+            border: 1px solid rgba(74, 222, 128, 0.14);
+            opacity: 0.72;
         }
-        .lotto-sphere-vermilion {
-            background: radial-gradient(circle at 30% 28%, #FCA5A5 0%, #EF4444 45%, #991B1B 100%);
-            color: #FFFFFF;
+
+        /* ==================== MIXING CHAMBER ==================== */
+        .mixing-chamber {
+            position: relative;
+            width: 210px;
+            height: 210px;
+            border-radius: 9999px;
+            background:
+                radial-gradient(circle at 30% 25%, rgba(74, 222, 128, 0.16) 0%, rgba(7, 18, 10, 0.68) 56%, rgba(3, 9, 5, 0.94) 100%);
+            border: 2px solid rgba(74, 222, 128, 0.45);
+            box-shadow:
+                inset 0 12px 26px rgba(74, 222, 128, 0.16),
+                inset 0 -16px 32px rgba(0, 0, 0, 0.8),
+                0 0 32px -6px rgba(34, 197, 94, 0.32);
+            overflow: hidden;
         }
-        @keyframes ballDrop {
-            0% { opacity: 0; transform: translateY(-14px) scale(0.88); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
+
+        .chamber-rotor {
+            position: absolute;
+            inset: 14px;
+            border-radius: 9999px;
+            border: 1.5px dashed rgba(74, 222, 128, 0.32);
+            animation: spinSlow 24s linear infinite;
+            pointer-events: none;
         }
-        .ball-roll-out {
-            animation: ballDrop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
-            animation-delay: var(--drop-delay, 0ms);
+
+        .mixing-chamber.is-turbo .chamber-rotor {
+            animation: spinSlow 1.4s linear infinite;
+            border-color: rgba(187, 247, 208, 0.8);
         }
-        @keyframes chamberOrbit {
-            0% { transform: rotate(var(--deg, 0deg)) translateX(var(--rad, 52px)) rotate(calc(-1 * var(--deg, 0deg))); }
-            100% { transform: rotate(calc(var(--deg, 0deg) + 360deg)) translateX(var(--rad, 52px)) rotate(calc(-1 * (var(--deg, 0deg) + 360deg))); }
-        }
+
         .chamber-ball {
             position: absolute;
             top: 50%;
             left: 50%;
-            width: 26px;
-            height: 26px;
-            margin-top: -13px;
-            margin-left: -13px;
+            width: 30px;
+            height: 30px;
+            margin-top: -15px;
+            margin-left: -15px;
             border-radius: 9999px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-family: "JetBrains Mono", monospace;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 800;
             font-size: 11px;
-            font-weight: 700;
-            animation: chamberOrbit var(--dur, 2.8s) linear infinite;
+            animation: orbitAgitation var(--dur, 3.2s) ease-in-out infinite alternate;
             animation-delay: var(--delay, 0s);
         }
-        .lotto-drum.is-turbo .chamber-ball {
-            animation-duration: var(--turbo-dur, 0.55s);
+
+        .mixing-chamber.is-turbo .chamber-ball {
+            animation-duration: var(--turbo-dur, 0.55s) !important;
         }
-        .effects-off #matrixCanvas,
-        .effects-off .chamber-ball {
-            animation: none !important;
-            opacity: 0.15;
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
         }
-        @keyframes tabFadeIn {
+
+        @keyframes orbitAgitation {
+            0% {
+                transform: rotate(var(--deg, 0deg)) translateX(var(--rad, 58px)) rotate(calc(-1 * var(--deg, 0deg))) scale(0.95);
+            }
+            50% {
+                transform: rotate(calc(var(--deg, 0deg) + 125deg)) translateX(calc(var(--rad, 58px) * 0.62)) rotate(calc(-1 * (var(--deg, 0deg) + 125deg))) scale(1.06);
+            }
+            100% {
+                transform: rotate(calc(var(--deg, 0deg) + 275deg)) translateX(var(--rad, 58px)) rotate(calc(-1 * (var(--deg, 0deg) + 275deg))) scale(0.98);
+            }
+        }
+
+        @keyframes rollRelease {
+            0% {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.65) rotate(-150deg);
+            }
+            70% {
+                opacity: 1;
+                transform: translateY(3px) scale(1.04) rotate(10deg);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1) rotate(0deg);
+            }
+        }
+
+        .ball-roll-out {
+            animation: rollRelease 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation-delay: var(--drop-delay, 0ms);
+        }
+
+        .tab-view-animate {
+            animation: fadeSlideIn 0.25s ease-out both;
+        }
+
+        @keyframes fadeSlideIn {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .tab-view-animate {
-            animation: tabFadeIn 0.22s ease-out both;
-        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #030704; }
+        ::-webkit-scrollbar-thumb { background: rgba(74, 222, 128, 0.35); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(74, 222, 128, 0.6); }
     </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col selection:bg-phosphor selection:text-voidBg">
+
+    <!-- Matrix Digital Rain Canvas & Overlays -->
     <canvas id="matrixCanvas"></canvas>
+    <div class="matrix-scanlines"></div>
+    <div class="matrix-vignette"></div>
 
-    <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
-
-    <!-- Top Bar -->
-    <header class="app-layer border-b border-matrixLine bg-matrixCard/90 backdrop-blur-xl sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-phosphor/15 border border-phosphor/40 flex items-center justify-center text-phosphorBright font-display font-bold text-lg">
-                    <i class="fa-solid fa-atom"></i>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="font-display text-lg sm:text-xl font-bold tracking-wider text-matrixText">LOTTO_MATRIX</span>
-                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-phosphor/15 text-phosphorBright border border-phosphor/30">v2.4 SYNC</span>
+    <!-- Top Navigation Bar -->
+    <header class="app-layer sticky top-0 z-50 border-b border-matrixLine bg-voidBg/85 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-14 sm:h-16 gap-2">
+                <!-- Brand -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-matrixCard border border-phosphorBright/50 flex items-center justify-center shadow-md shadow-phosphor/20 shrink-0">
+                        <i class="fa-solid fa-terminal text-phosphorBright text-sm sm:text-base"></i>
                     </div>
-                    <p id="datasetSummaryText" class="text-[11px] font-mono text-matrixMuted">Inicjalizacja silnika analitycznego...</p>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="font-display font-extrabold text-sm sm:text-lg tracking-wider text-phosphorBright matrix-glow-text truncate">LOTTO_MATRIX</span>
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-phosphor/15 text-phosphorBright border border-phosphor/40">
+                                SYS.ONLINE
+                            </span>
+                        </div>
+                        <p class="text-[11px] font-mono text-matrixMuted hidden md:block">Borda Consensus // Rada Modeli // Mapy 1–80</p>
+                    </div>
+                </div>
+
+                <!-- Right Controls -->
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <div class="flex bg-matrixCard p-1 rounded-xl border border-matrixLine text-[11px] sm:text-xs font-mono font-semibold">
+                        <button id="btnGameMulti" onclick="switchGame('MULTI')" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-phosphor text-voidBg font-bold transition whitespace-nowrap">
+                            Multi Multi
+                        </button>
+                        <button id="btnGameLotto" onclick="switchGame('LOTTO')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-matrixMuted hover:text-matrixText transition whitespace-nowrap">
+                            Lotto
+                        </button>
+                    </div>
+
+                    <button onclick="toggleAmbientEffects()" id="btnToggleAmbient" title="Przełącz deszcz Matrix" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-matrixCard hover:bg-matrixRaised border border-matrixLine text-[11px] font-mono text-matrixMuted hover:text-phosphorBright transition">
+                        <i class="fa-solid fa-code text-phosphorBright"></i>
+                        <span id="ambientLabel">MATRIX RAIN: ON</span>
+                    </button>
+
+                    <button onclick="syncAllSectionsFromRepo(true)" title="Odśwież bazę" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-phosphor/15 hover:bg-phosphor/25 border border-phosphor/45 text-xs font-mono font-bold text-phosphorBright transition">
+                        <i id="syncIcon" class="fa-solid fa-rotate"></i>
+                        <span>SYNC</span>
+                    </button>
+
+                    <button onclick="syncAllSectionsFromRepo(true)" title="Odśwież" class="sm:hidden w-9 h-9 rounded-xl bg-phosphor/15 border border-phosphor/45 flex items-center justify-center text-phosphorBright">
+                        <i id="syncIconMobile" class="fa-solid fa-rotate text-xs"></i>
+                    </button>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 flex-wrap font-mono text-xs">
-                <div class="bg-voidBg border border-matrixLine rounded-xl p-1 flex items-center gap-1">
-                    <button id="btnGameMulti" onclick="switchGame('MULTI')" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-phosphor text-voidBg font-bold transition whitespace-nowrap">Multi Multi</button>
-                    <button id="btnGameLotto" onclick="switchGame('LOTTO')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-matrixMuted hover:text-matrixText transition whitespace-nowrap">Lotto Plus</button>
-                </div>
-
-                <span id="periodBadge" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-voidBg border border-matrixLine text-matrixMuted">
-                    <i class="fa-regular fa-calendar"></i><span>Pełna baza wyników (od 1996)</span>
-                </span>
-
-                <span id="backtestBadge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-voidBg border border-matrixLine text-phosphorBright">
-                    <i class="fa-solid fa-check-double"></i><span>Moje typy: <strong>0</strong> (0 traf.)</span>
-                </span>
-
-                <span id="lastSyncBadge" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-voidBg border border-matrixLine text-matrixMuted">
-                    <i class="fa-solid fa-signal"></i><span>--:--:--</span>
-                </span>
-
-                <button onclick="toggleAmbientEffects()" class="px-3 py-1.5 rounded-xl bg-voidBg hover:bg-matrixRaised border border-matrixLine text-matrixMuted hover:text-phosphorBright transition">
-                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i><span id="ambientLabel">MATRIX RAIN: ON</span>
+            <!-- Navigation Tabs -->
+            <div class="flex items-center gap-1.5 pb-2.5 overflow-x-auto no-scrollbar font-mono">
+                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-phosphor text-voidBg flex items-center gap-2 transition whitespace-nowrap">
+                    <i class="fa-solid fa-microchip"></i>
+                    <span>Studio &amp; Maszyna</span>
                 </button>
-
-                <button onclick="syncAllSectionsFromRepo(true)" class="px-3 py-1.5 rounded-xl bg-phosphor/15 hover:bg-phosphor/25 border border-phosphor/40 text-phosphorBright font-bold transition">
-                    <i id="syncIcon" class="fa-solid fa-rotate mr-1"></i>
-                    <i id="syncIconMobile" class="fa-solid fa-rotate sm:hidden"></i>
-                    <span class="hidden sm:inline">Synchronizuj</span>
+                <button onclick="switchTab('models180')" id="tab-models180" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-matrixMuted hover:text-matrixText hover:bg-matrixCard flex items-center gap-2 transition whitespace-nowrap">
+                    <i class="fa-solid fa-network-wired"></i>
+                    <span>Rada Modeli II</span>
                 </button>
-            </div>
-        </div>
-
-        <!-- Navigation Tabs & Global Filters -->
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
-                <button id="tab-dashboard" onclick="switchTab('dashboard')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-phosphor text-voidBg flex items-center gap-2 transition whitespace-nowrap">
-                    <i class="fa-solid fa-chart-line"></i><span>Studio & Maszyna</span>
+                <button onclick="switchTab('mapy')" id="tab-mapy" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-matrixMuted hover:text-matrixText hover:bg-matrixCard flex items-center gap-2 transition whitespace-nowrap">
+                    <i class="fa-solid fa-table-cells"></i>
+                    <span>Mapy</span>
+                    <span id="navMapDrawsBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-phosphor/20 text-phosphorBright font-bold">9</span>
                 </button>
-                <button id="tab-models180" onclick="switchTab('models180')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-matrixMuted hover:text-matrixText hover:bg-matrixCard flex items-center gap-2 transition whitespace-nowrap">
-                    <i class="fa-solid fa-layer-group"></i><span>Rada Modeli II</span>
+                <button onclick="switchTab('hits')" id="tab-hits" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-matrixMuted hover:text-matrixText hover:bg-matrixCard flex items-center gap-2 transition whitespace-nowrap">
+                    <i class="fa-solid fa-crosshairs"></i>
+                    <span>Sprawdzanie trafień</span>
+                    <span id="navHitsBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-cyberTeal/25 text-teal-300 font-bold">0</span>
                 </button>
-                <button id="tab-mapy" onclick="switchTab('mapy')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-matrixMuted hover:text-matrixText hover:bg-matrixCard flex items-center gap-2 transition whitespace-nowrap">
-                    <i class="fa-solid fa-border-all"></i><span>Mapy</span>
-                    <span id="navMapDrawsBadge" class="px-1.5 py-0.2 rounded bg-voidBg text-phosphorBright text-[11px] font-mono">0</span>
+                <button onclick="switchTab('data')" id="tab-data" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-matrixMuted hover:text-matrixText hover:bg-matrixCard flex items-center gap-2 transition whitespace-nowrap">
+                    <i class="fa-solid fa-database"></i>
+                    <span>Baza losowań</span>
+                    <span id="navDrawsBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-matrixRaised text-phosphorBright border border-matrixLine">0</span>
                 </button>
-                <button id="tab-hits" onclick="switchTab('hits')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-matrixMuted hover:text-matrixText hover:bg-matrixCard flex items-center gap-2 transition whitespace-nowrap">
-                    <i class="fa-solid fa-crosshairs"></i><span>Trafienia</span>
-                    <span id="navHitsBadge" class="px-1.5 py-0.2 rounded bg-voidBg text-phosphorBright text-[11px] font-mono">0</span>
-                </button>
-                <button id="tab-data" onclick="switchTab('data')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-matrixMuted hover:text-matrixText hover:bg-matrixCard flex items-center gap-2 transition whitespace-nowrap">
-                    <i class="fa-solid fa-database"></i><span>Baza Losowań</span>
-                    <span id="navDrawsBadge" class="px-1.5 py-0.2 rounded bg-voidBg text-phosphorBright text-[11px] font-mono">0</span>
-                </button>
-            </nav>
-
-            <div class="flex items-center gap-2 flex-wrap font-mono text-xs">
-                <label class="text-matrixMuted">Zakres:</label>
-                <select onchange="onScopeChange(this.value)" class="bg-voidBg border border-matrixLine rounded-xl px-3 py-1.5 text-matrixText focus:outline-none focus:border-phosphorBright">
-                    <option value="ALL_TIME">Pełna baza (od 1996)</option>
-                    <option value="3650">Ostatnie 10 lat (3650 dni)</option>
-                    <option value="1825">Ostatnie 5 lat (1825 dni)</option>
-                    <option value="365">Ostatni 1 rok (365 dni)</option>
-                    <option value="180">Ostatnie 180 dni</option>
-                    <option value="90">Ostatnie 90 dni</option>
-                    <option value="30">Ostatnie 30 dni</option>
-                </select>
-
-                <label class="text-matrixMuted ml-1">Godzina:</label>
-                <select onchange="onGlobalSessionChange(this.value)" class="bg-voidBg border border-matrixLine rounded-xl px-3 py-1.5 text-matrixText focus:outline-none focus:border-phosphorBright">
-                    <option value="ALL">14:00 + 22:00</option>
-                    <option value="14:00">Tylko 14:00</option>
-                    <option value="22:00">Tylko 22:00</option>
-                </select>
             </div>
         </div>
     </header>
 
-    <main class="app-layer flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main Container -->
+    <main class="app-layer flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
+
+        <!-- Status & Unified Scope Bar -->
+        <div class="matrix-panel rounded-2xl px-4 py-3 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-3 text-xs font-mono">
+            <div class="flex items-center gap-2.5 text-matrixText">
+                <span class="w-2.5 h-2.5 rounded-full bg-phosphorBright animate-pulse shrink-0"></span>
+                <span id="datasetSummaryText" class="leading-relaxed">Inicjalizacja strumienia danych archiwalnych...</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 w-full xl:w-auto justify-between xl:justify-end">
+                <div class="flex items-center gap-1.5 bg-voidBg/90 border border-phosphor/35 rounded-xl px-2.5 py-1.5">
+                    <i class="fa-solid fa-calendar-range text-phosphorBright"></i>
+                    <span class="text-matrixMuted hidden sm:inline">Okres:</span>
+                    <select id="globalScopeSelect" onchange="onScopeChange(this.value)" class="bg-transparent text-phosphorBright font-bold focus:outline-none cursor-pointer">
+                        <option value="ALL_TIME" class="bg-matrixCard text-matrixText">Pełna baza (od 1996)</option>
+                        <option value="3650" class="bg-matrixCard text-matrixText">Ostatnie 10 lat (3650 dni)</option>
+                        <option value="1825" class="bg-matrixCard text-matrixText">Ostatnie 5 lat (1825 dni)</option>
+                        <option value="365" class="bg-matrixCard text-matrixText">Ostatni 1 rok (365 dni)</option>
+                        <option value="180" class="bg-matrixCard text-matrixText">Ostatnie 180 dni</option>
+                        <option value="90" class="bg-matrixCard text-matrixText">Ostatnie 90 dni</option>
+                        <option value="30" class="bg-matrixCard text-matrixText">Ostatnie 30 dni</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center gap-1.5 bg-voidBg/90 border border-matrixLine rounded-xl px-2.5 py-1.5">
+                    <i class="fa-regular fa-clock text-teal-300"></i>
+                    <select id="globalSessionSelect" onchange="onGlobalSessionChange(this.value)" class="bg-transparent text-matrixText font-semibold focus:outline-none cursor-pointer">
+                        <option value="ALL" class="bg-matrixCard">14:00 + 22:00</option>
+                        <option value="14:00" class="bg-matrixCard">Tylko 14:00</option>
+                        <option value="22:00" class="bg-matrixCard">Tylko 22:00</option>
+                    </select>
+                </div>
+
+                <span id="periodBadge" class="px-2.5 py-1.5 rounded-xl bg-phosphor/10 border border-phosphor/30 text-phosphorBright font-semibold inline-flex items-center gap-1.5">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span>Pełna baza (od 1996)</span>
+                </span>
+                <span id="backtestBadge" class="px-2.5 py-1.5 rounded-xl bg-cyberTeal/15 border border-cyberTeal/35 text-teal-300 font-semibold inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-check-double"></i>
+                    <span>Moje typy: <strong>0</strong></span>
+                </span>
+                <span id="lastSyncBadge" class="px-2.5 py-1.5 rounded-xl bg-voidBg border border-matrixLine text-matrixMuted font-mono inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-signal"></i>
+                    <span>--:--</span>
+                </span>
+            </div>
+        </div>
+
         <!-- ==================== VIEW 1: STUDIO & MASZYNA ==================== -->
         <section id="view-dashboard" class="tab-view-animate space-y-6">
-            <div class="matrix-panel rounded-3xl p-5 sm:p-6">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-matrixLine pb-4 mb-5">
+
+            <div class="matrix-panel-raised rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-matrixLine pb-5 mb-6">
                     <div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span id="dashboardPeriodTag" class="px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold bg-phosphor/15 text-phosphorBright border border-phosphor/35">Konsensus Rady Modeli</span>
-                            <span id="daysLabel" class="text-xs font-mono text-matrixMuted">0 losowań</span>
+                        <div class="flex flex-wrap items-center gap-2 mb-1.5 font-mono">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-phosphor/15 text-phosphorBright border border-phosphor/40">
+                                ENSEMBLE_BORDA // 4 MODELE
+                            </span>
+                            <span id="dashboardPeriodTag" class="text-xs text-matrixMuted">Analiza dla wybranego okresu</span>
                         </div>
-                        <h2 class="font-display text-xl sm:text-2xl font-bold text-matrixText mt-1.5">Złota 6 — Typowanie na najbliższe losowanie</h2>
-                        <p class="text-xs font-mono text-matrixMuted mt-0.5">Cel losowania: <strong id="nextDrawTarget" class="text-phosphorBright">--</strong></p>
+                        <h1 class="font-display text-xl sm:text-2xl font-bold text-matrixText tracking-wide">
+                            ZŁOTA 6 — PREDYKCJA NA NAJBLIŻSZE LOSOWANIE
+                        </h1>
+                        <p class="text-xs font-mono text-matrixMuted mt-1">
+                            Cel losowania: <strong id="nextDrawTarget" class="text-phosphorBright">--</strong>
+                            • Próba: <strong id="daysLabel" class="text-matrixText">0 losowań</strong>
+                        </p>
                     </div>
 
-                    <button onclick="spinAndRelease('predictedBallsContainer', 'mainDrum')" class="px-4 py-2.5 rounded-xl bg-phosphor hover:bg-phosphorBright text-voidBg font-display font-bold text-xs sm:text-sm uppercase transition active:scale-95 self-start lg:self-auto">
-                        <i class="fa-solid fa-play mr-1.5"></i> Zwolnij kule z maszyny
+                    <button onclick="spinAndRelease('predictedBallsContainer', 'mainDrumBalls')" class="self-start lg:self-auto px-4 py-2.5 rounded-xl bg-phosphor hover:bg-phosphorBright text-voidBg font-display font-bold text-xs tracking-wider uppercase shadow-lg shadow-phosphor/25 transition active:scale-95 flex items-center gap-2">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span>WYRZUĆ KULE Z MASZYNY</span>
                     </button>
                 </div>
 
-                <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-center">
-                    <div class="xl:col-span-3 flex flex-col items-center justify-center bg-voidBg/70 border border-matrixLine rounded-2xl p-4">
-                        <div id="mainDrum" class="lotto-drum relative w-36 h-36 rounded-full border-2 border-phosphor/40 bg-matrixCard/90 overflow-hidden">
-                            <div id="mainDrumBalls" class="w-full h-full relative"></div>
+                <!-- Chamber + Released 6 Spheres -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-4 flex flex-col items-center justify-center">
+                        <div id="mainDrumBalls" class="mixing-chamber">
+                            <div class="chamber-rotor"></div>
                         </div>
-                        <span class="text-[11px] font-mono text-matrixMuted mt-3">Komora konsensusu (MLP + M + Cz + P)</span>
+                        <span class="text-[11px] font-mono text-matrixMuted mt-3 tracking-wider">KOMORA MIESZAJĄCA // MATRIX_CORE</span>
                     </div>
 
-                    <div id="predictedBallsContainer" class="xl:col-span-9 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+                    <div class="lg:col-span-8">
+                        <div id="predictedBallsContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3"></div>
+                    </div>
+                </div>
+
+                <!-- Model Weights Legend -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-6 pt-5 border-t border-matrixLine text-xs">
+                    <div class="p-3 rounded-2xl bg-voidBg/80 border border-matrixLine">
+                        <div class="flex items-center justify-between font-mono font-bold text-phosphorBright mb-0.5">
+                            <span><i class="fa-solid fa-brain mr-1.5"></i>Sieć MLP</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-phosphor/15 text-phosphorBright">30%</span>
+                        </div>
+                        <p class="text-matrixMuted text-[11px]">Nieliniowe przejścia sekwencyjne.</p>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-voidBg/80 border border-matrixLine">
+                        <div class="flex items-center justify-between font-mono font-bold text-teal-300 mb-0.5">
+                            <span><i class="fa-solid fa-diagram-project mr-1.5"></i>Markow II rzędu</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyberTeal/15 text-teal-300">25%</span>
+                        </div>
+                        <p class="text-matrixMuted text-[11px]">Prawdopodobieństwo warunkowe z 2 losowań.</p>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-voidBg/80 border border-matrixLine">
+                        <div class="flex items-center justify-between font-mono font-bold text-emerald-300 mb-0.5">
+                            <span><i class="fa-solid fa-fire mr-1.5"></i>Częstość + Przerwy</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">25%</span>
+                        </div>
+                        <p class="text-matrixMuted text-[11px]">Równowaga liczb gorących i opóźnionych.</p>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-voidBg/80 border border-matrixLine">
+                        <div class="flex items-center justify-between font-mono font-bold text-amberAlert mb-0.5">
+                            <span><i class="fa-solid fa-link mr-1.5"></i>Koincydencje par</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amberAlert">20%</span>
+                        </div>
+                        <p class="text-matrixMuted text-[11px]">Najsilniejsze korelacje współwystępowania.</p>
+                    </div>
                 </div>
             </div>
 
+            <!-- Charts & Heatmap Grid -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-6 matrix-panel rounded-3xl p-5">
-                    <div class="mb-3">
-                        <h3 class="font-display text-lg font-bold text-matrixText">Ranking Punktów Bordy (TOP 10)</h3>
-                        <p id="bordaChartSubtitle" class="text-xs font-mono text-matrixMuted">Wynik konsensusu</p>
+                <div class="lg:col-span-5 matrix-panel rounded-3xl p-5 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-display text-base font-bold text-matrixText flex items-center gap-2 tracking-wide">
+                            <i class="fa-solid fa-chart-column text-phosphorBright"></i>
+                            TOP 10 KANDYDATÓW (BORDA)
+                        </h3>
+                        <p id="bordaChartSubtitle" class="text-xs font-mono text-matrixMuted mt-0.5">Wynik konsensusu 4 modeli</p>
                     </div>
-                    <div class="h-64"><canvas id="bordaChart"></canvas></div>
+                    <div class="relative h-64 sm:h-72 w-full mt-4">
+                        <canvas id="bordaChart"></canvas>
+                    </div>
                 </div>
 
-                <div class="lg:col-span-6 matrix-panel rounded-3xl p-5">
-                    <div class="mb-3">
-                        <h3 class="font-display text-lg font-bold text-matrixText">Mapa Częstotliwości</h3>
-                        <p id="heatmapSubtitle" class="text-xs font-mono text-matrixMuted">Częstość i typowana 6-tka</p>
+                <div class="lg:col-span-7 matrix-panel rounded-3xl p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="font-display text-base font-bold text-matrixText flex items-center gap-2 tracking-wide">
+                                <i class="fa-solid fa-grid text-phosphorBright"></i>
+                                MAPA CIEPLNA LICZB (1–80)
+                            </h3>
+                            <p id="heatmapSubtitle" class="text-xs font-mono text-matrixMuted mt-0.5">Częstość i wyróżniona Złota 6</p>
+                        </div>
+                        <div class="flex items-center gap-2 text-[11px] font-mono">
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-phosphor/15 text-phosphorBright border border-phosphor/35">Gorące</span>
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-cyberTeal/15 text-teal-300 border border-cyberTeal/35">Zimne</span>
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-phosphor/25 text-phosphorBright border border-phosphorBright font-bold">Złota 6</span>
+                        </div>
                     </div>
                     <div id="heatmapGrid" class="grid grid-cols-8 sm:grid-cols-10 gap-1.5"></div>
                 </div>
             </div>
 
-            <div class="matrix-panel rounded-3xl p-5">
+            <!-- Borda Breakdown Table -->
+            <div class="matrix-panel rounded-3xl p-5 overflow-hidden">
                 <div class="mb-4">
-                    <h3 class="font-display text-lg font-bold text-matrixText">Szczegółowa Tabela Punktacji (TOP 12)</h3>
-                    <p id="bordaTableSubtitle" class="text-xs font-mono text-matrixMuted">Punktacja Bordy oraz pozycja (#) w każdym z 4 modeli</p>
+                    <h3 class="font-display text-base font-bold text-matrixText flex items-center gap-2 tracking-wide">
+                        <i class="fa-solid fa-list-ol text-phosphorBright"></i>
+                        RANKING BORDA — TOP 12 LICZB
+                    </h3>
+                    <p id="bordaTableSubtitle" class="text-xs font-mono text-matrixMuted mt-0.5">Punkty Bordy i pozycja (#) w każdym z 4 modeli</p>
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse min-w-[760px]">
+                    <table class="w-full text-left border-collapse min-w-[700px]">
                         <thead>
                             <tr class="border-b border-matrixLine text-[11px] font-mono uppercase text-matrixMuted">
-                                <th class="py-2 px-3">Poz.</th>
-                                <th class="py-2 px-3">Liczba</th>
-                                <th class="py-2 px-3">Suma Bordy</th>
-                                <th class="py-2 px-3">MLP (30%)</th>
-                                <th class="py-2 px-3">Markow (25%)</th>
-                                <th class="py-2 px-3">Częstość (25%)</th>
-                                <th class="py-2 px-3">Pary (20%)</th>
-                                <th class="py-2 px-3">Trafienia</th>
-                                <th class="py-2 px-3">Ostatnio</th>
+                                <th class="py-2.5 px-3">Poz.</th>
+                                <th class="py-2.5 px-3">Liczba</th>
+                                <th class="py-2.5 px-3">Borda Σ</th>
+                                <th class="py-2.5 px-3">Sieć MLP</th>
+                                <th class="py-2.5 px-3">Markow II</th>
+                                <th class="py-2.5 px-3">Częstość</th>
+                                <th class="py-2.5 px-3">Pary</th>
+                                <th class="py-2.5 px-3">Trafień</th>
+                                <th class="py-2.5 px-3">Ostatnio</th>
                             </tr>
                         </thead>
-                        <tbody id="bordaTableBody" class="divide-y divide-matrixLine/60"></tbody>
+                        <tbody id="bordaTableBody" class="divide-y divide-matrixLine/40 text-sm"></tbody>
                     </table>
                 </div>
             </div>
@@ -300,233 +528,323 @@
 
         <!-- ==================== VIEW 2: RADA MODELI II ==================== -->
         <section id="view-models180" class="hidden tab-view-animate space-y-6">
-            <div class="matrix-panel rounded-3xl p-5 sm:p-6">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-matrixLine pb-4 mb-5">
+            <div class="matrix-panel-raised rounded-3xl p-5 sm:p-7">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-matrixLine pb-5 mb-6">
                     <div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span id="m180PeriodTag" class="px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold bg-cyberTeal/15 text-teal-300 border border-cyberTeal/35">Bayes + Extra Trees + k-NN + Kształt</span>
-                            <span id="m180SummaryText" class="text-xs font-mono text-matrixMuted">0 losowań</span>
+                        <div class="flex flex-wrap items-center gap-2 mb-1.5 font-mono">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyberTeal/15 text-teal-300 border border-cyberTeal/40">
+                                COUNCIL_II // BAYES + EXTRA TREES + k-NN + KSZTAŁT
+                            </span>
+                            <span id="m180PeriodTag" class="text-xs text-matrixMuted">Okres synchronizowany z filtrem</span>
                         </div>
-                        <h2 class="font-display text-xl sm:text-2xl font-bold text-matrixText mt-1.5">Rada Modeli II — Złota szóstka</h2>
-                        <p class="text-xs font-mono text-matrixMuted mt-0.5">Cel losowania: <strong id="m180NextDrawTarget" class="text-teal-300">--</strong></p>
+                        <h2 class="font-display text-xl sm:text-2xl font-bold text-matrixText tracking-wide">
+                            ZŁOTA SZÓSTKA RADY MODELI II
+                        </h2>
+                        <p class="text-xs font-mono text-matrixMuted mt-1">
+                            Cel losowania: <strong id="m180NextDrawTarget" class="text-phosphorBright">--</strong>
+                            • Próba: <strong id="m180SummaryText" class="text-matrixText">0 losowań</strong>
+                        </p>
                     </div>
-
-                    <button onclick="spinAndRelease('m180PredictedBallsContainer', 'drum180')" class="px-4 py-2.5 rounded-xl bg-cyberTeal hover:bg-teal-300 text-voidBg font-display font-bold text-xs sm:text-sm uppercase transition active:scale-95 self-start lg:self-auto">
-                        <i class="fa-solid fa-play mr-1.5"></i> Zwolnij kule Rady II
+                    <button onclick="spinAndRelease('m180PredictedBallsContainer', 'drum180Balls')" class="self-start lg:self-auto px-4 py-2.5 rounded-xl bg-teal-400 hover:bg-teal-300 text-voidBg font-display font-bold text-xs tracking-wider uppercase shadow-lg shadow-teal-500/20 transition active:scale-95 flex items-center gap-2">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span>ZAKRĘĆ KOMORĄ RADY II</span>
                     </button>
                 </div>
 
-                <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-center">
-                    <div class="xl:col-span-3 flex flex-col items-center justify-center bg-voidBg/70 border border-matrixLine rounded-2xl p-4">
-                        <div id="drum180" class="lotto-drum relative w-36 h-36 rounded-full border-2 border-cyberTeal/40 bg-matrixCard/90 overflow-hidden">
-                            <div id="drum180Balls" class="w-full h-full relative"></div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-4 flex flex-col items-center justify-center">
+                        <div id="drum180Balls" class="mixing-chamber">
+                            <div class="chamber-rotor"></div>
                         </div>
-                        <span class="text-[11px] font-mono text-matrixMuted mt-3">Konsensus Rady Modeli II</span>
+                        <span class="text-[11px] font-mono text-matrixMuted mt-3 tracking-wider">KOMORA RADY II // CONSENSUS_B</span>
                     </div>
-
-                    <div id="m180PredictedBallsContainer" class="xl:col-span-9 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+                    <div class="lg:col-span-8">
+                        <div id="m180PredictedBallsContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3"></div>
+                    </div>
                 </div>
 
-                <div id="m180IndividualModelsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6"></div>
+                <div id="m180IndividualModelsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-6 pt-5 border-t border-matrixLine"></div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-6 matrix-panel rounded-3xl p-5">
-                    <div class="mb-3">
-                        <h3 class="font-display text-lg font-bold text-matrixText">Ranking Rady Modeli II (TOP 10)</h3>
-                        <p id="m180ChartSubtitle" class="text-xs font-mono text-matrixMuted">Łączna punktacja Bordy 4 modeli</p>
+                <div class="lg:col-span-5 matrix-panel rounded-3xl p-5 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-display text-base font-bold text-matrixText flex items-center gap-2 tracking-wide">
+                            <i class="fa-solid fa-chart-simple text-teal-300"></i>
+                            TOP 10 — RADA MODELI II
+                        </h3>
+                        <p id="m180ChartSubtitle" class="text-xs font-mono text-matrixMuted mt-0.5">Łączna punktacja Bordy 4 modeli</p>
                     </div>
-                    <div class="h-64"><canvas id="m180BordaChart"></canvas></div>
+                    <div class="relative h-64 sm:h-72 w-full mt-4">
+                        <canvas id="m180BordaChart"></canvas>
+                    </div>
                 </div>
 
-                <div class="lg:col-span-6 matrix-panel rounded-3xl p-5">
-                    <div class="mb-3">
-                        <h3 class="font-display text-lg font-bold text-matrixText">Mapa Częstotliwości (Rada II)</h3>
-                        <p class="text-xs font-mono text-matrixMuted">Podświetlona Złota szóstka Rady II</p>
+                <div class="lg:col-span-7 matrix-panel rounded-3xl p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="font-display text-base font-bold text-matrixText flex items-center gap-2 tracking-wide">
+                                <i class="fa-solid fa-table-cells text-teal-300"></i>
+                                ROZKŁAD CZĘSTOŚCI W OKRESIE
+                            </h3>
+                            <p class="text-xs font-mono text-matrixMuted mt-0.5">Wyróżniono Złotą szóstkę Rady Modeli II</p>
+                        </div>
                     </div>
                     <div id="m180HeatmapGrid" class="grid grid-cols-8 sm:grid-cols-10 gap-1.5"></div>
                 </div>
             </div>
 
-            <div class="matrix-panel rounded-3xl p-5">
+            <div class="matrix-panel rounded-3xl p-5 overflow-hidden">
                 <div class="mb-4">
-                    <h3 class="font-display text-lg font-bold text-matrixText">Szczegółowa Tabela Rady Modeli II (TOP 12)</h3>
+                    <h3 class="font-display text-base font-bold text-matrixText flex items-center gap-2 tracking-wide">
+                        <i class="fa-solid fa-ranking-star text-teal-300"></i>
+                        RANKING BORDA — RADA MODELI II (TOP 12)
+                    </h3>
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse min-w-[760px]">
+                    <table class="w-full text-left border-collapse min-w-[700px]">
                         <thead>
                             <tr class="border-b border-matrixLine text-[11px] font-mono uppercase text-matrixMuted">
-                                <th class="py-2 px-3">Poz.</th>
-                                <th class="py-2 px-3">Liczba</th>
-                                <th class="py-2 px-3">Suma Bordy</th>
-                                <th class="py-2 px-3">Bayes (25%)</th>
-                                <th class="py-2 px-3">Extra Trees (30%)</th>
-                                <th class="py-2 px-3">k-NN (25%)</th>
-                                <th class="py-2 px-3">Kształt (20%)</th>
-                                <th class="py-2 px-3">Trafienia</th>
-                                <th class="py-2 px-3">Ostatnio</th>
+                                <th class="py-2.5 px-3">Poz.</th>
+                                <th class="py-2.5 px-3">Liczba</th>
+                                <th class="py-2.5 px-3">Borda Σ</th>
+                                <th class="py-2.5 px-3">Bayes</th>
+                                <th class="py-2.5 px-3">Extra Trees</th>
+                                <th class="py-2.5 px-3">k-NN</th>
+                                <th class="py-2.5 px-3">Kształt</th>
+                                <th class="py-2.5 px-3">Trafień</th>
+                                <th class="py-2.5 px-3">Ostatnio</th>
                             </tr>
                         </thead>
-                        <tbody id="m180BordaTableBody" class="divide-y divide-matrixLine/60"></tbody>
+                        <tbody id="m180BordaTableBody" class="divide-y divide-matrixLine/40 text-sm"></tbody>
                     </table>
                 </div>
             </div>
         </section>
 
-        <!-- ==================== VIEW 3: MAPY ==================== -->
+        <!-- ==================== VIEW 3: MAPY MULTIPASKO (INDEPENDENT AI) ==================== -->
         <section id="view-mapy" class="hidden tab-view-animate space-y-6">
-            <div class="matrix-panel rounded-3xl p-5 sm:p-6 space-y-5">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-matrixLine pb-4">
+            <div class="matrix-panel-raised rounded-3xl p-5 sm:p-7">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-matrixLine pb-5 mb-6">
                     <div>
-                        <div class="flex items-center gap-2 flex-wrap font-mono text-xs">
-                            <span id="mapDrawsCountBadge" class="px-2.5 py-0.5 rounded bg-phosphor/15 text-phosphorBright border border-phosphor/35 font-bold">0 wyników</span>
-                            <span id="mapResultsBanner" class="px-2.5 py-0.5 rounded bg-voidBg text-matrixMuted border border-matrixLine">Liczba wyników: 0</span>
-                            <span id="mapLastRefreshBadge" class="px-2.5 py-0.5 rounded bg-voidBg text-matrixMuted border border-matrixLine">--:--:--</span>
+                        <div class="flex flex-wrap items-center gap-2 mb-1.5 font-mono">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-phosphor/15 text-phosphorBright border border-phosphor/40">
+                                MAP_SCANNER // MULTIPASKO 1–80
+                            </span>
+                            <span id="mapDrawsCountBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyberTeal/15 text-teal-300 border border-cyberTeal/35">
+                                9 wyników
+                            </span>
+                            <span id="mapResultsBanner" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-voidBg text-phosphorBright border border-matrixLine">
+                                Liczba wyników: 9
+                            </span>
+                            <span class="text-xs text-matrixMuted">Powtórzenia w wierszu zliczane pełną wagą</span>
                         </div>
-                        <h2 class="font-display text-xl sm:text-2xl font-bold text-matrixText mt-1.5">Analizator Mapy (Powtórzenia dozwolone)</h2>
-                        <p id="mapSourceStatusText" class="text-xs font-mono text-matrixMuted mt-0.5"></p>
+                        <h2 class="font-display text-xl sm:text-2xl font-bold text-matrixText tracking-wide">
+                            MAPA MULTI MULTI — TYPOWANE 6 LICZB (AI)
+                        </h2>
+                        <p id="mapSourceStatusText" class="text-xs font-mono text-matrixMuted mt-1">
+                            Analiza CSV / JSON z Multipasko • Liczba wyników: 9
+                        </p>
                     </div>
 
-                    <div class="flex items-center gap-2 flex-wrap font-mono text-xs">
-                        <button onclick="refreshMapAnalyzer(true)" class="px-3 py-2 rounded-xl bg-phosphor/15 hover:bg-phosphor/25 border border-phosphor/40 text-phosphorBright font-bold transition">
-                            <i id="mapSyncIcon" class="fa-solid fa-rotate mr-1"></i> Przelicz
+                    <div class="flex flex-wrap items-center gap-2 font-mono">
+                        <button onclick="spinAndRelease('mapTop6BallsContainer', 'drumMapBalls')" class="px-4 py-2.5 rounded-xl bg-phosphor hover:bg-phosphorBright text-voidBg font-display font-bold text-xs tracking-wider uppercase shadow-lg shadow-phosphor/25 transition active:scale-95 flex items-center gap-2">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>WYRZUĆ 6 Z MAPY</span>
                         </button>
-                        <button onclick="toggleMapAutoRefresh()" class="px-3 py-2 rounded-xl bg-voidBg hover:bg-matrixRaised border border-matrixLine text-matrixMuted transition">
+                        <button onclick="refreshMapAnalyzer(true)" class="px-3.5 py-2.5 rounded-xl bg-voidBg hover:bg-matrixRaised border border-phosphor/40 text-xs font-bold text-phosphorBright transition flex items-center gap-1.5">
+                            <i id="mapSyncIcon" class="fa-solid fa-rotate"></i>
+                            <span>Przelicz</span>
+                        </button>
+                        <button onclick="toggleMapAutoRefresh()" id="btnToggleMapAuto" class="px-3 py-2.5 rounded-xl bg-voidBg border border-matrixLine text-xs font-semibold text-matrixMuted hover:text-phosphorBright transition">
+                            <i class="fa-solid fa-clock-rotate-left mr-1 text-phosphorBright"></i>
                             <span id="mapAutoRefreshLabel">Auto: ON (5m)</span>
                         </button>
-                        <button onclick="resetMapAnalyzerSample()" class="px-3 py-2 rounded-xl bg-voidBg hover:bg-matrixRaised border border-matrixLine text-matrixMuted transition">
-                            Domyślne
-                        </button>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-center">
-                    <div class="xl:col-span-3 flex flex-col items-center justify-center bg-voidBg/70 border border-matrixLine rounded-2xl p-4">
-                        <div id="drumMap" class="lotto-drum relative w-36 h-36 rounded-full border-2 border-phosphor/40 bg-matrixCard/90 overflow-hidden">
-                            <div id="drumMapBalls" class="w-full h-full relative"></div>
+                <!-- Chamber + Predicted 6 Spheres -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-4 flex flex-col items-center justify-center">
+                        <div id="drumMapBalls" class="mixing-chamber">
+                            <div class="chamber-rotor"></div>
                         </div>
-                        <span id="mapTotalOccurrencesInfo" class="text-[11px] font-mono text-matrixMuted mt-3 text-center"></span>
+                        <span class="text-[11px] font-mono text-matrixMuted mt-3 tracking-wider">KOMORA MAPY // SPATIAL_AI</span>
                     </div>
 
-                    <div id="mapTop6BallsContainer" class="xl:col-span-9 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+                    <div class="lg:col-span-8">
+                        <div id="mapTop6BallsContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3"></div>
+                    </div>
                 </div>
 
-                <div id="mapAiModelsSummary" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 text-xs"></div>
+                <div id="mapAiModelsSummary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-6 pt-5 border-t border-matrixLine text-xs"></div>
+            </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-2 border-t border-matrixLine">
-                    <div class="lg:col-span-6 space-y-2">
-                        <label class="text-xs font-mono font-bold text-matrixText block">Wklej dane CSV / mapy (1–80)</label>
-                        <textarea id="mapRawPasteInput" rows="3" placeholder="Wklej wiersze CSV lub liczby 1..80..." class="w-full bg-voidBg border border-matrixLine rounded-xl p-3 text-xs font-mono text-matrixText focus:outline-none focus:border-phosphorBright"></textarea>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <button onclick="applyPastedMapData()" class="px-4 py-2 rounded-xl bg-phosphor hover:bg-phosphorBright text-voidBg font-display font-bold text-xs uppercase transition">
-                                Wczytaj wklejone dane
-                            </button>
-                            <label class="px-4 py-2 rounded-xl bg-voidBg hover:bg-matrixRaised border border-matrixLine text-phosphorBright font-mono text-xs font-bold cursor-pointer transition">
-                                <i class="fa-solid fa-file-csv mr-1"></i> Wgraj CSV / JSON
-                                <input type="file" accept=".csv,.txt,.json" onchange="handleMapFileUpload(event)" class="hidden">
+            <!-- Spatial 80 Grid + CSV Import -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 matrix-panel rounded-3xl p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="font-display text-base font-bold text-matrixText flex items-center gap-2 tracking-wide">
+                                <i class="fa-solid fa-border-all text-phosphorBright"></i>
+                                SIATKA MAPY (1–80) • LICZBA WYSTĄPIEŃ
+                            </h3>
+                            <p class="text-xs font-mono text-matrixMuted mt-0.5">
+                                Wyników: <strong id="mapResultsCountInline" class="text-phosphorBright">9</strong> • Każda liczba pokazuje dokładną liczbę trafień (np. 3x).
+                            </p>
+                        </div>
+                        <span id="mapLastRefreshBadge" class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-voidBg border border-matrixLine text-matrixMuted">
+                            --:--
+                        </span>
+                    </div>
+                    <div id="mapSpatialGrid80" class="grid grid-cols-8 sm:grid-cols-10 gap-1.5"></div>
+                </div>
+
+                <!-- Import CSV / JSON -->
+                <div class="lg:col-span-5 matrix-panel rounded-3xl p-5 flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                        <h3 class="font-display text-base font-bold text-matrixText flex items-center gap-2 tracking-wide">
+                            <i class="fa-solid fa-file-csv text-phosphorBright"></i>
+                            IMPORT CSV / JSON MAPY
+                        </h3>
+                        <p class="text-xs font-mono text-matrixMuted leading-relaxed">
+                            Wgraj plik <code class="text-phosphorBright">.csv</code> z Multipasko (z kolumnami <code class="text-matrixText">L1..L80</code>) lub wklej dowolną listę liczb (1–80, powtórzenia w wierszu są zachowywane).
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono">
+                            <label class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-phosphor/15 hover:bg-phosphor/25 border border-phosphor/40 text-phosphorBright font-bold text-xs cursor-pointer transition">
+                                <i class="fa-solid fa-upload"></i>
+                                <span>Wgraj plik CSV / JSON</span>
+                                <input type="file" accept=".csv,.txt,.json,text/csv,application/json" onchange="handleMapFileUpload(event)" class="hidden">
                             </label>
+                            <button onclick="resetMapAnalyzerSample()" class="py-2.5 px-3 rounded-xl bg-voidBg hover:bg-matrixRaised border border-matrixLine text-matrixMuted hover:text-matrixText font-semibold text-xs transition">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> Domyślne wyniki
+                            </button>
+                        </div>
+
+                        <div>
+                            <label class="text-xs font-mono font-semibold text-matrixMuted block mb-1">Wklej CSV lub wiersze liczb z mapy</label>
+                            <textarea id="mapRawPasteInput" rows="5" placeholder="Numer;Dzień;Miesiąc;Rok;L1;L2;...;L80&#10;lub same liczby w wierszach (powtórzenia dozwolone)..." class="w-full bg-voidBg border border-matrixLine rounded-xl p-3 text-xs font-mono text-matrixText focus:outline-none focus:border-phosphorBright"></textarea>
                         </div>
                     </div>
 
-                    <div class="lg:col-span-6">
-                        <div class="text-xs font-mono font-bold text-matrixText mb-2">Siatka 1–80 (licznik wystąpień w mapie)</div>
-                        <div id="mapSpatialGrid80" class="grid grid-cols-10 gap-1"></div>
-                    </div>
+                    <button onclick="applyPastedMapData()" class="w-full py-2.5 px-4 rounded-xl bg-phosphor hover:bg-phosphorBright text-voidBg font-display font-bold text-xs tracking-wider uppercase transition active:scale-95">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> PRZELICZ MAPĘ AI Z WKLEJONYCH DANYCH
+                    </button>
                 </div>
             </div>
 
+            <!-- Imported Rows Preview -->
             <div class="matrix-panel rounded-3xl p-5">
-                <h3 class="font-display text-lg font-bold text-matrixText mb-3">
-                    Podgląd wyników mapy (<span id="mapPreviewCountTitle" class="text-phosphorBright">0</span> • <span id="mapResultsCountInline">0</span>)
-                </h3>
-                <div id="mapDrawsPreviewContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[420px] overflow-y-auto pr-1"></div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-display text-base font-bold text-matrixText flex items-center gap-2 tracking-wide">
+                            <i class="fa-solid fa-list-check text-phosphorBright"></i>
+                            WCZYTANE WYNIKI MAPY (<span id="mapPreviewCountTitle" class="text-phosphorBright">9</span>)
+                        </h3>
+                        <p class="text-xs font-mono text-matrixMuted mt-0.5">Każda kula pokazuje ile razy dana liczba wystąpiła we wszystkich wczytanych wynikach.</p>
+                    </div>
+                    <span id="mapTotalOccurrencesInfo" class="text-xs font-mono font-bold text-phosphorBright bg-phosphor/10 border border-phosphor/30 px-3 py-1 rounded-xl">
+                        Łączna liczba wystąpień liczb: 0
+                    </span>
+                </div>
+                <div id="mapDrawsPreviewContainer" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
             </div>
 
-            <div class="matrix-panel rounded-3xl p-5">
-                <h3 class="font-display text-lg font-bold text-matrixText mb-3">Ranking Mapy AI (TOP 12)</h3>
+            <!-- AI Map Ranking Table -->
+            <div class="matrix-panel rounded-3xl p-5 overflow-hidden">
+                <div class="mb-4">
+                    <h3 class="font-display text-base font-bold text-matrixText flex items-center gap-2 tracking-wide">
+                        <i class="fa-solid fa-ranking-star text-phosphorBright"></i>
+                        RANKING AI DLA MAPY (TOP 12 LICZB)
+                    </h3>
+                </div>
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse min-w-[680px]">
+                    <table class="w-full text-left border-collapse min-w-[660px]">
                         <thead>
                             <tr class="border-b border-matrixLine text-[11px] font-mono uppercase text-matrixMuted">
-                                <th class="py-2 px-3">Poz.</th>
-                                <th class="py-2 px-3">Liczba</th>
-                                <th class="py-2 px-3">Wynik AI</th>
-                                <th class="py-2 px-3">MLP (30%)</th>
-                                <th class="py-2 px-3">Markow (25%)</th>
-                                <th class="py-2 px-3">2D (20%)</th>
-                                <th class="py-2 px-3">Bayes+ET+kNN (25%)</th>
-                                <th class="py-2 px-3">Wystąpienia</th>
+                                <th class="py-2.5 px-3">Poz.</th>
+                                <th class="py-2.5 px-3">Liczba</th>
+                                <th class="py-2.5 px-3">Wynik AI Σ</th>
+                                <th class="py-2.5 px-3">Sieć MLP</th>
+                                <th class="py-2.5 px-3">Markow II</th>
+                                <th class="py-2.5 px-3">Przestrzeń 2D</th>
+                                <th class="py-2.5 px-3">Bayes+ET+kNN</th>
+                                <th class="py-2.5 px-3">Wystąpiła</th>
                             </tr>
                         </thead>
-                        <tbody id="mapAiTableBody" class="divide-y divide-matrixLine/60"></tbody>
+                        <tbody id="mapAiTableBody" class="divide-y divide-matrixLine/40 text-sm"></tbody>
                     </table>
                 </div>
             </div>
         </section>
 
-        <!-- ==================== VIEW 4: TRAFIENIA ==================== -->
+        <!-- ==================== VIEW 4: SPRAWDZANIE TRAFIEŃ ==================== -->
         <section id="view-hits" class="hidden tab-view-animate space-y-6">
-            <div class="matrix-panel rounded-3xl p-5 sm:p-6 space-y-5">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-matrixLine pb-4">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="matrix-panel rounded-2xl p-4">
+                    <span class="text-[11px] font-mono uppercase text-matrixMuted block">Zweryfikowane zestawy</span>
+                    <div id="hitsTotalEvaluated" class="text-2xl font-extrabold font-mono text-matrixText mt-1">0</div>
+                    <span id="hitsPeriodCaption" class="text-[11px] font-mono text-phosphorBright mt-1 block truncate">Wszystkie okresy</span>
+                </div>
+                <div class="matrix-panel rounded-2xl p-4">
+                    <span class="text-[11px] font-mono uppercase text-matrixMuted block">Trafione liczby</span>
+                    <div id="hitsTotalMatched" class="text-2xl font-extrabold font-mono text-phosphorBright mt-1">0 / 0</div>
+                    <span id="hitsHitRatePct" class="text-[11px] font-mono text-matrixMuted mt-1 block">0.0% skuteczności</span>
+                </div>
+                <div class="matrix-panel rounded-2xl p-4">
+                    <span class="text-[11px] font-mono uppercase text-matrixMuted block">Średnia na losowanie</span>
+                    <div id="hitsAvgPerDraw" class="text-2xl font-extrabold font-mono text-teal-300 mt-1">0.00 / 6</div>
+                    <span id="hitsExpectedRandom" class="text-[11px] font-mono text-matrixMuted mt-1 block">Losowo: <span id="hitsExpectedRandomVal">1.50</span></span>
+                </div>
+                <div class="matrix-panel rounded-2xl p-4">
+                    <span class="text-[11px] font-mono uppercase text-matrixMuted block">Najlepszy wynik</span>
+                    <div id="hitsBestDrawScore" class="text-2xl font-extrabold font-mono text-phosphorBright mt-1">0 / 6</div>
+                    <span id="hitsBestDrawDate" class="text-[11px] font-mono text-matrixMuted mt-1 block truncate">--</span>
+                </div>
+            </div>
+
+            <div class="matrix-panel-raised rounded-3xl p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                        <h2 class="font-display text-xl sm:text-2xl font-bold text-matrixText">Weryfikacja Trafień & Historia Zestawów</h2>
-                        <p id="autoPicksStatusBar" class="text-xs font-mono text-matrixMuted mt-1"></p>
+                        <h2 class="font-display text-lg sm:text-xl font-bold text-matrixText flex items-center gap-2 tracking-wide">
+                            <i class="fa-solid fa-pen-nib text-phosphorBright"></i>
+                            WPISZ SWOJE 6 LICZB DO WYBRANEGO LOSOWANIA
+                        </h2>
+                        <p id="autoPicksStatusBar" class="text-xs font-mono text-matrixMuted mt-0.5">
+                            Wybierz dzień i godzinę losowania, wpisz 6 liczb — program zapisze je i sprawdzi trafienia.
+                        </p>
                     </div>
-                    <div class="flex items-center gap-2 flex-wrap font-mono text-xs">
-                        <button onclick="refreshUpcomingAutoPicksNow()" class="px-3.5 py-2 rounded-xl bg-phosphor/15 hover:bg-phosphor/25 border border-phosphor/40 text-phosphorBright font-bold transition">
-                            <i class="fa-solid fa-sync mr-1"></i> Przelicz najbliższe losowanie
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button onclick="refreshUpcomingAutoPicksNow()" class="px-3 py-1.5 rounded-xl bg-phosphor/15 hover:bg-phosphor/25 border border-phosphor/40 text-xs font-mono font-bold text-phosphorBright transition">
+                            <i class="fa-solid fa-sync mr-1"></i> Przelicz najbliższe
                         </button>
-                        <button onclick="clearAllUserPicks()" class="px-3.5 py-2 rounded-xl bg-voidBg hover:bg-matrixRaised border border-matrixLine text-red-300 transition">
-                            <i class="fa-solid fa-trash mr-1"></i> Wyczyść historię typów
+                        <button onclick="clearAllUserPicks()" class="px-3 py-1.5 rounded-xl bg-voidBg hover:bg-red-950/60 border border-matrixLine text-xs font-mono font-semibold text-matrixMuted hover:text-red-300 transition">
+                            <i class="fa-solid fa-trash-can mr-1"></i> Wyczyść moje typy
                         </button>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 font-mono">
-                    <div class="bg-voidBg/80 border border-matrixLine rounded-2xl p-3.5">
-                        <div class="text-[11px] text-matrixMuted">Sprawdzone zestawy</div>
-                        <div id="hitsTotalEvaluated" class="text-xl font-bold text-matrixText mt-1">0</div>
-                        <div id="hitsPeriodCaption" class="text-[10px] text-matrixMuted mt-0.5">Czeka na wyniki</div>
-                    </div>
-                    <div class="bg-voidBg/80 border border-matrixLine rounded-2xl p-3.5">
-                        <div class="text-[11px] text-matrixMuted">Łącznie trafień</div>
-                        <div id="hitsTotalMatched" class="text-xl font-bold text-phosphorBright mt-1">0 / 0</div>
-                    </div>
-                    <div class="bg-voidBg/80 border border-matrixLine rounded-2xl p-3.5">
-                        <div class="text-[11px] text-matrixMuted">Skuteczność (%)</div>
-                        <div id="hitsHitRatePct" class="text-xl font-bold text-teal-300 mt-1">0.0%</div>
-                    </div>
-                    <div class="bg-voidBg/80 border border-matrixLine rounded-2xl p-3.5">
-                        <div class="text-[11px] text-matrixMuted">Średnia / losowanie</div>
-                        <div id="hitsAvgPerDraw" class="text-xl font-bold text-matrixText mt-1">0.00 / 6</div>
-                        <div class="text-[10px] text-matrixMuted mt-0.5">Losowo: <span id="hitsExpectedRandomVal">1.50</span></div>
-                    </div>
-                    <div class="bg-voidBg/80 border border-matrixLine rounded-2xl p-3.5 col-span-2 lg:col-span-1">
-                        <div class="text-[11px] text-matrixMuted">Najlepszy wynik</div>
-                        <div id="hitsBestDrawScore" class="text-xl font-bold text-amberAlert mt-1">0 / 6</div>
-                        <div id="hitsBestDrawDate" class="text-[10px] text-matrixMuted mt-0.5 truncate">--</div>
-                    </div>
-                </div>
-
-                <!-- Manual Custom 6 Numbers Input -->
-                <div class="pt-3 border-t border-matrixLine grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
                     <div class="lg:col-span-5">
                         <label for="userDrawSelect" class="text-xs font-mono font-semibold text-matrixText block mb-1.5">
-                            Własny typ — wybierz losowanie
+                            Wybierz losowanie
                         </label>
                         <select id="userDrawSelect" onchange="onSelectDrawForUserPick(this.value)" class="w-full bg-voidBg border border-phosphor/35 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-mono text-phosphorBright focus:outline-none"></select>
                     </div>
+
                     <div class="lg:col-span-4">
                         <label for="userSixNumbersInput" class="text-xs font-mono font-semibold text-matrixText block mb-1.5">
-                            Twoje własne 6 liczb (<span id="userNumRangeHint">1–80</span>)
+                            Twoje 6 liczb (<span id="userNumRangeHint">1–80</span>)
                         </label>
                         <input id="userSixNumbersInput" type="text" placeholder="np. 5, 12, 24, 38, 61, 79" onkeydown="if(event.key==='Enter') saveUserSixNumbers()" class="w-full bg-voidBg border border-matrixLine rounded-xl px-3.5 py-2.5 text-sm font-mono text-matrixText focus:outline-none focus:border-phosphorBright">
                     </div>
+
                     <div class="lg:col-span-3 flex gap-2">
                         <button onclick="saveUserSixNumbers()" class="flex-1 py-2.5 px-4 rounded-xl bg-phosphor hover:bg-phosphorBright text-voidBg font-display font-bold text-xs sm:text-sm uppercase transition active:scale-95">
                             <i class="fa-solid fa-check mr-1"></i> ZAPISZ
                         </button>
-                        <button onclick="removeSelectedUserPick()" title="Usuń własny typ" class="py-2.5 px-3.5 rounded-xl bg-voidBg hover:bg-matrixRaised border border-matrixLine text-matrixMuted hover:text-red-300 text-xs transition">
+                        <button onclick="removeSelectedUserPick()" title="Usuń typ" class="py-2.5 px-3.5 rounded-xl bg-voidBg hover:bg-matrixRaised border border-matrixLine text-matrixMuted hover:text-red-300 text-xs transition">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
@@ -536,10 +854,11 @@
             <div class="matrix-panel rounded-3xl p-5">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-matrixLine pb-4 mb-5">
                     <div>
-                        <h3 class="font-display text-lg font-bold text-matrixText">TABELE TYPÓW WEDŁUG LOSOWAŃ I PRZEDZIAŁÓW</h3>
-                        <p class="text-xs font-mono text-matrixMuted mt-1">
-                            Złote kule z ramką = trafione po porównaniu z Bazą Losowań • Przygaszone = nietrafione.
-                        </p>
+                        <h3 class="font-display text-lg font-bold text-matrixText flex items-center gap-2 tracking-wide">
+                            <i class="fa-solid fa-bullseye text-phosphorBright"></i>
+                            LOSOWANIA ORAZ TWOJE 6 LICZB
+                        </h3>
+                        <p class="text-xs font-mono text-matrixMuted mt-1">Podświetlone kule = trafione, przygaszone = nietrafione.</p>
                     </div>
                     <div class="flex gap-1.5 font-mono">
                         <button onclick="setHitsSessionFilter('ALL')" id="hitsFilter-ALL" class="px-3 py-1 rounded-lg bg-phosphor text-voidBg font-bold text-xs">Wszystkie</button>
@@ -547,7 +866,7 @@
                         <button onclick="setHitsSessionFilter('22:00')" id="hitsFilter-22:00" class="px-3 py-1 rounded-lg bg-voidBg text-matrixMuted border border-matrixLine font-semibold text-xs">22:00</button>
                     </div>
                 </div>
-                <div id="hitsHistoryContainer" class="space-y-5 max-h-[850px] overflow-y-auto pr-1"></div>
+                <div id="hitsHistoryContainer" class="space-y-3 max-h-[640px] overflow-y-auto pr-1"></div>
             </div>
         </section>
 
@@ -556,7 +875,10 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-5 matrix-panel rounded-3xl p-5 space-y-5">
                     <div>
-                        <h3 class="font-display text-lg font-bold text-matrixText">IMPORT_JSON // BAZA (OD 1996)</h3>
+                        <h3 class="font-display text-lg font-bold text-matrixText flex items-center gap-2 tracking-wide">
+                            <i class="fa-solid fa-file-import text-phosphorBright"></i>
+                            IMPORT_JSON // BAZA (OD 1996)
+                        </h3>
                         <p class="text-xs font-mono text-matrixMuted mt-1">
                             Umieść <code class="text-phosphorBright">wyniki_lotto_pelna_baza.json</code> obok <code class="text-matrixText">index.html</code> lub wgraj ręcznie:
                         </p>
@@ -570,7 +892,10 @@
                     <hr class="border-matrixLine">
 
                     <div class="space-y-3">
-                        <h3 class="font-display text-lg font-bold text-matrixText">MANUAL_INJECT // DODAJ WYNIK</h3>
+                        <h3 class="font-display text-lg font-bold text-matrixText flex items-center gap-2 tracking-wide">
+                            <i class="fa-solid fa-paste text-teal-300"></i>
+                            MANUAL_INJECT // DODAJ WYNIK
+                        </h3>
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="text-xs font-mono font-semibold text-matrixMuted block mb-1">Data</label>
@@ -597,7 +922,8 @@
                 <div class="lg:col-span-7 matrix-panel rounded-3xl p-5 flex flex-col">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                         <div>
-                            <h3 class="font-display text-lg font-bold text-matrixText">
+                            <h3 class="font-display text-lg font-bold text-matrixText flex items-center gap-2 tracking-wide">
+                                <i class="fa-solid fa-clock-rotate-left text-phosphorBright"></i>
                                 DRAW_LOG (<span id="totalDrawsCount" class="text-phosphorBright">0</span>)
                             </h3>
                             <p class="text-xs font-mono text-matrixMuted">Podgląd najnowszych 150 wpisów</p>
@@ -614,6 +940,7 @@
         </section>
     </main>
 
+    <!-- Footer -->
     <footer class="app-layer border-t border-matrixLine bg-matrixCard/90 mt-10 py-5 text-xs font-mono text-matrixMuted">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="flex items-center gap-2 text-center sm:text-left">
@@ -625,6 +952,7 @@
     </footer>
 
     <script>
+        /* ==================== MATRIX RAIN BACKGROUND ==================== */
         let matrixAnimId = null;
         function initMatrixRain() {
             const canvas = document.getElementById('matrixCanvas');
@@ -653,22 +981,28 @@
 
                 ctx.fillStyle = 'rgba(3, 7, 4, 0.08)';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
+
                 ctx.font = `${fontSize}px "JetBrains Mono", monospace`;
 
                 for (let i = 0; i < drops.length; i++) {
                     const char = glyphs[Math.floor(Math.random() * glyphs.length)];
                     const x = i * fontSize;
                     const y = drops[i] * fontSize;
+
                     ctx.fillStyle = Math.random() > 0.94 ? '#BBF7D0' : '#22C55E';
                     ctx.fillText(char, x, y);
-                    if (y > canvas.height && Math.random() > 0.975) drops[i] = 0;
+
+                    if (y > canvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
                     drops[i] += 0.65;
                 }
             };
+
             matrixAnimId = requestAnimationFrame(step);
         }
 
-        const USER_PICKS_STORAGE_KEY = 'lottoai_user_picks_v2';
+        const USER_PICKS_STORAGE_KEY = 'lottoai_user_picks_v1';
         const AUTO_PICKS_STORAGE_KEY = 'lottoai_auto_picks_v3';
         const MAP_DATA_STORAGE_KEY = 'lottoai_multipasko_map_v1';
         const AUTO_WINDOWS = [
@@ -682,7 +1016,11 @@
             { drawNo: 17187, date: '2026-12-04', time: '22:00', numbers: [1, 9, 15, 19, 22, 24, 27, 36, 43, 46, 49, 50, 51, 57, 61, 64, 65, 74, 75, 78] },
             { drawNo: 17186, date: '2026-12-04', time: '14:00', numbers: [2, 9, 11, 17, 19, 20, 21, 22, 23, 24, 25, 30, 32, 42, 45, 49, 50, 60, 62, 64] },
             { drawNo: 17185, date: '2026-12-03', time: '22:00', numbers: [1, 4, 5, 6, 7, 11, 14, 15, 16, 19, 23, 31, 33, 41, 44, 47, 52, 61, 64, 79] },
-            { drawNo: 17184, date: '2026-12-03', time: '14:00', numbers: [3, 19, 21, 25, 26, 28, 29, 33, 34, 35, 38, 42, 46, 48, 54, 56, 66, 68, 69, 72] }
+            { drawNo: 17184, date: '2026-12-03', time: '14:00', numbers: [3, 19, 21, 25, 26, 28, 29, 33, 34, 35, 38, 42, 46, 48, 54, 56, 66, 68, 69, 72] },
+            { drawNo: 17183, date: '2026-12-02', time: '22:00', numbers: [5, 6, 7, 26, 28, 31, 33, 37, 44, 45, 46, 47, 50, 53, 55, 56, 57, 62, 65, 68] },
+            { drawNo: 17182, date: '2026-12-02', time: '14:00', numbers: [10, 14, 16, 19, 22, 29, 31, 34, 35, 42, 43, 46, 66, 67, 69, 70, 75, 76, 79, 80] },
+            { drawNo: 17181, date: '2026-12-01', time: '22:00', numbers: [5, 10, 12, 13, 14, 15, 17, 23, 28, 36, 38, 40, 41, 46, 48, 57, 74, 76, 78, 79] },
+            { drawNo: 17180, date: '2026-12-01', time: '14:00', numbers: [8, 10, 12, 16, 20, 22, 23, 28, 35, 42, 45, 52, 54, 55, 56, 57, 66, 67, 73, 78] }
         ];
 
         const STATE = {
@@ -697,8 +1035,8 @@
             currentTop6: [],
             dataSourceLabel: 'Ładowanie...',
             effectsEnabled: true,
-            userPicks: loadFromStorage(USER_PICKS_STORAGE_KEY, {}),
-            autoPicks: loadFromStorage(AUTO_PICKS_STORAGE_KEY, {}),
+            userPicks: loadUserPicksFromStorage(),
+            autoPicks: loadAutoPicksFromStorage(),
             selectedDrawKey: '',
             mapDraws: loadMapDrawsFromStorage(),
             mapSourceLabel: 'Domyślny zestaw mapy Multi Multi (powtórzenia dozwolone)',
@@ -722,24 +1060,6 @@
         };
 
         const POLISH_WEEKDAYS = ['ndz.', 'pon.', 'wt.', 'śr.', 'czw.', 'pt.', 'sob.'];
-
-        function loadFromStorage(key, fallback) {
-            try {
-                const raw = localStorage.getItem(key);
-                const parsed = raw ? JSON.parse(raw) : null;
-                return parsed && typeof parsed === 'object' ? parsed : fallback;
-            } catch (_) {
-                return fallback;
-            }
-        }
-
-        function saveUserPicksToStorage() {
-            try { localStorage.setItem(USER_PICKS_STORAGE_KEY, JSON.stringify(STATE.userPicks)); } catch (_) {}
-        }
-
-        function saveAutoPicksToStorage() {
-            try { localStorage.setItem(AUTO_PICKS_STORAGE_KEY, JSON.stringify(STATE.autoPicks)); } catch (_) {}
-        }
 
         function populateChamberBalls(holderId, highlightNums = []) {
             const holder = document.getElementById(holderId);
@@ -771,7 +1091,8 @@
                 setTimeout(() => drum.classList.remove('is-turbo'), 1150);
             }
             if (container) {
-                container.querySelectorAll('.ball-roll-out').forEach((card, i) => {
+                const cards = container.querySelectorAll('.ball-roll-out');
+                cards.forEach((card, i) => {
                     card.classList.remove('ball-roll-out');
                     card.style.setProperty('--drop-delay', `${i * 95}ms`);
                     void card.offsetWidth;
@@ -796,6 +1117,38 @@
             return `${gameType}|${dateStr}|${timeStr}`;
         }
 
+        function loadUserPicksFromStorage() {
+            try {
+                const raw = localStorage.getItem(USER_PICKS_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function saveUserPicksToStorage() {
+            try {
+                localStorage.setItem(USER_PICKS_STORAGE_KEY, JSON.stringify(STATE.userPicks));
+            } catch (_) {}
+        }
+
+        function loadAutoPicksFromStorage() {
+            try {
+                const raw = localStorage.getItem(AUTO_PICKS_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function saveAutoPicksToStorage() {
+            try {
+                localStorage.setItem(AUTO_PICKS_STORAGE_KEY, JSON.stringify(STATE.autoPicks));
+            } catch (_) {}
+        }
+
         function loadMapDrawsFromStorage() {
             try {
                 const raw = localStorage.getItem(MAP_DATA_STORAGE_KEY);
@@ -806,20 +1159,27 @@
         }
 
         function saveMapDrawsToStorage(rows) {
-            try { localStorage.setItem(MAP_DATA_STORAGE_KEY, JSON.stringify(rows)); } catch (_) {}
+            try {
+                localStorage.setItem(MAP_DATA_STORAGE_KEY, JSON.stringify(rows));
+            } catch (_) {}
         }
 
         function normalizeMapDrawArray(rows) {
             return (rows || [])
                 .map((item, idx) => {
                     if (!item || !Array.isArray(item.numbers)) return null;
-                    const nums = item.numbers.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 80);
+                    const nums = item.numbers
+                        .map(Number)
+                        .filter(n => Number.isInteger(n) && n >= 1 && n <= 80);
                     if (!nums.length) return null;
+                    const dateStr = item.date || new Date().toISOString().split('T')[0];
+                    const timeStr = item.time === '14:00' ? '14:00' : '22:00';
+                    const drawNo = item.drawNo ? Number(item.drawNo) : null;
                     return {
-                        id: item.id || `${item.drawNo || item.date || idx}-${item.time || '22:00'}-${idx}`,
-                        drawNo: item.drawNo ? Number(item.drawNo) : null,
-                        date: item.date || new Date().toISOString().split('T')[0],
-                        time: item.time === '14:00' ? '14:00' : '22:00',
+                        id: item.id || `${drawNo || dateStr}-${timeStr}-${idx}`,
+                        drawNo,
+                        date: dateStr,
+                        time: timeStr,
                         numbers: nums
                     };
                 })
@@ -827,11 +1187,18 @@
         }
 
         function formatIsoDate(year, month, day) {
-            return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const y = String(year).padStart(4, '0');
+            const m = String(month).padStart(2, '0');
+            const d = String(day).padStart(2, '0');
+            return `${y}-${m}-${d}`;
         }
 
         function parseCsvMapText(rawText) {
-            const lines = (rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const lines = (rawText || '')
+                .split(/\r?\n/)
+                .map(l => l.trim())
+                .filter(Boolean);
+
             if (!lines.length) return [];
 
             const firstCells = lines[0].split(/[;,|\t]+/).map(c => c.replace(/^["']|["']$/g, '').trim());
@@ -849,31 +1216,48 @@
             let fallbackIdx = 0;
 
             for (let i = 0; i < lines.length; i++) {
-                const cells = lines[i].split(/[;,|\t]+/).map(c => c.replace(/^["']|["']$/g, '').trim());
+                const line = lines[i];
+                const cells = line.split(/[;,|\t]+/).map(c => c.replace(/^["']|["']$/g, '').trim());
                 if (!cells.length) continue;
-                if (i === 0 && (firstCells[0]?.toLowerCase() === 'numer' || hasMapHeader)) continue;
+
+                if (i === 0 && (firstCells[0]?.toLowerCase() === 'numer' || hasMapHeader)) {
+                    continue;
+                }
 
                 if (hasMapHeader && Object.keys(lColMap).length > 0) {
                     const drawNoVal = Number(cells[0]);
                     const dayVal = Number(cells[1]);
                     const monthVal = Number(cells[2]);
                     const yearVal = Number(cells[3]);
+
                     let dateStr = new Date().toISOString().split('T')[0];
                     if (Number.isInteger(yearVal) && yearVal >= 1990 && Number.isInteger(monthVal) && monthVal >= 1 && monthVal <= 12 && Number.isInteger(dayVal) && dayVal >= 1 && dayVal <= 31) {
                         dateStr = formatIsoDate(yearVal, monthVal, dayVal);
                     }
+
                     const nums = [];
                     for (const [colIdxStr, mappedNum] of Object.entries(lColMap)) {
-                        const cellVal = cells[Number(colIdxStr)];
+                        const colIdx = Number(colIdxStr);
+                        const cellVal = cells[colIdx];
                         if (cellVal !== undefined && cellVal !== '') {
                             const numVal = Number(cellVal.replace(',', '.'));
-                            nums.push(Number.isInteger(numVal) && numVal >= 1 && numVal <= 80 ? numVal : mappedNum);
+                            if (Number.isInteger(numVal) && numVal >= 1 && numVal <= 80) {
+                                nums.push(numVal);
+                            } else {
+                                nums.push(mappedNum);
+                            }
                         }
                     }
+
                     if (nums.length > 0) {
                         const timeStr = (Number.isInteger(drawNoVal) && drawNoVal % 2 === 1) ? '14:00' : (fallbackIdx % 2 === 0 ? '22:00' : '14:00');
                         fallbackIdx++;
-                        parsed.push({ drawNo: Number.isInteger(drawNoVal) ? drawNoVal : null, date: dateStr, time: timeStr, numbers: nums });
+                        parsed.push({
+                            drawNo: Number.isInteger(drawNoVal) ? drawNoVal : null,
+                            date: dateStr,
+                            time: timeStr,
+                            numbers: nums
+                        });
                     }
                     continue;
                 }
@@ -881,6 +1265,7 @@
                 let lineDate = null;
                 let lineTime = null;
                 const nums = [];
+
                 for (const cell of cells) {
                     if (!cell) continue;
                     const isoMatch = cell.match(/^(\d{4}-\d{2}-\d{2})$/);
@@ -888,18 +1273,28 @@
                     if (isoMatch) { lineDate = isoMatch[1]; continue; }
                     if (plMatch) { lineDate = `${plMatch[3]}-${plMatch[2]}-${plMatch[1]}`; continue; }
                     if (/^(14:00|22:00)$/.test(cell)) { lineTime = cell; continue; }
-                    if (/^\d{1,2}:\d{2}$/.test(cell)) continue;
-                    for (const tok of (cell.match(/\b\d{1,2}\b/g) || [])) {
+                    if (/^\d{1,2}:\d{2}$/.test(cell)) { continue; }
+
+                    const foundInts = cell.match(/\b\d{1,2}\b/g) || [];
+                    for (const tok of foundInts) {
                         const val = Number(tok);
-                        if (Number.isInteger(val) && val >= 1 && val <= 80) nums.push(val);
+                        if (Number.isInteger(val) && val >= 1 && val <= 80) {
+                            nums.push(val);
+                        }
                     }
                 }
+
                 if (nums.length > 0) {
                     const effectiveTime = lineTime || (fallbackIdx % 2 === 0 ? '22:00' : '14:00');
                     fallbackIdx++;
-                    parsed.push({ date: lineDate || new Date().toISOString().split('T')[0], time: effectiveTime, numbers: nums });
+                    parsed.push({
+                        date: lineDate || new Date().toISOString().split('T')[0],
+                        time: effectiveTime,
+                        numbers: nums
+                    });
                 }
             }
+
             return normalizeMapDrawArray(parsed);
         }
 
@@ -934,12 +1329,17 @@
             const last1 = chrono[chrono.length - 1]?.numbers || [];
             const last2 = chrono.length >= 2 ? chrono[chrono.length - 2].numbers : [];
             const markovSpatialRaw = new Array(maxNum + 1).fill(0);
-            const gridCoords = (num) => ({ r: Math.floor((num - 1) / 10), c: (num - 1) % 10 });
+
+            const gridCoords = (num) => {
+                const idx = num - 1;
+                return { r: Math.floor(idx / 10), c: idx % 10 };
+            };
 
             for (let n = 1; n <= maxNum; n++) {
                 let mScore = 0;
                 for (const a of last1) mScore += 0.75 * (trans[a * stride + n] / ((freq[a] * 20) || 1));
                 for (const a of last2) mScore += 0.25 * (trans[a * stride + n] / ((freq[a] * 20) || 1));
+
                 const gn = gridCoords(n);
                 let neighborAffinity = 0;
                 for (const a of last1) {
@@ -969,10 +1369,10 @@
 
             const bayesEtKnnRaw = new Array(maxNum + 1).fill(0);
             const lastSet = new Set(last1);
-            const simScores = chrono.slice(0, -1).map((d, idx) => ({
-                nextDraw: chrono[idx + 1],
-                overlap: d.numbers.filter(x => lastSet.has(x)).length
-            })).sort((a, b) => b.overlap - a.overlap).slice(0, 6);
+            const simScores = chrono.slice(0, -1).map((d, idx) => {
+                const overlap = d.numbers.filter(x => lastSet.has(x)).length;
+                return { nextDraw: chrono[idx + 1], overlap };
+            }).sort((a, b) => b.overlap - a.overlap).slice(0, 6);
 
             const knnBoost = new Array(maxNum + 1).fill(0);
             simScores.forEach((item, rankIdx) => {
@@ -998,16 +1398,23 @@
                 const markovW = bMarkov.points[n] * 0.25;
                 const spatialW = bSpatial.points[n] * 0.20;
                 const bayesW = bBayes.points[n] * 0.25;
+                const totalScore = mlpW + markovW + spatialW + bayesW;
+
                 candidates.push({
                     number: n,
-                    totalScore: mlpW + markovW + spatialW + bayesW,
-                    mlpW, markovW, spatialW, bayesW,
-                    hits: freq[n], gap: gap[n]
+                    totalScore,
+                    mlpW,
+                    markovW,
+                    spatialW,
+                    bayesW,
+                    hits: freq[n],
+                    gap: gap[n]
                 });
             }
 
             candidates.sort((a, b) => b.totalScore - a.totalScore || a.number - b.number);
             const top6 = candidates.slice(0, 6).map(c => c.number).sort((a, b) => a - b);
+
             return { candidates, top6, nDraws, totalOccurrences, freq };
         }
 
@@ -1016,14 +1423,18 @@
             const top6Set = new Set(top6);
 
             populateChamberBalls('drumMapBalls', top6);
+
             document.getElementById('navMapDrawsBadge').textContent = `${nDraws}`;
             document.getElementById('mapDrawsCountBadge').textContent = `${nDraws} wyników`;
             document.getElementById('mapResultsBanner').textContent = `Liczba wyników: ${nDraws}`;
             document.getElementById('mapResultsCountInline').textContent = `${nDraws}`;
             document.getElementById('mapPreviewCountTitle').textContent = `${nDraws}`;
             document.getElementById('mapTotalOccurrencesInfo').textContent = `Łączna liczba wystąpień liczb: ${totalOccurrences.toLocaleString('pl-PL')}`;
-            document.getElementById('mapSourceStatusText').textContent = `${STATE.mapSourceLabel} • Wyników: ${nDraws} • Wystąpień liczb: ${totalOccurrences}.`;
-            document.getElementById('mapLastRefreshBadge').textContent = new Date().toTimeString().slice(0, 8);
+            document.getElementById('mapSourceStatusText').textContent =
+                `${STATE.mapSourceLabel} • Wyników: ${nDraws} • Wystąpień liczb (z powtórzeniami): ${totalOccurrences}.`;
+
+            const now = new Date();
+            document.getElementById('mapLastRefreshBadge').textContent = now.toTimeString().slice(0, 8);
 
             const ballsContainer = document.getElementById('mapTop6BallsContainer');
             ballsContainer.innerHTML = '';
@@ -1036,7 +1447,9 @@
                 card.innerHTML = `
                     <span class="text-[10px] font-mono uppercase text-matrixMuted mb-1.5">Kula #${idx + 1}</span>
                     <div class="w-16 h-16 rounded-full lotto-sphere-gold flex items-center justify-center font-display text-2xl font-bold mb-2">${item.number}</div>
-                    <div class="text-xs font-mono font-bold text-phosphorBright bg-phosphor/10 border border-phosphor/30 px-2.5 py-0.5 rounded-full mb-1.5">Wystąpiła: ${item.hits}x</div>
+                    <div class="text-xs font-mono font-bold text-phosphorBright bg-phosphor/10 border border-phosphor/30 px-2.5 py-0.5 rounded-full mb-1.5">
+                        Wystąpiła: ${item.hits}x
+                    </div>
                     <div class="w-full text-center">
                         <div class="text-xs font-mono font-bold text-phosphorBright">${item.totalScore.toFixed(2)} pkt</div>
                         <div class="w-full bg-matrixRaised h-1.5 rounded-full mt-1 overflow-hidden">
@@ -1047,7 +1460,8 @@
                 ballsContainer.appendChild(card);
             });
 
-            document.getElementById('mapAiModelsSummary').innerHTML = `
+            const summaryGrid = document.getElementById('mapAiModelsSummary');
+            summaryGrid.innerHTML = `
                 <div class="p-3 rounded-2xl bg-voidBg/80 border border-matrixLine">
                     <div class="flex items-center justify-between font-mono font-bold text-phosphorBright mb-0.5">
                         <span><i class="fa-solid fa-brain mr-1.5"></i>Sieć Neuronowa MLP</span>
@@ -1091,6 +1505,7 @@
                 else if (ratio < 0.28) cls = 'bg-cyberTeal/10 text-teal-300 border-cyberTeal/30';
                 const isTop = top6Set.has(item.number);
                 const topCls = isTop ? 'ring-2 ring-phosphorBright bg-phosphor/20 text-phosphorBright font-bold scale-105 z-10' : '';
+
                 const cell = document.createElement('div');
                 cell.className = `aspect-square rounded-xl border flex flex-col items-center justify-center transition ${cls} ${topCls}`;
                 cell.innerHTML = `<span class="text-xs sm:text-sm font-bold leading-none">${item.number}</span><span class="text-[10px] font-mono font-bold text-phosphorBright mt-0.5">${item.hits}x</span>`;
@@ -1148,6 +1563,7 @@
         async function refreshMapAnalyzer(manualClick = false) {
             const icon = document.getElementById('mapSyncIcon');
             if (manualClick && icon) icon.classList.add('fa-spin');
+
             try {
                 const res = await fetch(`./mapa_multipasko.json?t=${Date.now()}`, { cache: 'no-store' });
                 if (res.ok) {
@@ -1160,6 +1576,7 @@
                     }
                 }
             } catch (_) {}
+
             renderMapAnalyzerTab();
             if (icon) icon.classList.remove('fa-spin');
             if (manualClick) showToast(`Przeliczono mapę AI (${STATE.mapDraws.length} wyników).`, 'success');
@@ -1168,7 +1585,9 @@
         function applyPastedMapData() {
             const raw = document.getElementById('mapRawPasteInput')?.value || '';
             const parsed = parseCsvMapText(raw);
-            if (!parsed.length) return showToast('Nie wykryto poprawnych liczb (1–80) w wklejonym CSV.', 'error');
+            if (!parsed.length) {
+                return showToast('Nie wykryto poprawnych liczb (1–80) w wklejonym CSV.', 'error');
+            }
             STATE.mapDraws = parsed;
             STATE.mapSourceLabel = `Wklejone dane CSV (${parsed.length} wyników, powtórzenia dozwolone)`;
             saveMapDrawsToStorage(parsed);
@@ -1190,7 +1609,9 @@
                         if (Array.isArray(json)) parsed = normalizeMapDrawArray(json);
                     } catch (_) {}
                 }
-                if (!parsed.length) parsed = parseCsvMapText(text);
+                if (!parsed.length) {
+                    parsed = parseCsvMapText(text);
+                }
                 if (!parsed.length) {
                     event.target.value = '';
                     return showToast('Nie udało się odczytać poprawnych wyników z pliku.', 'error');
@@ -1216,7 +1637,9 @@
         function toggleMapAutoRefresh() {
             STATE.mapAutoRefresh = !STATE.mapAutoRefresh;
             const label = document.getElementById('mapAutoRefreshLabel');
-            if (label) label.textContent = STATE.mapAutoRefresh ? 'Auto: ON (5m)' : 'Auto: OFF';
+            if (label) {
+                label.textContent = STATE.mapAutoRefresh ? 'Auto: ON (5m)' : 'Auto: OFF';
+            }
             if (STATE.mapTimerId) {
                 clearInterval(STATE.mapTimerId);
                 STATE.mapTimerId = null;
@@ -1226,6 +1649,7 @@
             }
         }
 
+        /* ==================== CORE ENGINE & UI ==================== */
         function getScopeLabel(scopeMode) {
             return SCOPE_LABELS[scopeMode] || `Ostatnie ${scopeMode} dni`;
         }
@@ -1639,7 +2063,7 @@
             };
 
             const individualModels = [
-                { id: 'bayes', name: 'Bayes częściowy (częstościowy)', weightLabel: '25%', icon: 'fa-scale-balanced', colorClass: 'text-phosphorBright', desc: `Beta-Binomial na ${nDraws.toLocaleString('pl-PL')} losowaniach.`, top6: pickTop6(bBayes.points) },
+                { id: 'bayes', name: 'Bayes częstościowy', weightLabel: '25%', icon: 'fa-scale-balanced', colorClass: 'text-phosphorBright', desc: `Beta-Binomial na ${nDraws.toLocaleString('pl-PL')} losowaniach.`, top6: pickTop6(bBayes.points) },
                 { id: 'et', name: 'Extra Trees multi-output', weightLabel: '30%', icon: 'fa-tree', colorClass: 'text-emerald-300', desc: `Zespół 32 drzew na ${nDraws.toLocaleString('pl-PL')} losowaniach.`, top6: pickTop6(bET.points) },
                 { id: 'knn', name: 'Dni analogowe (k-NN)', weightLabel: '25%', icon: 'fa-clone', colorClass: 'text-teal-300', desc: `Do ${neighborLimit} najbardziej zbliżonych losowań.`, top6: pickTop6(bKNN.points) },
                 { id: 'shape', name: 'Model kształtu', weightLabel: '20%', icon: 'fa-shapes', colorClass: 'text-amberAlert', desc: 'Rozkład parzystości i przedziałów w okresie.', top6: pickTop6(bShape.points) }
@@ -1711,7 +2135,9 @@
         function updateDashboardUI(results, maxNum, totalSampleDraws) {
             const top6 = results.slice(0, 6).sort((a, b) => a.number - b.number);
             const top6Set = new Set(top6.map(item => item.number));
-            populateChamberBalls('mainDrumBalls', top6.map(item => item.number));
+            const top6Nums = top6.map(item => item.number);
+
+            populateChamberBalls('mainDrumBalls', top6Nums);
 
             const ballsContainer = document.getElementById('predictedBallsContainer');
             ballsContainer.innerHTML = '';
@@ -1966,7 +2392,7 @@
                     return `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-mono font-bold lotto-sphere-ink">${nVal}</span>`;
                 }
                 const isHit = actualSet.has(nVal);
-                return `<span title="${isHit ? 'TRAFIONA (' + nVal + ')' : 'Nietrafiona'}" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-mono font-bold transition ${isHit ? 'lotto-sphere-gold ring-2 ring-phosphorBright scale-110' : 'lotto-sphere-muted'}">${nVal}</span>`;
+                return `<span title="${isHit ? 'TRAFIONA (' + nVal + ')' : 'Nietrafiona'}" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-mono font-bold transition ${isHit ? 'lotto-sphere-gold ring-2 ring-phosphorBright/80 scale-105' : 'lotto-sphere-muted'}">${nVal}</span>`;
             }).join('');
         }
 
@@ -1995,21 +2421,27 @@
 
             select.value = STATE.selectedDrawKey;
             const currentPick = STATE.userPicks[STATE.selectedDrawKey];
-            if (input) input.value = Array.isArray(currentPick) && currentPick.length ? currentPick.join(', ') : '';
+            if (input) {
+                input.value = Array.isArray(currentPick) && currentPick.length ? currentPick.join(', ') : '';
+            }
         }
 
         function onSelectDrawForUserPick(key) {
             STATE.selectedDrawKey = key;
             const input = document.getElementById('userSixNumbersInput');
             const saved = STATE.userPicks[key];
-            if (input) input.value = Array.isArray(saved) && saved.length ? saved.join(', ') : '';
+            if (input) {
+                input.value = Array.isArray(saved) && saved.length ? saved.join(', ') : '';
+            }
         }
 
         function focusDrawForUserPick(key) {
             STATE.selectedDrawKey = key;
             const select = document.getElementById('userDrawSelect');
             const input = document.getElementById('userSixNumbersInput');
-            if (select && Array.from(select.options).some(o => o.value === key)) select.value = key;
+            if (select && Array.from(select.options).some(o => o.value === key)) {
+                select.value = key;
+            }
             if (input) {
                 const saved = STATE.userPicks[key];
                 input.value = Array.isArray(saved) && saved.length ? saved.join(', ') : '';
@@ -2054,14 +2486,18 @@
 
         function clearAllUserPicks() {
             const prefix = `${STATE.gameType}|`;
-            Object.keys(STATE.userPicks).forEach(k => { if (k.startsWith(prefix)) delete STATE.userPicks[k]; });
-            Object.keys(STATE.autoPicks).forEach(k => { if (k.startsWith(prefix)) delete STATE.autoPicks[k]; });
+            Object.keys(STATE.userPicks).forEach(k => {
+                if (k.startsWith(prefix)) delete STATE.userPicks[k];
+            });
+            Object.keys(STATE.autoPicks).forEach(k => {
+                if (k.startsWith(prefix)) delete STATE.autoPicks[k];
+            });
             saveUserPicksToStorage();
             saveAutoPicksToStorage();
             const input = document.getElementById('userSixNumbersInput');
             if (input) input.value = '';
             recalculateAllSections();
-            showToast('Wyczyszczono historię automatycznych i własnych typów.', 'info');
+            showToast('Wyczyszczono wszystkie Twoje zapisane typy.', 'info');
         }
 
         function renderHitsVerificationTab() {
@@ -2075,8 +2511,8 @@
             const publishedMap = new Map();
             publishedAll.forEach(d => publishedMap.set(makeDrawKey(STATE.gameType, d.date, d.time), d));
 
-            const sessionScopedPublished = publishedAll.filter(d => STATE.hitsSessionFilter === 'ALL' || d.time === STATE.hitsSessionFilter);
-            populateDrawSelector(sessionScopedPublished);
+            const sessionScoped = publishedAll.filter(d => STATE.hitsSessionFilter === 'ALL' || d.time === STATE.hitsSessionFilter);
+            populateDrawSelector(sessionScoped);
 
             const allKeysSet = new Set();
             Object.keys(STATE.autoPicks).forEach(k => {
@@ -2085,7 +2521,7 @@
                     if (STATE.hitsSessionFilter === 'ALL' || STATE.hitsSessionFilter === parts[2]) allKeysSet.add(k);
                 }
             });
-            sessionScopedPublished.slice(0, 20).forEach(d => allKeysSet.add(makeDrawKey(STATE.gameType, d.date, d.time)));
+            sessionScoped.slice(0, 20).forEach(d => allKeysSet.add(makeDrawKey(STATE.gameType, d.date, d.time)));
 
             const sortedDrawKeys = Array.from(allKeysSet).sort((a, b) => {
                 const pa = a.split('|');
@@ -2097,8 +2533,8 @@
             const statusBar = document.getElementById('autoPicksStatusBar');
             if (statusBar) {
                 statusBar.textContent = latestAutoKey
-                    ? `Oczekuje na najbliższy wynik: ${getPolishWeekday(latestAutoKey.split('|')[1])} ${latestAutoKey.split('|')[1]} (${latestAutoKey.split('|')[2]}) — liczby zgodne z zakładkami Studio i Rada II.`
-                    : 'Wszystkie zapisane losowania mają wyniki w Bazie Losowań — trafienia są podświetlone.';
+                    ? `Oczekuje na najbliższy wynik: ${getPolishWeekday(latestAutoKey.split('|')[1])} ${latestAutoKey.split('|')[1]} (${latestAutoKey.split('|')[2]}) — zestawy spójne ze Studiem i Radą II.`
+                    : 'Wybierz dzień i godzinę losowania, wpisz 6 liczb — program zapisze je i sprawdzi trafienia.';
             }
 
             let evaluatedRowsCount = 0;
@@ -2119,6 +2555,7 @@
                 const drawRows = getOrComputeDrawRows(key, dateStr, timeStr, publishedAll, hasResult, cfg);
                 const manualPick = STATE.userPicks[key];
                 const hasManual = Array.isArray(manualPick) && manualPick.length === 6;
+                const isSelected = key === STATE.selectedDrawKey;
 
                 if (hasResult && drawRows.length > 0) {
                     drawRows.forEach(r => {
@@ -2138,25 +2575,26 @@
                     totalMatched += h;
                     if (h > bestScore) {
                         bestScore = h;
-                        bestLabel = `Własny typ (${dateStr} ${timeStr})`;
+                        bestLabel = `Własny typ (${wd} ${dateStr} ${timeStr})`;
                     }
                 }
 
                 const drawCard = document.createElement('div');
-                drawCard.className = `bg-voidBg/85 border ${hasResult ? 'border-matrixLine' : 'border-phosphorBright/60'} rounded-2xl p-4 space-y-4`;
+                drawCard.className = `bg-voidBg/85 border ${hasResult ? (isSelected ? 'border-phosphorBright/70' : 'border-matrixLine') : 'border-phosphorBright/60'} rounded-2xl p-3.5 space-y-3`;
 
                 const statusBadge = hasResult
-                    ? `<span class="px-2.5 py-0.5 rounded-lg text-[11px] font-mono font-bold bg-phosphor/15 text-phosphorBright border border-phosphor/35"><i class="fa-solid fa-check-circle mr-1"></i>Wynik w Bazie Losowań</span>`
-                    : `<span class="px-2.5 py-0.5 rounded-lg text-[11px] font-mono font-bold bg-amber-500/15 text-amberAlert border border-amber-400/40 animate-pulse"><i class="fa-solid fa-hourglass-half mr-1"></i>Oczekuje na losowanie (${timeStr})</span>`;
+                    ? `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-phosphor/15 text-phosphorBright border border-phosphor/30">Wynik w Bazie</span>`
+                    : `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-amber-500/15 text-amberAlert border border-amber-400/35">Oczekuje (${timeStr})</span>`;
 
                 const officialResultHtml = hasResult
-                    ? `<div class="text-[11px] font-mono text-matrixMuted">
-                           <span class="text-matrixText font-bold mr-1">Wylosowane:</span>
-                           <span class="text-phosphorBright">${pubDraw.numbers.join(', ')}</span>
+                    ? `<div class="text-[11px] font-mono text-matrixMuted flex flex-wrap gap-1 items-center">
+                           <span class="text-matrixText font-semibold mr-1">Wynik:</span>
+                           ${pubDraw.numbers.map(n => {
+                               const hitInAny = drawRows.some(r => Array.isArray(r.numbers) && r.numbers.includes(n)) || (hasManual && manualPick.includes(n));
+                               return `<span class="${hitInAny ? 'text-phosphorBright font-bold underline' : 'text-matrixMuted'}">${n}</span>`;
+                           }).join(', ')}
                        </div>`
-                    : `<div class="text-[11px] font-mono text-amberAlert">
-                           Brak jeszcze wyniku w Bazie Losowań dla ${dateStr} (${timeStr}). Po dodaniu wyniku trafione liczby podświetlą się automatycznie.
-                       </div>`;
+                    : `<div class="text-[11px] font-mono text-amberAlert">Brak jeszcze wyniku w Bazie Losowań dla ${dateStr} (${timeStr}).</div>`;
 
                 let bodyHtml = '';
                 if (drawRows.length > 0) {
@@ -2168,18 +2606,18 @@
                             const hitsArr = hasResult ? r.numbers.filter(n => actualSet.has(Number(n))) : [];
                             const hitsCount = hitsArr.length;
                             const ballsHtml = renderBallRowWithHits(r.numbers, hasResult, actualSet);
-                            const hitsDetail = hasResult && hitsCount > 0 ? `<span class="text-[10px] text-phosphorBright ml-1.5">[${hitsArr.join(', ')}]</span>` : '';
+                            const hitsDetail = hasResult && hitsCount > 0 ? `<span class="text-[10px] text-phosphorBright ml-1">[${hitsArr.join(', ')}]</span>` : '';
 
                             const scoreCell = hasResult
-                                ? `<span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold ${hitsCount > 0 ? 'bg-phosphor/20 text-phosphorBright border border-phosphor/50' : 'bg-matrixCard text-matrixMuted border border-matrixLine'}">Trafiono: ${hitsCount} / 6${hitsDetail}</span>`
-                                : `<span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-matrixCard text-amberAlert border border-amber-400/25">Czeka na wynik</span>`;
+                                ? `<span class="px-2.5 py-0.5 rounded text-xs font-mono font-bold ${hitsCount > 0 ? 'bg-phosphor/20 text-phosphorBright border border-phosphor/45' : 'bg-matrixCard text-matrixMuted border border-matrixLine'}">Trafiono: ${hitsCount} / 6${hitsDetail}</span>`
+                                : `<span class="px-2.5 py-0.5 rounded text-[11px] font-mono bg-matrixCard text-amberAlert border border-amber-400/25">Czeka na wynik</span>`;
 
                             return `
                                 <tr class="border-t border-matrixLine/60">
-                                    <td class="py-2.5 pr-3 font-mono text-xs text-matrixMuted whitespace-nowrap">${r.tabName}</td>
-                                    <td class="py-2.5 px-3 font-mono text-xs font-bold text-matrixText whitespace-nowrap">${r.modelName}</td>
-                                    <td class="py-2.5 px-3"><div class="flex items-center gap-1.5 flex-wrap">${ballsHtml}</div></td>
-                                    <td class="py-2.5 pl-3 text-right whitespace-nowrap">${scoreCell}</td>
+                                    <td class="py-2 pr-3 font-mono text-xs text-matrixMuted whitespace-nowrap">${r.tabName}</td>
+                                    <td class="py-2 px-3 font-mono text-xs font-bold text-matrixText whitespace-nowrap">${r.modelName}</td>
+                                    <td class="py-2 px-3"><div class="flex items-center gap-1.5 flex-wrap">${ballsHtml}</div></td>
+                                    <td class="py-2 pl-3 text-right whitespace-nowrap">${scoreCell}</td>
                                 </tr>
                             `;
                         }).join('');
@@ -2187,21 +2625,13 @@
                         return `
                             <div class="bg-matrixCard/80 border border-matrixLine rounded-xl p-3 space-y-2">
                                 <div class="flex items-center justify-between gap-2 flex-wrap">
-                                    <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold border ${win.badgeClass}">
-                                        <i class="fa-solid fa-layer-group mr-1.5"></i>Przedział: ${win.label}
+                                    <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold border ${win.badgeClass}">
+                                        ${win.label}
                                     </span>
-                                    <span class="text-[11px] font-mono text-matrixMuted">Zestawów: ${winRows.length}</span>
+                                    <span class="text-[10px] font-mono text-matrixMuted">Zestawów: ${winRows.length}</span>
                                 </div>
                                 <div class="overflow-x-auto">
-                                    <table class="w-full text-left border-collapse min-w-[540px]">
-                                        <thead>
-                                            <tr class="text-[10px] font-mono uppercase text-matrixMuted">
-                                                <th class="pb-1.5 pr-3">Zakładka</th>
-                                                <th class="pb-1.5 px-3">Model / typ</th>
-                                                <th class="pb-1.5 px-3">6 liczb</th>
-                                                <th class="pb-1.5 pl-3 text-right">Status / trafienia</th>
-                                            </tr>
-                                        </thead>
+                                    <table class="w-full text-left border-collapse min-w-[520px]">
                                         <tbody>${rowsHtml}</tbody>
                                     </table>
                                 </div>
@@ -2214,45 +2644,41 @@
                     const mHitsArr = hasResult ? manualPick.filter(n => actualSet.has(Number(n))) : [];
                     const mHits = mHitsArr.length;
                     const mBalls = renderBallRowWithHits(manualPick, hasResult, actualSet);
-                    const mHitsDetail = hasResult && mHits > 0 ? `<span class="text-[10px] text-phosphorBright ml-1.5">[${mHitsArr.join(', ')}]</span>` : '';
+                    const mHitsDetail = hasResult && mHits > 0 ? `<span class="text-[10px] text-phosphorBright ml-1">[${mHitsArr.join(', ')}]</span>` : '';
 
                     bodyHtml += `
                         <div class="bg-matrixCard/80 border border-phosphor/30 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div class="font-mono text-xs">
                                 <span class="font-bold text-phosphorBright">Własny typ</span>
-                                <span class="text-matrixMuted ml-2">Ręcznie wpisane 6 liczb</span>
+                                <span class="text-matrixMuted ml-2">Twoje 6 liczb</span>
                             </div>
                             <div class="flex items-center gap-2 flex-wrap">
                                 <div class="flex items-center gap-1.5">${mBalls}</div>
                                 ${hasResult
-                                    ? `<span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold ${mHits > 0 ? 'bg-phosphor/20 text-phosphorBright border border-phosphor/50' : 'bg-voidBg text-matrixMuted border border-matrixLine'}">Trafiono: ${mHits} / 6${mHitsDetail}</span>`
-                                    : `<span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-voidBg text-amberAlert border border-amber-400/25">Czeka na wynik</span>`
+                                    ? `<span class="px-2.5 py-0.5 rounded text-xs font-mono font-bold ${mHits > 0 ? 'bg-phosphor/20 text-phosphorBright border border-phosphor/45' : 'bg-voidBg text-matrixMuted border border-matrixLine'}">Trafiono: ${mHits} / 6${mHitsDetail}</span>`
+                                    : `<span class="px-2.5 py-0.5 rounded text-[11px] font-mono bg-voidBg text-amberAlert border border-amber-400/25">Czeka na wynik</span>`
                                 }
                             </div>
                         </div>
                     `;
                 }
 
-                if (!bodyHtml) {
-                    bodyHtml = `<div class="text-xs font-mono text-matrixMuted italic">Brak wystarczającej historii danych przed tym losowaniem.</div>`;
-                }
-
                 drawCard.innerHTML = `
-                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2 border-b border-matrixLine pb-3">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2 border-b border-matrixLine pb-2.5">
                         <div class="flex items-center gap-2 flex-wrap font-mono">
                             <span class="px-2 py-0.5 rounded text-[11px] uppercase bg-matrixCard text-matrixMuted border border-matrixLine">${wd}</span>
-                            <span class="text-sm font-bold text-matrixText">${dateStr}</span>
-                            <span class="px-2 py-0.5 rounded text-xs font-bold bg-phosphor/15 text-phosphorBright border border-phosphor/30">${timeStr}</span>
+                            <span class="text-xs font-bold text-matrixText">${dateStr}</span>
+                            <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-phosphor/15 text-phosphorBright border border-phosphor/30">${timeStr}</span>
                             ${statusBadge}
                         </div>
-                        <div class="flex items-center gap-3 flex-wrap">
+                        <div class="flex items-center justify-between lg:justify-end gap-3 flex-wrap">
                             ${officialResultHtml}
-                            <button onclick="focusDrawForUserPick('${key}')" class="px-3 py-1 rounded-xl bg-matrixCard hover:bg-phosphor hover:text-voidBg border border-matrixLine text-phosphorBright font-mono text-xs font-bold transition shrink-0">
-                                <i class="fa-solid fa-pen mr-1"></i> ${hasManual ? 'Edytuj własny' : 'Własny typ'}
+                            <button onclick="focusDrawForUserPick('${key}')" class="px-3 py-1.5 rounded-xl bg-matrixCard hover:bg-phosphor hover:text-voidBg border border-matrixLine text-phosphorBright font-mono text-xs font-bold transition shrink-0">
+                                <i class="fa-solid fa-pen mr-1"></i> ${hasManual ? 'Edytuj' : 'Wpisz 6 liczb'}
                             </button>
                         </div>
                     </div>
-                    <div class="space-y-3">${bodyHtml}</div>
+                    <div class="space-y-2.5">${bodyHtml}</div>
                 `;
                 container.appendChild(drawCard);
             });
@@ -2261,7 +2687,7 @@
             const pct = evaluatedRowsCount ? (totalMatched / (evaluatedRowsCount * 6)) * 100 : 0;
             const expRand = (6 * cfg.drawSize) / cfg.maxNum;
 
-            document.getElementById('hitsPeriodCaption').textContent = evaluatedRowsCount ? `Zweryfikowane zestawy: ${evaluatedRowsCount}` : 'Czeka na wyniki losowań';
+            document.getElementById('hitsPeriodCaption').textContent = evaluatedRowsCount ? `Zweryfikowane zestawy: ${evaluatedRowsCount}` : 'Wybierz losowanie i wpisz 6 liczb';
             document.getElementById('hitsTotalEvaluated').textContent = evaluatedRowsCount;
             document.getElementById('hitsTotalMatched').textContent = `${totalMatched} / ${evaluatedRowsCount * 6}`;
             document.getElementById('hitsHitRatePct').textContent = `${pct.toFixed(1)}%`;
@@ -2379,17 +2805,17 @@
             STATE.draws = rest.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
             document.getElementById('rawPasteInput').value = '';
             recalculateAllSections();
-            showToast(`Dodano losowanie ${dateVal} ${timeVal} i podświetlono trafienia.`, 'success');
+            showToast(`Dodano losowanie ${dateVal} ${timeVal}.`, 'success');
         }
 
         function switchGame(game) {
             STATE.gameType = game;
             STATE.selectedDrawKey = '';
             document.getElementById('btnGameMulti').className = game === 'MULTI'
-                ? 'px-2.5 sm:px-3 py-1.5 rounded-lg bg-phosphor text-voidBg transition whitespace-nowrap'
+                ? 'px-2.5 sm:px-3 py-1.5 rounded-lg bg-phosphor text-voidBg font-bold transition whitespace-nowrap'
                 : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-matrixMuted hover:text-matrixText transition whitespace-nowrap';
             document.getElementById('btnGameLotto').className = game === 'LOTTO'
-                ? 'px-2.5 sm:px-3 py-1.5 rounded-lg bg-phosphor text-voidBg transition whitespace-nowrap'
+                ? 'px-2.5 sm:px-3 py-1.5 rounded-lg bg-phosphor text-voidBg font-bold transition whitespace-nowrap'
                 : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-matrixMuted hover:text-matrixText transition whitespace-nowrap';
             if (game === 'MULTI') {
                 syncAllSectionsFromRepo(false);
@@ -2462,7 +2888,8 @@
                     if (Array.isArray(data) && data.length) {
                         STATE.draws = normalizeRawDrawArray(data, GAME_CONFIG.MULTI.maxNum);
                         STATE.dataSourceLabel = c.label;
-                        document.getElementById('lastSyncBadge').innerHTML = `<i class="fa-solid fa-signal"></i><span>${new Date().toTimeString().slice(0, 8)}</span>`;
+                        const now = new Date();
+                        document.getElementById('lastSyncBadge').innerHTML = `<i class="fa-solid fa-signal"></i><span>${now.toTimeString().slice(0, 8)}</span>`;
                         recalculateAllSections();
                         if (manualClick) showToast(`Zsynchronizowano ${STATE.draws.length.toLocaleString('pl-PL')} losowań.`, 'success');
                         icons.forEach(ic => ic.classList.remove('fa-spin'));
@@ -2472,7 +2899,7 @@
             }
 
             icons.forEach(ic => ic.classList.remove('fa-spin'));
-            STATE.dataSourceLabel = 'Brak pliku JSON w repozytorium — wgraj plik lub dodaj wynik ręcznie';
+            STATE.dataSourceLabel = 'Brak pliku JSON w repozytorium — wgraj plik lub uruchom Actions';
             document.getElementById('datasetSummaryText').textContent = STATE.dataSourceLabel;
             renderHitsVerificationTab();
             if (manualClick) showToast('Nie znaleziono pliku JSON z losowaniami.', 'error');
