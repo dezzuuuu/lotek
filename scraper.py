@@ -42,20 +42,45 @@ def wczytaj_istniejaca_baze():
     try:
         with open(DATA_FILE, "r", encoding="utf-8") as f:
             dane = json.load(f)
-        if isinstance(dane, list):
-            return [
-                x for x in dane
-                if x.get("status") == "published"
-                and isinstance(x.get("numbers"), list)
-                and len(x["numbers"]) >= 6
-            ]
+        if not isinstance(dane, list):
+            return []
+
+        opublikowane = [
+            x for x in dane
+            if x.get("status") == "published"
+            and isinstance(x.get("numbers"), list)
+            and len(x["numbers"]) >= 6
+        ]
+
+        # Usuń z bazy wpisy z identycznym zestawem liczb w tym samym dniu
+        # (np. błędnie skopiowane 14:00 -> 22:00)
+        widziane_w_dniu: dict[str, list[list[int]]] = {}
+        oczyszczone = []
+        # Sortujemy od najwcześniejszej godziny, aby zachować oryginalne losowanie (np. 14:00)
+        for item in sorted(opublikowane, key=lambda x: (x.get("date", ""), x.get("time", ""))):
+            d = item.get("date", "")
+            nums = sorted(set(int(n) for n in item["numbers"] if 1 <= int(n) <= 80))[:20]
+            if len(nums) < 6:
+                continue
+            poprzednie = widziane_w_dniu.setdefault(d, [])
+            if nums in poprzednie:
+                print(f"Usunięto duplikat liczb w dniu {d} ({item.get('time')}): {nums}")
+                continue
+            poprzednie.append(nums)
+            oczyszczone.append({
+                "date": d,
+                "time": item.get("time", "14:00"),
+                "status": "published",
+                "numbers": nums,
+            })
+
+        return oczyszczone
     except Exception as e:
         print(f"Nie udało się wczytać istniejącego {DATA_FILE}: {e}")
     return []
 
 
 def extract_20_numbers(text: str) -> list[int]:
-    # Usuwamy daty, godziny oraz typowe prefiksy numeru losowania np. "Nr 12345"
     cleaned = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", " ", text)
     cleaned = re.sub(r"\b\d{2}[./-]\d{2}[./-]\d{4}\b", " ", cleaned)
     cleaned = re.sub(r"\b\d{1,2}:\d{2}\b", " ", cleaned)
@@ -113,22 +138,25 @@ def scal_wpisy_dnia(surowe_wpisy: list[dict], dzis_str: str, teraz_godz: int) ->
     wyniki = []
     for d in sorted(pogrupowane.keys(), reverse=True):
         wpisy_dnia = pogrupowane[d]
-
-        # Rozdzielamy wpisy z jawną godziną 14:00 i 22:00
-        z_godzina = [w for w in wpisy_dnia if w["time"] in ("14:00", "22:00")]
-        bez_godziny = [w for w in wpisy_dnia if w["time"] not in ("14:00", "22:00")]
-
         wybrane_po_godz: dict[str, dict] = {}
-        for w in z_godzina:
-            g = w["time"]
-            if g not in wybrane_po_godz:
-                wybrane_po_godz[g] = w
 
-        # Przypisujemy wpisy bez jawnej godziny tylko do wolnej sesji
-        for w in bez_godziny:
+        # 1. Najpierw wpisy z jawną godziną 14:00 / 22:00 (nigdy nie duplikujemy liczb w tym samym dniu)
+        for w in wpisy_dnia:
+            g = w["time"]
+            if g not in ("14:00", "22:00"):
+                continue
+            if g in wybrane_po_godz:
+                continue
+            if any(existing["numbers"] == w["numbers"] for existing in wybrane_po_godz.values()):
+                continue
+            wybrane_po_godz[g] = w
+
+        # 2. Potem wpisy bez jawnej godziny — wyłącznie gdy mają unikalny zestaw liczb
+        for w in wpisy_dnia:
+            if w["time"] in ("14:00", "22:00"):
+                continue
             if len(wybrane_po_godz) >= 2:
                 break
-            # Nie dublujemy identycznego zestawu liczb w tym samym dniu
             if any(existing["numbers"] == w["numbers"] for existing in wybrane_po_godz.values()):
                 continue
 
@@ -141,7 +169,6 @@ def scal_wpisy_dnia(surowe_wpisy: list[dict], dzis_str: str, teraz_godz: int) ->
             elif "14:00" not in wybrane_po_godz:
                 wybrane_po_godz["14:00"] = {**w, "time": "14:00"}
 
-        # Dodajemy w kolejności malejącej godziny (22:00, potem 14:00)
         for g in ("22:00", "14:00"):
             if g in wybrane_po_godz:
                 wyniki.append(wybrane_po_godz[g])
@@ -174,8 +201,6 @@ def parsuj_strone(html_text, dzis_str, teraz_godz):
         godz_matches = re.findall(r"\b(14:00|22:00)\b", text)
         unikalne_godz = list(dict.fromkeys(godz_matches))
 
-        # Jeśli w wierszu są wyraźnie dwa różne losowania (22:00 i 14:00) i łącznie 40 liczb,
-        # rozdzielamy je zgodnie z kolejnością wystąpienia godzin w tekście.
         if len(unikalne_godz) == 2:
             cleaned = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", " ", text)
             cleaned = re.sub(r"\b\d{2}[./-]\d{2}[./-]\d{4}\b", " ", cleaned)
