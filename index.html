@@ -774,112 +774,112 @@
         </section>
 
         <!-- ==================== TAB 4: TRAFIENIA ==================== -->
-        <section id="view-hits" class="hidden space-y-6">
-            <div class="matrix-panel rounded-3xl p-5 sm:p-6 space-y-4">
+        <section id="view-hits" class="hidden space-y-5 sm:space-y-6">
+            <div class="matrix-panel rounded-3xl p-4 sm:p-6 space-y-4">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div>
-                        <h2 class="font-display text-xl sm:text-2xl font-bold text-matrixText flex items-center gap-2 tracking-wide">
-                            <i class="fa-solid fa-crosshairs text-phosphorBright"></i>
-                            TRAFIENIA // SPRAWDŹ SWOJE 6 LICZB I MODELE AI
+                    <div class="min-w-0">
+                        <h2 class="font-display text-lg sm:text-2xl font-bold text-matrixText flex items-center gap-2 tracking-wide">
+                            <i class="fa-solid fa-crosshairs text-phosphorBright shrink-0"></i>
+                            <span>TRAFIENIA // SPRAWDŹ SWOJE 6 LICZB I MODELE AI</span>
                         </h2>
                         <p class="text-xs sm:text-sm text-matrixMuted mt-1">
                             Program automatycznie pobiera zestawy ze Studia i Rady Modeli II dla <strong class="text-phosphorBright">Całej bazy</strong>, <strong class="text-teal-300">180 dni</strong> oraz <strong class="text-amberAlert">90 dni</strong>. Możesz też wpisać własne 6 liczb.
                         </p>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="refreshUpcomingAutoPicksNow()" class="px-3 py-1.5 rounded-xl bg-phosphor hover:bg-phosphorBright text-voidBg text-xs font-mono font-bold transition">
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button onclick="refreshUpcomingAutoPicksNow()" class="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 rounded-xl bg-phosphor hover:bg-phosphorBright text-voidBg text-xs font-mono font-bold transition whitespace-nowrap">
                             <i class="fa-solid fa-rotate mr-1"></i> Przelicz najbliższe
                         </button>
-                        <button onclick="clearAllUserPicks()" class="px-3 py-1.5 rounded-xl bg-voidBg hover:bg-red-950/60 border border-matrixLine text-xs font-mono font-semibold text-matrixMuted hover:text-red-300 transition">
+                        <button onclick="clearAllUserPicks()" class="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 rounded-xl bg-voidBg hover:bg-red-950/60 border border-matrixLine text-xs font-mono font-semibold text-matrixMuted hover:text-red-300 transition whitespace-nowrap">
                             <i class="fa-solid fa-trash-can mr-1"></i> Wyczyść moje
                         </button>
                     </div>
                 </div>
 
                 <!-- Input Panel -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 bg-voidBg/80 border border-matrixLine rounded-2xl p-4">
-                    <div class="lg:col-span-5">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 bg-voidBg/80 border border-matrixLine rounded-2xl p-3 sm:p-4">
+                    <div class="lg:col-span-5 min-w-0">
                         <label class="text-xs font-mono font-semibold text-matrixMuted block mb-1">1. Wybierz losowanie z bazy (dzień i godzina)</label>
-                        <select id="userDrawSelect" onchange="onSelectDrawForUserPick(this.value)" class="w-full bg-matrixCard border border-matrixLine rounded-xl px-3 py-2.5 text-xs sm:text-sm font-mono font-semibold text-matrixText focus:outline-none"></select>
+                        <select id="userDrawSelect" onchange="onSelectDrawForUserPick(this.value)" class="w-full bg-matrixCard border border-matrixLine rounded-xl px-3 py-2.5 text-xs sm:text-sm font-mono font-semibold text-matrixText focus:outline-none truncate"></select>
                     </div>
-                    <div class="lg:col-span-4">
+                    <div class="lg:col-span-4 min-w-0">
                         <label class="text-xs font-mono font-semibold text-matrixMuted block mb-1">2. Wpisz swoje 6 liczb (<span id="userNumRangeHint">1–80</span>)</label>
                         <input type="text" id="userSixNumbersInput" placeholder="Np. 4, 12, 27, 39, 58, 74" class="w-full bg-matrixCard border border-matrixLine rounded-xl px-3 py-2.5 text-xs sm:text-sm font-mono font-bold text-phosphorBright placeholder-matrixMuted/40 focus:outline-none">
                     </div>
                     <div class="lg:col-span-3 flex items-end gap-2">
-                        <button onclick="saveUserSixNumbers()" class="flex-1 py-2.5 px-4 rounded-xl bg-phosphor hover:bg-phosphorBright text-voidBg font-display font-bold text-xs sm:text-sm uppercase transition shadow-md">
+                        <button onclick="saveUserSixNumbers()" class="flex-1 py-2.5 px-3 sm:px-4 rounded-xl bg-phosphor hover:bg-phosphorBright text-voidBg font-display font-bold text-xs sm:text-sm uppercase transition shadow-md whitespace-nowrap">
                             <i class="fa-solid fa-check mr-1"></i> Zapisz i sprawdź
                         </button>
-                        <button onclick="removeSelectedUserPick()" title="Usuń moje liczby" class="py-2.5 px-3 rounded-xl bg-matrixCard hover:bg-matrixRaised border border-matrixLine text-matrixMuted hover:text-red-300 transition">
+                        <button onclick="removeSelectedUserPick()" title="Usuń moje liczby" class="py-2.5 px-3 rounded-xl bg-matrixCard hover:bg-matrixRaised border border-matrixLine text-matrixMuted hover:text-red-300 transition shrink-0">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-matrixMuted">
-                    <span id="autoPicksStatusBar"><i class="fa-solid fa-robot text-phosphorBright mr-1"></i> Gotowe do analizy.</span>
-                    <span id="hitsPeriodCaption" class="text-phosphorBright font-semibold">--</span>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono text-matrixMuted">
+                    <span id="autoPicksStatusBar" class="leading-relaxed"><i class="fa-solid fa-robot text-phosphorBright mr-1"></i> Gotowe do analizy.</span>
+                    <span id="hitsPeriodCaption" class="text-phosphorBright font-semibold shrink-0">--</span>
                 </div>
             </div>
 
             <!-- 4 KPI Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <div class="matrix-panel rounded-2xl p-4">
-                    <div class="text-xs font-mono text-matrixMuted mb-1">Zweryfikowane zestawy</div>
-                    <div id="hitsTotalEvaluated" class="text-2xl font-display font-bold text-matrixText">0</div>
-                    <div class="text-[11px] font-mono text-matrixMuted mt-1">Zestawy z wynikiem w bazie</div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+                <div class="matrix-panel rounded-2xl p-3.5 sm:p-4 min-w-0">
+                    <div class="text-[11px] sm:text-xs font-mono text-matrixMuted mb-1 truncate">Zweryfikowane zestawy</div>
+                    <div id="hitsTotalEvaluated" class="text-xl sm:text-2xl font-display font-bold text-matrixText">0</div>
+                    <div class="text-[10px] sm:text-[11px] font-mono text-matrixMuted mt-1 truncate">Zestawy z wynikiem w bazie</div>
                 </div>
-                <div class="matrix-panel rounded-2xl p-4">
-                    <div class="text-xs font-mono text-matrixMuted mb-1">Trafione kule łącznie</div>
-                    <div id="hitsTotalMatched" class="text-2xl font-display font-bold text-phosphorBright">0 / 0</div>
-                    <div class="text-[11px] font-mono text-phosphorBright mt-1">Skuteczność: <span id="hitsHitRatePct">0%</span></div>
+                <div class="matrix-panel rounded-2xl p-3.5 sm:p-4 min-w-0">
+                    <div class="text-[11px] sm:text-xs font-mono text-matrixMuted mb-1 truncate">Trafione kule łącznie</div>
+                    <div id="hitsTotalMatched" class="text-xl sm:text-2xl font-display font-bold text-phosphorBright">0 / 0</div>
+                    <div class="text-[10px] sm:text-[11px] font-mono text-phosphorBright mt-1 truncate">Skuteczność: <span id="hitsHitRatePct">0%</span></div>
                 </div>
-                <div class="matrix-panel rounded-2xl p-4">
-                    <div class="text-xs font-mono text-matrixMuted mb-1">Średnia trafień / zestaw</div>
-                    <div id="hitsAvgPerDraw" class="text-2xl font-display font-bold text-teal-300">0.00 / 6</div>
-                    <div class="text-[11px] font-mono text-matrixMuted mt-1">Losowo: <span id="hitsExpectedRandomVal">1.50</span></div>
+                <div class="matrix-panel rounded-2xl p-3.5 sm:p-4 min-w-0">
+                    <div class="text-[11px] sm:text-xs font-mono text-matrixMuted mb-1 truncate">Średnia trafień / zestaw</div>
+                    <div id="hitsAvgPerDraw" class="text-xl sm:text-2xl font-display font-bold text-teal-300">0.00 / 6</div>
+                    <div class="text-[10px] sm:text-[11px] font-mono text-matrixMuted mt-1 truncate">Losowo: <span id="hitsExpectedRandomVal">1.50</span></div>
                 </div>
-                <div class="matrix-panel rounded-2xl p-4">
-                    <div class="text-xs font-mono text-matrixMuted mb-1">Najlepszy wynik</div>
-                    <div id="hitsBestDrawScore" class="text-2xl font-display font-bold text-amberAlert">0 / 6</div>
-                    <div id="hitsBestDrawDate" class="text-[11px] font-mono text-matrixMuted mt-1 truncate">--</div>
+                <div class="matrix-panel rounded-2xl p-3.5 sm:p-4 min-w-0">
+                    <div class="text-[11px] sm:text-xs font-mono text-matrixMuted mb-1 truncate">Najlepszy wynik</div>
+                    <div id="hitsBestDrawScore" class="text-xl sm:text-2xl font-display font-bold text-amberAlert">0 / 6</div>
+                    <div id="hitsBestDrawDate" class="text-[10px] sm:text-[11px] font-mono text-matrixMuted mt-1 truncate">--</div>
                 </div>
             </div>
 
             <!-- Tabela 1: Losowania oraz Twoje 6 liczb -->
-            <div class="matrix-panel rounded-3xl p-4 sm:p-5 space-y-3">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                        <h3 class="font-display text-lg font-bold text-matrixText flex items-center gap-2 tracking-wide">
-                            <i class="fa-solid fa-bullseye text-phosphorBright"></i>
-                            LOSOWANIA ORAZ TWOJE 6 LICZB
+            <div class="matrix-panel rounded-3xl p-3.5 sm:p-5 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div class="min-w-0">
+                        <h3 class="font-display text-base sm:text-lg font-bold text-matrixText flex items-center gap-2 tracking-wide">
+                            <i class="fa-solid fa-bullseye text-phosphorBright shrink-0"></i>
+                            <span>LOSOWANIA ORAZ TWOJE 6 LICZB</span>
                         </h3>
-                        <p class="text-xs font-mono text-matrixMuted">Widoczne pierwsze losowania na start — resztę przewijasz suwakiem wewnątrz okna. Podświetlone = trafione.</p>
+                        <p class="text-[11px] sm:text-xs font-mono text-matrixMuted">Widoczne pierwsze losowania na start — resztę przewijasz suwakiem wewnątrz okna. Podświetlone = trafione.</p>
                     </div>
-                    <div class="flex gap-1.5 text-xs font-mono">
-                        <button onclick="setHitsSessionFilter('ALL')" id="hitsFilter-ALL" class="px-3 py-1 rounded-lg bg-phosphor text-voidBg font-bold">Wszystkie</button>
-                        <button onclick="setHitsSessionFilter('14:00')" id="hitsFilter-14:00" class="px-3 py-1 rounded-lg bg-voidBg text-matrixMuted border border-matrixLine font-semibold">14:00</button>
-                        <button onclick="setHitsSessionFilter('22:00')" id="hitsFilter-22:00" class="px-3 py-1 rounded-lg bg-voidBg text-matrixMuted border border-matrixLine font-semibold">22:00</button>
+                    <div class="flex gap-1.5 text-xs font-mono shrink-0">
+                        <button onclick="setHitsSessionFilter('ALL')" id="hitsFilter-ALL" class="flex-1 sm:flex-initial px-3 py-1.5 sm:py-1 rounded-lg bg-phosphor text-voidBg font-bold">Wszystkie</button>
+                        <button onclick="setHitsSessionFilter('14:00')" id="hitsFilter-14:00" class="flex-1 sm:flex-initial px-3 py-1.5 sm:py-1 rounded-lg bg-voidBg text-matrixMuted border border-matrixLine font-semibold">14:00</button>
+                        <button onclick="setHitsSessionFilter('22:00')" id="hitsFilter-22:00" class="flex-1 sm:flex-initial px-3 py-1.5 sm:py-1 rounded-lg bg-voidBg text-matrixMuted border border-matrixLine font-semibold">22:00</button>
                     </div>
                 </div>
 
-                <div id="hitsHistoryContainer" class="max-h-[460px] overflow-y-auto pr-1.5 space-y-2.5 rounded-2xl bg-voidBg/40 p-2 border border-matrixLine/60"></div>
+                <div id="hitsHistoryContainer" class="max-h-[460px] overflow-y-auto pr-1 space-y-2.5 rounded-2xl bg-voidBg/40 p-1.5 sm:p-2 border border-matrixLine/60"></div>
             </div>
 
             <!-- Tabela 2: Liczby poza Złotą Szóstką (#7–#12) dla Całej bazy, 180 dni i 90 dni -->
-            <div class="matrix-panel rounded-3xl p-4 sm:p-5 space-y-3 border border-teal-400/35">
+            <div class="matrix-panel rounded-3xl p-3.5 sm:p-5 space-y-3 border border-teal-400/35">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                        <h3 class="font-display text-lg font-bold text-matrixText flex items-center gap-2 tracking-wide">
-                            <i class="fa-solid fa-layer-group text-teal-300"></i>
-                            LICZBY POZA ZŁOTĄ SZÓSTKĄ (#7–#12) // CAŁA BAZA, 180 DNI, 90 DNI
+                    <div class="min-w-0">
+                        <h3 class="font-display text-base sm:text-lg font-bold text-matrixText flex items-start sm:items-center gap-2 tracking-wide">
+                            <i class="fa-solid fa-layer-group text-teal-300 shrink-0 mt-0.5 sm:mt-0"></i>
+                            <span>LICZBY POZA ZŁOTĄ SZÓSTKĄ (#7–#12) // CAŁA BAZA, 180 DNI, 90 DNI</span>
                         </h3>
-                        <p class="text-xs font-mono text-matrixMuted">Kolejne 6 liczb spoza Złotej 6 (#7–#12) • Przewijaj suwakiem wewnątrz okna • Podświetlone = trafione.</p>
+                        <p class="text-[11px] sm:text-xs font-mono text-matrixMuted mt-0.5">Kolejne 6 liczb spoza Złotej 6 (#7–#12) • Przewijaj suwakiem wewnątrz okna • Podświetlone = trafione.</p>
                     </div>
-                    <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-cyberTeal/15 text-teal-300 border border-cyberTeal/30">AUTO-WERYFIKACJA #7–#12</span>
+                    <span class="self-start sm:self-center px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-mono bg-cyberTeal/15 text-teal-300 border border-cyberTeal/30 shrink-0">AUTO-WERYFIKACJA #7–#12</span>
                 </div>
 
-                <div id="hitsReserveHistoryContainer" class="max-h-[460px] overflow-y-auto pr-1.5 space-y-2.5 rounded-2xl bg-voidBg/40 p-2 border border-matrixLine/60"></div>
+                <div id="hitsReserveHistoryContainer" class="max-h-[460px] overflow-y-auto pr-1 space-y-2.5 rounded-2xl bg-voidBg/40 p-1.5 sm:p-2 border border-matrixLine/60"></div>
             </div>
         </section>
 
@@ -981,12 +981,12 @@
             };
 
             resize();
-            window.addEventListener('resize', resize);
+            window.addEventListener('resize', resize, { passive: true });
 
             let lastTime = 0;
             const step = (now) => {
                 matrixAnimId = requestAnimationFrame(step);
-                if (!STATE.effectsEnabled || now - lastTime < 45) return;
+                if (document.hidden || !STATE.effectsEnabled || now - lastTime < 50) return;
                 lastTime = now;
 
                 ctx.fillStyle = 'rgba(3, 7, 4, 0.08)';
@@ -1051,7 +1051,8 @@
             mapDraws: loadMapDrawsFromStorage(),
             mapSourceLabel: 'Domyślny zestaw mapy Multi Multi (powtórzenia dozwolone)',
             mapAutoRefresh: true,
-            mapTimerId: null
+            mapTimerId: null,
+            calcCache: new Map()
         };
 
         const GAME_CONFIG = {
@@ -1071,26 +1072,44 @@
 
         const POLISH_WEEKDAYS = ['ndz.', 'pon.', 'wt.', 'śr.', 'czw.', 'pt.', 'sob.'];
 
+        function getCachedComputation(cacheKey, computeFn) {
+            if (STATE.calcCache.has(cacheKey)) {
+                return STATE.calcCache.get(cacheKey);
+            }
+            const value = computeFn();
+            if (STATE.calcCache.size > 64) {
+                const firstKey = STATE.calcCache.keys().next().value;
+                STATE.calcCache.delete(firstKey);
+            }
+            STATE.calcCache.set(cacheKey, value);
+            return value;
+        }
+
         function populateChamberBalls(holderId, highlightNums = []) {
             const holder = document.getElementById(holderId);
             if (!holder) return;
             const seeds = highlightNums.length ? highlightNums : [4, 18, 27, 42, 63, 79];
             const fillers = [9, 15, 34, 51, 68, 75];
             const list = [...seeds, ...fillers].slice(0, 11);
+            const frag = document.createDocumentFragment();
 
-            holder.innerHTML = list.map((num, idx) => {
+            list.forEach((num, idx) => {
                 const deg = (idx * 33) % 360;
                 const rad = 40 + ((idx * 21) % 44);
                 const dur = (2.1 + (idx % 4) * 0.42).toFixed(2);
                 const turbo = (0.42 + (idx % 3) * 0.12).toFixed(2);
                 const sphereCls = idx < 6 ? 'lotto-sphere-gold' : (idx % 2 === 0 ? 'lotto-sphere-vermilion' : 'lotto-sphere-ink');
-                return `
-                    <div class="chamber-ball ${sphereCls}"
-                         style="--deg:${deg}deg;--rad:${rad}px;--dur:${dur}s;--turbo-dur:${turbo}s;--delay:-${(idx * 0.28).toFixed(2)}s;">
-                        ${num}
-                    </div>
-                `;
-            }).join('');
+                const ball = document.createElement('div');
+                ball.className = `chamber-ball ${sphereCls}`;
+                ball.style.setProperty('--deg', `${deg}deg`);
+                ball.style.setProperty('--rad', `${rad}px`);
+                ball.style.setProperty('--dur', `${dur}s`);
+                ball.style.setProperty('--turbo-dur', `${turbo}s`);
+                ball.style.setProperty('--delay', `-${(idx * 0.28).toFixed(2)}s`);
+                ball.textContent = num;
+                frag.appendChild(ball);
+            });
+            holder.replaceChildren(frag);
         }
 
         function spinAndRelease(containerId, drumId) {
@@ -1447,7 +1466,7 @@
             document.getElementById('mapLastRefreshBadge').textContent = now.toTimeString().slice(0, 8);
 
             const ballsContainer = document.getElementById('mapTop6BallsContainer');
-            ballsContainer.innerHTML = '';
+            const ballsFrag = document.createDocumentFragment();
             top6.forEach((num, idx) => {
                 const item = candidates.find(c => c.number === num);
                 const pct = Math.min(99, Math.round((item.totalScore / 80) * 100));
@@ -1467,8 +1486,9 @@
                         </div>
                     </div>
                 `;
-                ballsContainer.appendChild(card);
+                ballsFrag.appendChild(card);
             });
+            ballsContainer.replaceChildren(ballsFrag);
 
             const summaryGrid = document.getElementById('mapAiModelsSummary');
             summaryGrid.innerHTML = `
@@ -1503,7 +1523,7 @@
             `;
 
             const grid80 = document.getElementById('mapSpatialGrid80');
-            grid80.innerHTML = '';
+            const gridFrag = document.createDocumentFragment();
             const sortedByNum = [...candidates].sort((a, b) => a.number - b.number);
             const maxHits = Math.max(...sortedByNum.map(x => x.hits), 1);
             const minHits = Math.min(...sortedByNum.map(x => x.hits));
@@ -1519,11 +1539,12 @@
                 const cell = document.createElement('div');
                 cell.className = `aspect-square rounded-xl border flex flex-col items-center justify-center transition ${cls} ${topCls}`;
                 cell.innerHTML = `<span class="text-xs sm:text-sm font-bold leading-none">${item.number}</span><span class="text-[10px] font-mono font-bold text-phosphorBright mt-0.5">${item.hits}x</span>`;
-                grid80.appendChild(cell);
+                gridFrag.appendChild(cell);
             });
+            grid80.replaceChildren(gridFrag);
 
             const previewContainer = document.getElementById('mapDrawsPreviewContainer');
-            previewContainer.innerHTML = '';
+            const previewFrag = document.createDocumentFragment();
             STATE.mapDraws.slice(0, 80).forEach((row, idx) => {
                 const labelNo = row.drawNo ? `#${row.drawNo}` : `Wynik ${idx + 1}`;
                 const ballsWithCounts = row.numbers.map(n => {
@@ -1547,11 +1568,12 @@
                     </div>
                     <div class="flex flex-wrap gap-1.5">${ballsWithCounts}</div>
                 `;
-                previewContainer.appendChild(card);
+                previewFrag.appendChild(card);
             });
+            previewContainer.replaceChildren(previewFrag);
 
             const tbody = document.getElementById('mapAiTableBody');
-            tbody.innerHTML = '';
+            const tbodyFrag = document.createDocumentFragment();
             candidates.slice(0, 12).forEach((item, idx) => {
                 const isTop = idx < 6;
                 const tr = document.createElement('tr');
@@ -1566,8 +1588,9 @@
                     <td class="py-2.5 px-3 font-mono text-xs text-amberAlert">${item.bayesW.toFixed(2)}</td>
                     <td class="py-2.5 px-3 font-mono text-xs font-bold text-phosphorBright">${item.hits}x</td>
                 `;
-                tbody.appendChild(tr);
+                tbodyFrag.appendChild(tr);
             });
+            tbody.replaceChildren(tbodyFrag);
         }
 
         async function refreshMapAnalyzer(manualClick = false) {
@@ -1855,244 +1878,254 @@
 
         function calculateUnifiedEnsemble(periodDraws, maxNum, drawSize, useFullMLP = true, scopeMode = 'ALL_TIME') {
             const nDraws = periodDraws.length;
-            const chronoDraws = [...periodDraws].reverse();
-            const seed = computeDatasetSeed(chronoDraws, scopeMode);
+            const headSig = nDraws ? `${periodDraws[0].date}_${periodDraws[0].time}_${periodDraws[nDraws - 1].date}_${periodDraws[nDraws - 1].time}` : 'empty';
+            const cacheKey = `ens1|${maxNum}|${drawSize}|${useFullMLP}|${scopeMode}|${nDraws}|${headSig}`;
 
-            const freqCounts = new Array(maxNum + 1).fill(0);
-            const lastSeenAgo = new Array(maxNum + 1).fill(nDraws);
+            return getCachedComputation(cacheKey, () => {
+                const chronoDraws = [...periodDraws].reverse();
+                const seed = computeDatasetSeed(chronoDraws, scopeMode);
 
-            for (let idx = 0; idx < nDraws; idx++) {
-                for (const num of periodDraws[idx].numbers) {
-                    freqCounts[num]++;
-                    if (lastSeenAgo[num] === nDraws) lastSeenAgo[num] = idx;
-                }
-            }
+                const freqCounts = new Array(maxNum + 1).fill(0);
+                const lastSeenAgo = new Array(maxNum + 1).fill(nDraws);
 
-            const expectedFreq = (nDraws * drawSize) / maxNum;
-            const freqScores = new Array(maxNum + 1).fill(0);
-            for (let n = 1; n <= maxNum; n++) {
-                const hotScore = freqCounts[n] / (expectedFreq || 1);
-                const overdueScore = Math.min(lastSeenAgo[n] / Math.max(1, maxNum / drawSize), 2.2);
-                freqScores[n] = (hotScore * 0.65) + (overdueScore * 0.35);
-            }
-
-            const mlpScores = trainAndPredictMLP(chronoDraws, maxNum, seed, useFullMLP ? 32 : 20, useFullMLP ? 16 : 8);
-
-            const stride = maxNum + 1;
-            const transitionMatrix = new Uint32Array(stride * stride);
-            for (let t = 0; t < chronoDraws.length - 1; t++) {
-                for (const x of chronoDraws[t].numbers) {
-                    const rowOffset = x * stride;
-                    for (const y of chronoDraws[t + 1].numbers) transitionMatrix[rowOffset + y]++;
-                }
-            }
-
-            const markovScores = new Array(maxNum + 1).fill(0);
-            const last1 = chronoDraws[chronoDraws.length - 1].numbers;
-            const last2 = chronoDraws.length >= 2 ? chronoDraws[chronoDraws.length - 2].numbers : [];
-            for (let y = 1; y <= maxNum; y++) {
-                let probSum = 0;
-                for (const x of last1) probSum += 0.7 * (transitionMatrix[x * stride + y] / ((freqCounts[x] * drawSize) || 1));
-                for (const x of last2) probSum += 0.3 * (transitionMatrix[x * stride + y] / ((freqCounts[x] * drawSize) || 1));
-                markovScores[y] = probSum;
-            }
-
-            const pairMatrix = new Uint32Array(stride * stride);
-            for (const draw of chronoDraws) {
-                const nums = draw.numbers;
-                for (let i = 0; i < nums.length; i++) {
-                    for (let j = i + 1; j < nums.length; j++) {
-                        pairMatrix[nums[i] * stride + nums[j]]++;
-                        pairMatrix[nums[j] * stride + nums[i]]++;
+                for (let idx = 0; idx < nDraws; idx++) {
+                    for (const num of periodDraws[idx].numbers) {
+                        freqCounts[num]++;
+                        if (lastSeenAgo[num] === nDraws) lastSeenAgo[num] = idx;
                     }
                 }
-            }
 
-            const pairScores = new Array(maxNum + 1).fill(0);
-            for (let n = 1; n <= maxNum; n++) {
-                const liftVals = [];
-                const rowOffset = n * stride;
-                for (let m = 1; m <= maxNum; m++) {
-                    if (n === m) continue;
-                    const expectedPair = (freqCounts[n] * freqCounts[m]) / (nDraws || 1);
-                    liftVals.push(pairMatrix[rowOffset + m] / (expectedPair + 0.5));
+                const expectedFreq = (nDraws * drawSize) / maxNum;
+                const freqScores = new Array(maxNum + 1).fill(0);
+                for (let n = 1; n <= maxNum; n++) {
+                    const hotScore = freqCounts[n] / (expectedFreq || 1);
+                    const overdueScore = Math.min(lastSeenAgo[n] / Math.max(1, maxNum / drawSize), 2.2);
+                    freqScores[n] = (hotScore * 0.65) + (overdueScore * 0.35);
                 }
-                liftVals.sort((a, b) => b - a);
-                pairScores[n] = liftVals.slice(0, 6).reduce((acc, v) => acc + v, 0);
-            }
 
-            const bMLP = getBordaData(mlpScores, maxNum);
-            const bMarkov = getBordaData(markovScores, maxNum);
-            const bFreq = getBordaData(freqScores, maxNum);
-            const bPairs = getBordaData(pairScores, maxNum);
+                const mlpScores = trainAndPredictMLP(chronoDraws, maxNum, seed, useFullMLP ? 32 : 20, useFullMLP ? 16 : 8);
 
-            const combined = [];
-            for (let n = 1; n <= maxNum; n++) {
-                const totalBorda = bMLP.points[n] * 0.30 + bMarkov.points[n] * 0.25 + bFreq.points[n] * 0.25 + bPairs.points[n] * 0.20;
-                combined.push({
-                    number: n, totalBorda,
-                    mlpPts: bMLP.points[n], mlpRank: bMLP.ranks[n],
-                    markovPts: bMarkov.points[n], markovRank: bMarkov.ranks[n],
-                    freqPts: bFreq.points[n], freqRank: bFreq.ranks[n],
-                    pairPts: bPairs.points[n], pairRank: bPairs.ranks[n],
-                    hits: freqCounts[n], lastSeenAgo: lastSeenAgo[n]
-                });
-            }
-            combined.sort((a, b) => b.totalBorda - a.totalBorda || a.number - b.number);
-            return combined;
+                const stride = maxNum + 1;
+                const transitionMatrix = new Uint32Array(stride * stride);
+                for (let t = 0; t < chronoDraws.length - 1; t++) {
+                    for (const x of chronoDraws[t].numbers) {
+                        const rowOffset = x * stride;
+                        for (const y of chronoDraws[t + 1].numbers) transitionMatrix[rowOffset + y]++;
+                    }
+                }
+
+                const markovScores = new Array(maxNum + 1).fill(0);
+                const last1 = chronoDraws[chronoDraws.length - 1].numbers;
+                const last2 = chronoDraws.length >= 2 ? chronoDraws[chronoDraws.length - 2].numbers : [];
+                for (let y = 1; y <= maxNum; y++) {
+                    let probSum = 0;
+                    for (const x of last1) probSum += 0.7 * (transitionMatrix[x * stride + y] / ((freqCounts[x] * drawSize) || 1));
+                    for (const x of last2) probSum += 0.3 * (transitionMatrix[x * stride + y] / ((freqCounts[x] * drawSize) || 1));
+                    markovScores[y] = probSum;
+                }
+
+                const pairMatrix = new Uint32Array(stride * stride);
+                for (const draw of chronoDraws) {
+                    const nums = draw.numbers;
+                    for (let i = 0; i < nums.length; i++) {
+                        for (let j = i + 1; j < nums.length; j++) {
+                            pairMatrix[nums[i] * stride + nums[j]]++;
+                            pairMatrix[nums[j] * stride + nums[i]]++;
+                        }
+                    }
+                }
+
+                const pairScores = new Array(maxNum + 1).fill(0);
+                for (let n = 1; n <= maxNum; n++) {
+                    const liftVals = [];
+                    const rowOffset = n * stride;
+                    for (let m = 1; m <= maxNum; m++) {
+                        if (n === m) continue;
+                        const expectedPair = (freqCounts[n] * freqCounts[m]) / (nDraws || 1);
+                        liftVals.push(pairMatrix[rowOffset + m] / (expectedPair + 0.5));
+                    }
+                    liftVals.sort((a, b) => b - a);
+                    pairScores[n] = liftVals.slice(0, 6).reduce((acc, v) => acc + v, 0);
+                }
+
+                const bMLP = getBordaData(mlpScores, maxNum);
+                const bMarkov = getBordaData(markovScores, maxNum);
+                const bFreq = getBordaData(freqScores, maxNum);
+                const bPairs = getBordaData(pairScores, maxNum);
+
+                const combined = [];
+                for (let n = 1; n <= maxNum; n++) {
+                    const totalBorda = bMLP.points[n] * 0.30 + bMarkov.points[n] * 0.25 + bFreq.points[n] * 0.25 + bPairs.points[n] * 0.20;
+                    combined.push({
+                        number: n, totalBorda,
+                        mlpPts: bMLP.points[n], mlpRank: bMLP.ranks[n],
+                        markovPts: bMarkov.points[n], markovRank: bMarkov.ranks[n],
+                        freqPts: bFreq.points[n], freqRank: bFreq.ranks[n],
+                        pairPts: bPairs.points[n], pairRank: bPairs.ranks[n],
+                        hits: freqCounts[n], lastSeenAgo: lastSeenAgo[n]
+                    });
+                }
+                combined.sort((a, b) => b.totalBorda - a.totalBorda || a.number - b.number);
+                return combined;
+            });
         }
 
         function calculatePeriodEnsembleII(periodDraws, maxNum, drawSize, scopeMode = 'ALL_TIME') {
             const nDraws = periodDraws.length;
-            const chronoDraws = [...periodDraws].reverse();
-            const seed = computeDatasetSeed(chronoDraws, scopeMode) ^ 0x9E3779B9;
+            const headSig = nDraws ? `${periodDraws[0].date}_${periodDraws[0].time}_${periodDraws[nDraws - 1].date}_${periodDraws[nDraws - 1].time}` : 'empty';
+            const cacheKey = `ens2|${maxNum}|${drawSize}|${scopeMode}|${nDraws}|${headSig}`;
 
-            const freqCounts = new Array(maxNum + 1).fill(0);
-            const lastSeenAgo = new Array(maxNum + 1).fill(nDraws);
-            for (let idx = 0; idx < nDraws; idx++) {
-                for (const num of periodDraws[idx].numbers) {
-                    freqCounts[num]++;
-                    if (lastSeenAgo[num] === nDraws) lastSeenAgo[num] = idx;
+            return getCachedComputation(cacheKey, () => {
+                const chronoDraws = [...periodDraws].reverse();
+                const seed = computeDatasetSeed(chronoDraws, scopeMode) ^ 0x9E3779B9;
+
+                const freqCounts = new Array(maxNum + 1).fill(0);
+                const lastSeenAgo = new Array(maxNum + 1).fill(nDraws);
+                for (let idx = 0; idx < nDraws; idx++) {
+                    for (const num of periodDraws[idx].numbers) {
+                        freqCounts[num]++;
+                        if (lastSeenAgo[num] === nDraws) lastSeenAgo[num] = idx;
+                    }
                 }
-            }
 
-            const recentLastSet = new Set(chronoDraws[chronoDraws.length - 1].numbers);
-            const priorStrength = Math.min(25, Math.max(2, Math.floor(nDraws * 0.05)));
-            const priorProb = drawSize / maxNum;
-            const bayesScores = new Array(maxNum + 1).fill(0);
-            for (let n = 1; n <= maxNum; n++) {
-                const posteriorMean = (freqCounts[n] + priorStrength * priorProb) / (nDraws + priorStrength);
-                bayesScores[n] = posteriorMean * (recentLastSet.has(n) ? 1.04 : 1.0);
-            }
-
-            const rngET = createSeededRandom(seed ^ 0x517CC1B7);
-            const numTrees = 32;
-            const etScores = new Array(maxNum + 1).fill(0);
-            const maxFreq = Math.max(...freqCounts, 1);
-            const features = new Array(maxNum + 1);
-            for (let n = 1; n <= maxNum; n++) {
-                features[n] = [
-                    freqCounts[n] / maxFreq,
-                    Math.min(1, lastSeenAgo[n] / Math.max(1, maxNum / drawSize)),
-                    n / maxNum,
-                    recentLastSet.has(n) ? 1 : 0
-                ];
-            }
-
-            const halfIdx = Math.max(1, Math.floor(nDraws / 2));
-            const firstHalfFreq = new Array(maxNum + 1).fill(0);
-            const secondHalfFreq = new Array(maxNum + 1).fill(0);
-            for (let idx = 0; idx < nDraws; idx++) {
-                for (const num of periodDraws[idx].numbers) {
-                    if (idx < halfIdx) secondHalfFreq[num]++;
-                    else firstHalfFreq[num]++;
-                }
-            }
-
-            for (let t = 0; t < numTrees; t++) {
-                const featIdx = Math.floor(rngET() * 4);
-                const splitVal = rngET();
-                const useSecondHalf = (t % 2 === 0);
-                let leftSum = 0, leftCnt = 0, rightSum = 0, rightCnt = 0;
+                const recentLastSet = new Set(chronoDraws[chronoDraws.length - 1].numbers);
+                const priorStrength = Math.min(25, Math.max(2, Math.floor(nDraws * 0.05)));
+                const priorProb = drawSize / maxNum;
+                const bayesScores = new Array(maxNum + 1).fill(0);
                 for (let n = 1; n <= maxNum; n++) {
-                    const targetVal = useSecondHalf ? (secondHalfFreq[n] / Math.max(1, halfIdx)) : (firstHalfFreq[n] / Math.max(1, nDraws - halfIdx));
-                    if (features[n][featIdx] <= splitVal) { leftSum += targetVal; leftCnt++; }
-                    else { rightSum += targetVal; rightCnt++; }
+                    const posteriorMean = (freqCounts[n] + priorStrength * priorProb) / (nDraws + priorStrength);
+                    bayesScores[n] = posteriorMean * (recentLastSet.has(n) ? 1.04 : 1.0);
                 }
-                const leftMean = leftCnt ? leftSum / leftCnt : 0;
-                const rightMean = rightCnt ? rightSum / rightCnt : 0;
+
+                const rngET = createSeededRandom(seed ^ 0x517CC1B7);
+                const numTrees = 32;
+                const etScores = new Array(maxNum + 1).fill(0);
+                const maxFreq = Math.max(...freqCounts, 1);
+                const features = new Array(maxNum + 1);
                 for (let n = 1; n <= maxNum; n++) {
-                    etScores[n] += (features[n][featIdx] <= splitVal ? leftMean : rightMean) / numTrees;
+                    features[n] = [
+                        freqCounts[n] / maxFreq,
+                        Math.min(1, lastSeenAgo[n] / Math.max(1, maxNum / drawSize)),
+                        n / maxNum,
+                        recentLastSet.has(n) ? 1 : 0
+                    ];
                 }
-            }
 
-            const knnScores = new Array(maxNum + 1).fill(0);
-            const lowMasks = new Uint32Array(nDraws);
-            const midMasks = new Uint32Array(nDraws);
-            const highMasks = new Uint32Array(nDraws);
-            for (let i = 0; i < nDraws; i++) {
-                let lo = 0, mi = 0, hi = 0;
-                for (const num of chronoDraws[i].numbers) {
-                    const b = num - 1;
-                    if (b < 30) lo |= (1 << b);
-                    else if (b < 60) mi |= (1 << (b - 30));
-                    else hi |= (1 << (b - 60));
+                const halfIdx = Math.max(1, Math.floor(nDraws / 2));
+                const firstHalfFreq = new Array(maxNum + 1).fill(0);
+                const secondHalfFreq = new Array(maxNum + 1).fill(0);
+                for (let idx = 0; idx < nDraws; idx++) {
+                    for (const num of periodDraws[idx].numbers) {
+                        if (idx < halfIdx) secondHalfFreq[num]++;
+                        else firstHalfFreq[num]++;
+                    }
                 }
-                lowMasks[i] = lo; midMasks[i] = mi; highMasks[i] = hi;
-            }
-            const popcnt32 = (v) => {
-                v = v - ((v >>> 1) & 0x55555555);
-                v = (v & 0x33333333) + ((v >>> 2) & 0x33333333);
-                return (((v + (v >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24;
-            };
-            const lastIdx = nDraws - 1;
-            const neighborLimit = Math.min(15, Math.max(1, lastIdx));
-            const topNeighbors = [];
-            for (let i = 0; i < lastIdx; i++) {
-                const matches = popcnt32(lowMasks[lastIdx] & lowMasks[i]) + popcnt32(midMasks[lastIdx] & midMasks[i]) + popcnt32(highMasks[lastIdx] & highMasks[i]);
-                if (topNeighbors.length < neighborLimit || matches > topNeighbors[topNeighbors.length - 1].matches) {
-                    topNeighbors.push({ nextIdx: i + 1, matches });
-                    topNeighbors.sort((a, b) => b.matches - a.matches);
-                    if (topNeighbors.length > neighborLimit) topNeighbors.pop();
+
+                for (let t = 0; t < numTrees; t++) {
+                    const featIdx = Math.floor(rngET() * 4);
+                    const splitVal = rngET();
+                    const useSecondHalf = (t % 2 === 0);
+                    let leftSum = 0, leftCnt = 0, rightSum = 0, rightCnt = 0;
+                    for (let n = 1; n <= maxNum; n++) {
+                        const targetVal = useSecondHalf ? (secondHalfFreq[n] / Math.max(1, halfIdx)) : (firstHalfFreq[n] / Math.max(1, nDraws - halfIdx));
+                        if (features[n][featIdx] <= splitVal) { leftSum += targetVal; leftCnt++; }
+                        else { rightSum += targetVal; rightCnt++; }
+                    }
+                    const leftMean = leftCnt ? leftSum / leftCnt : 0;
+                    const rightMean = rightCnt ? rightSum / rightCnt : 0;
+                    for (let n = 1; n <= maxNum; n++) {
+                        etScores[n] += (features[n][featIdx] <= splitVal ? leftMean : rightMean) / numTrees;
+                    }
                 }
-            }
-            topNeighbors.forEach((nb, rankIdx) => {
-                const weight = ((nb.matches / Math.max(1, drawSize)) + 0.05) / (rankIdx + 1);
-                for (const num of chronoDraws[nb.nextIdx].numbers) knnScores[num] += weight;
-            });
 
-            const shapeScores = new Array(maxNum + 1).fill(0);
-            const numBuckets = 4;
-            const bucketSize = Math.ceil(maxNum / numBuckets);
-            let evenTotal = 0, totalNumbersDrawn = 0;
-            const bucketTotals = new Array(numBuckets).fill(0);
-            for (const draw of periodDraws) {
-                for (const x of draw.numbers) {
-                    totalNumbersDrawn++;
-                    if (x % 2 === 0) evenTotal++;
-                    bucketTotals[Math.min(numBuckets - 1, Math.floor((x - 1) / bucketSize))]++;
+                const knnScores = new Array(maxNum + 1).fill(0);
+                const lowMasks = new Uint32Array(nDraws);
+                const midMasks = new Uint32Array(nDraws);
+                const highMasks = new Uint32Array(nDraws);
+                for (let i = 0; i < nDraws; i++) {
+                    let lo = 0, mi = 0, hi = 0;
+                    for (const num of chronoDraws[i].numbers) {
+                        const b = num - 1;
+                        if (b < 30) lo |= (1 << b);
+                        else if (b < 60) mi |= (1 << (b - 30));
+                        else hi |= (1 << (b - 60));
+                    }
+                    lowMasks[i] = lo; midMasks[i] = mi; highMasks[i] = hi;
                 }
-            }
-            const targetEvenShare = evenTotal / Math.max(1, totalNumbersDrawn);
-            for (let n = 1; n <= maxNum; n++) {
-                const parityAffinity = 1 - Math.abs(targetEvenShare - (n % 2 === 0 ? 0.65 : 0.35));
-                const bucketAffinity = bucketTotals[Math.min(numBuckets - 1, Math.floor((n - 1) / bucketSize))] / Math.max(1, totalNumbersDrawn);
-                shapeScores[n] = parityAffinity * 0.55 + bucketAffinity * 0.45;
-            }
-
-            const bBayes = getBordaData(bayesScores, maxNum);
-            const bET = getBordaData(etScores, maxNum);
-            const bKNN = getBordaData(knnScores, maxNum);
-            const bShape = getBordaData(shapeScores, maxNum);
-
-            const pickTop6 = (ptsArr) => {
-                const arr = [];
-                for (let n = 1; n <= maxNum; n++) arr.push({ n, pts: ptsArr[n] });
-                arr.sort((a, b) => b.pts - a.pts || a.n - b.n);
-                return arr.slice(0, 6).map(x => x.n).sort((a, b) => a - b);
-            };
-
-            const individualModels = [
-                { id: 'bayes', name: 'Bayes częstościowy', weightLabel: '25%', icon: 'fa-scale-balanced', colorClass: 'text-phosphorBright', desc: `Beta-Binomial na ${nDraws.toLocaleString('pl-PL')} losowaniach.`, top6: pickTop6(bBayes.points) },
-                { id: 'et', name: 'Extra Trees multi-output', weightLabel: '30%', icon: 'fa-tree', colorClass: 'text-emerald-300', desc: `Zespół 32 drzew na ${nDraws.toLocaleString('pl-PL')} losowaniach.`, top6: pickTop6(bET.points) },
-                { id: 'knn', name: 'Dni analogowe (k-NN)', weightLabel: '25%', icon: 'fa-clone', colorClass: 'text-teal-300', desc: `Do ${neighborLimit} najbardziej zbliżonych losowań.`, top6: pickTop6(bKNN.points) },
-                { id: 'shape', name: 'Model kształtu', weightLabel: '20%', icon: 'fa-shapes', colorClass: 'text-amberAlert', desc: 'Rozkład parzystości i przedziałów w okresie.', top6: pickTop6(bShape.points) }
-            ];
-
-            const results = [];
-            for (let n = 1; n <= maxNum; n++) {
-                const totalBorda = bBayes.points[n] * 0.25 + bET.points[n] * 0.30 + bKNN.points[n] * 0.25 + bShape.points[n] * 0.20;
-                results.push({
-                    number: n, totalBorda,
-                    bayesPts: bBayes.points[n], bayesRank: bBayes.ranks[n],
-                    etPts: bET.points[n], etRank: bET.ranks[n],
-                    knnPts: bKNN.points[n], knnRank: bKNN.ranks[n],
-                    shapePts: bShape.points[n], shapeRank: bShape.ranks[n],
-                    hits: freqCounts[n], lastSeenAgo: lastSeenAgo[n]
+                const popcnt32 = (v) => {
+                    v = v - ((v >>> 1) & 0x55555555);
+                    v = (v & 0x33333333) + ((v >>> 2) & 0x33333333);
+                    return (((v + (v >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24;
+                };
+                const lastIdx = nDraws - 1;
+                const neighborLimit = Math.min(15, Math.max(1, lastIdx));
+                const topNeighbors = [];
+                for (let i = 0; i < lastIdx; i++) {
+                    const matches = popcnt32(lowMasks[lastIdx] & lowMasks[i]) + popcnt32(midMasks[lastIdx] & midMasks[i]) + popcnt32(highMasks[lastIdx] & highMasks[i]);
+                    if (topNeighbors.length < neighborLimit || matches > topNeighbors[topNeighbors.length - 1].matches) {
+                        topNeighbors.push({ nextIdx: i + 1, matches });
+                        topNeighbors.sort((a, b) => b.matches - a.matches);
+                        if (topNeighbors.length > neighborLimit) topNeighbors.pop();
+                    }
+                }
+                topNeighbors.forEach((nb, rankIdx) => {
+                    const weight = ((nb.matches / Math.max(1, drawSize)) + 0.05) / (rankIdx + 1);
+                    for (const num of chronoDraws[nb.nextIdx].numbers) knnScores[num] += weight;
                 });
-            }
-            results.sort((a, b) => b.totalBorda - a.totalBorda || a.number - b.number);
-            return { results, top6: results.slice(0, 6).map(x => x.number).sort((a, b) => a - b), individualModels };
+
+                const shapeScores = new Array(maxNum + 1).fill(0);
+                const numBuckets = 4;
+                const bucketSize = Math.ceil(maxNum / numBuckets);
+                let evenTotal = 0, totalNumbersDrawn = 0;
+                const bucketTotals = new Array(numBuckets).fill(0);
+                for (const draw of periodDraws) {
+                    for (const x of draw.numbers) {
+                        totalNumbersDrawn++;
+                        if (x % 2 === 0) evenTotal++;
+                        bucketTotals[Math.min(numBuckets - 1, Math.floor((x - 1) / bucketSize))]++;
+                    }
+                }
+                const targetEvenShare = evenTotal / Math.max(1, totalNumbersDrawn);
+                for (let n = 1; n <= maxNum; n++) {
+                    const parityAffinity = 1 - Math.abs(targetEvenShare - (n % 2 === 0 ? 0.65 : 0.35));
+                    const bucketAffinity = bucketTotals[Math.min(numBuckets - 1, Math.floor((n - 1) / bucketSize))] / Math.max(1, totalNumbersDrawn);
+                    shapeScores[n] = parityAffinity * 0.55 + bucketAffinity * 0.45;
+                }
+
+                const bBayes = getBordaData(bayesScores, maxNum);
+                const bET = getBordaData(etScores, maxNum);
+                const bKNN = getBordaData(knnScores, maxNum);
+                const bShape = getBordaData(shapeScores, maxNum);
+
+                const pickTop6 = (ptsArr) => {
+                    const arr = [];
+                    for (let n = 1; n <= maxNum; n++) arr.push({ n, pts: ptsArr[n] });
+                    arr.sort((a, b) => b.pts - a.pts || a.n - b.n);
+                    return arr.slice(0, 6).map(x => x.n).sort((a, b) => a - b);
+                };
+
+                const individualModels = [
+                    { id: 'bayes', name: 'Bayes częstościowy', weightLabel: '25%', icon: 'fa-scale-balanced', colorClass: 'text-phosphorBright', desc: `Beta-Binomial na ${nDraws.toLocaleString('pl-PL')} losowaniach.`, top6: pickTop6(bBayes.points) },
+                    { id: 'et', name: 'Extra Trees multi-output', weightLabel: '30%', icon: 'fa-tree', colorClass: 'text-emerald-300', desc: `Zespół 32 drzew na ${nDraws.toLocaleString('pl-PL')} losowaniach.`, top6: pickTop6(bET.points) },
+                    { id: 'knn', name: 'Dni analogowe (k-NN)', weightLabel: '25%', icon: 'fa-clone', colorClass: 'text-teal-300', desc: `Do ${neighborLimit} najbardziej zbliżonych losowań.`, top6: pickTop6(bKNN.points) },
+                    { id: 'shape', name: 'Model kształtu', weightLabel: '20%', icon: 'fa-shapes', colorClass: 'text-amberAlert', desc: 'Rozkład parzystości i przedziałów w okresie.', top6: pickTop6(bShape.points) }
+                ];
+
+                const results = [];
+                for (let n = 1; n <= maxNum; n++) {
+                    const totalBorda = bBayes.points[n] * 0.25 + bET.points[n] * 0.30 + bKNN.points[n] * 0.25 + bShape.points[n] * 0.20;
+                    results.push({
+                        number: n, totalBorda,
+                        bayesPts: bBayes.points[n], bayesRank: bBayes.ranks[n],
+                        etPts: bET.points[n], etRank: bET.ranks[n],
+                        knnPts: bKNN.points[n], knnRank: bKNN.ranks[n],
+                        shapePts: bShape.points[n], shapeRank: bShape.ranks[n],
+                        hits: freqCounts[n], lastSeenAgo: lastSeenAgo[n]
+                    });
+                }
+                results.sort((a, b) => b.totalBorda - a.totalBorda || a.number - b.number);
+                return { results, top6: results.slice(0, 6).map(x => x.number).sort((a, b) => a - b), individualModels };
+            });
         }
 
         function renderBarChart(canvasId, existingInstance, top10, label) {
@@ -2125,7 +2158,7 @@
 
         function renderHeatmap(containerId, results, top6Set) {
             const grid = document.getElementById(containerId);
-            grid.innerHTML = '';
+            const frag = document.createDocumentFragment();
             const byNum = [...results].sort((a, b) => a.number - b.number);
             const maxHits = Math.max(...byNum.map(r => r.hits), 1);
             const minHits = Math.min(...byNum.map(r => r.hits));
@@ -2138,8 +2171,9 @@
                 const cell = document.createElement('div');
                 cell.className = `aspect-square rounded-xl border flex flex-col items-center justify-center transition ${bgClass} ${ring}`;
                 cell.innerHTML = `<span class="text-xs sm:text-sm font-bold leading-none">${item.number}</span><span class="text-[9px] font-mono opacity-80 mt-0.5">${item.hits}x</span>`;
-                grid.appendChild(cell);
+                frag.appendChild(cell);
             });
+            grid.replaceChildren(frag);
         }
 
         function updateDashboardUI(results, maxNum, totalSampleDraws) {
@@ -2150,7 +2184,7 @@
             populateChamberBalls('mainDrumBalls', top6Nums);
 
             const ballsContainer = document.getElementById('predictedBallsContainer');
-            ballsContainer.innerHTML = '';
+            const ballsFrag = document.createDocumentFragment();
 
             top6.forEach((item, idx) => {
                 const pct = Math.min(99, Math.round((item.totalBorda / maxNum) * 100));
@@ -2169,13 +2203,14 @@
                         <span class="text-[9px] font-mono text-matrixMuted mt-1 block truncate">MLP:#${item.mlpRank} M:#${item.markovRank} Cz:#${item.freqRank} P:#${item.pairRank}</span>
                     </div>
                 `;
-                ballsContainer.appendChild(card);
+                ballsFrag.appendChild(card);
             });
+            ballsContainer.replaceChildren(ballsFrag);
 
             renderHeatmap('heatmapGrid', results, top6Set);
 
             const tbody = document.getElementById('bordaTableBody');
-            tbody.innerHTML = '';
+            const tbodyFrag = document.createDocumentFragment();
             results.slice(0, 12).forEach((item, idx) => {
                 const isTop6 = idx < 6;
                 const tr = document.createElement('tr');
@@ -2191,8 +2226,9 @@
                     <td class="py-2.5 px-3 font-mono text-xs text-matrixText">${item.hits.toLocaleString('pl-PL')} / ${totalSampleDraws.toLocaleString('pl-PL')}</td>
                     <td class="py-2.5 px-3 font-mono text-xs text-matrixMuted">${item.lastSeenAgo === 0 ? 'Ostatnie' : `${item.lastSeenAgo} los. temu`}</td>
                 `;
-                tbody.appendChild(tr);
+                tbodyFrag.appendChild(tr);
             });
+            tbody.replaceChildren(tbodyFrag);
 
             STATE.bordaChartInstance = renderBarChart('bordaChart', STATE.bordaChartInstance, results.slice(0, 10), 'Punkty Bordy');
         }
@@ -2213,7 +2249,7 @@
             populateChamberBalls('drum180Balls', ensemble.top6);
 
             const ballsContainer = document.getElementById('m180PredictedBallsContainer');
-            ballsContainer.innerHTML = '';
+            const ballsFrag = document.createDocumentFragment();
             ensemble.top6.forEach((num, idx) => {
                 const item = ensemble.results.find(r => r.number === num);
                 const pct = Math.min(99, Math.round((item.totalBorda / cfg.maxNum) * 100));
@@ -2232,11 +2268,12 @@
                         <span class="text-[9px] font-mono text-matrixMuted mt-1 block truncate">B:#${item.bayesRank} ET:#${item.etRank} kNN:#${item.knnRank} K:#${item.shapeRank}</span>
                     </div>
                 `;
-                ballsContainer.appendChild(card);
+                ballsFrag.appendChild(card);
             });
+            ballsContainer.replaceChildren(ballsFrag);
 
             const modelsGrid = document.getElementById('m180IndividualModelsGrid');
-            modelsGrid.innerHTML = '';
+            const modelsFrag = document.createDocumentFragment();
             ensemble.individualModels.forEach(model => {
                 const ballsHtml = model.top6.map(n => {
                     const cls = top6Set.has(n) ? 'lotto-sphere-gold font-bold' : 'lotto-sphere-ink font-semibold';
@@ -2253,13 +2290,14 @@
                     <p class="text-[11px] text-matrixMuted">${model.desc}</p>
                     <div class="flex items-center gap-2 flex-wrap">${ballsHtml}</div>
                 `;
-                modelsGrid.appendChild(card);
+                modelsFrag.appendChild(card);
             });
+            modelsGrid.replaceChildren(modelsFrag);
 
             renderHeatmap('m180HeatmapGrid', ensemble.results, top6Set);
 
             const tbody = document.getElementById('m180BordaTableBody');
-            tbody.innerHTML = '';
+            const tbodyFrag = document.createDocumentFragment();
             ensemble.results.slice(0, 12).forEach((item, idx) => {
                 const isTop6 = idx < 6;
                 const tr = document.createElement('tr');
@@ -2275,8 +2313,9 @@
                     <td class="py-2.5 px-3 font-mono text-xs text-matrixText">${item.hits.toLocaleString('pl-PL')} / ${periodDraws.length.toLocaleString('pl-PL')}</td>
                     <td class="py-2.5 px-3 font-mono text-xs text-matrixMuted">${item.lastSeenAgo === 0 ? 'Ostatnie' : `${item.lastSeenAgo} los. temu`}</td>
                 `;
-                tbody.appendChild(tr);
+                tbodyFrag.appendChild(tr);
             });
+            tbody.replaceChildren(tbodyFrag);
 
             STATE.m180ChartInstance = renderBarChart('m180BordaChart', STATE.m180ChartInstance, ensemble.results.slice(0, 10), 'Punkty Rady Modeli II');
         }
@@ -2414,11 +2453,37 @@
             return numbers.map(num => {
                 const nVal = Number(num);
                 if (!hasResult) {
-                    return `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-[11px] font-mono font-bold lotto-sphere-ink">${nVal}</span>`;
+                    return `<span class="inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full text-[10px] sm:text-[11px] font-mono font-bold lotto-sphere-ink shrink-0">${nVal}</span>`;
                 }
                 const isHit = actualSet.has(nVal);
-                return `<span title="${isHit ? 'TRAFIONA (' + nVal + ')' : 'Nietrafiona'}" class="inline-flex items-center justify-center w-7 h-7 rounded-full text-[11px] font-mono font-bold transition ${isHit ? 'lotto-sphere-gold ring-2 ring-phosphorBright/80 scale-105' : 'lotto-sphere-muted'}">${nVal}</span>`;
+                return `<span title="${isHit ? 'TRAFIONA (' + nVal + ')' : 'Nietrafiona'}" class="inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full text-[10px] sm:text-[11px] font-mono font-bold shrink-0 transition ${isHit ? 'lotto-sphere-gold ring-2 ring-phosphorBright/80 scale-105' : 'lotto-sphere-muted'}">${nVal}</span>`;
             }).join('');
+        }
+
+        function renderModelRowResponsive(r, hasResult, actualSet, isReserve = false) {
+            const hitsArr = hasResult ? r.numbers.filter(n => actualSet.has(Number(n))) : [];
+            const hitsCount = hitsArr.length;
+            const ballsHtml = renderBallRowWithHits(r.numbers, hasResult, actualSet);
+            const hitsDetail = hasResult && hitsCount > 0 ? `<span class="text-[10px] text-phosphorBright ml-1">[${hitsArr.join(', ')}]</span>` : '';
+
+            const scoreBadge = hasResult
+                ? `<span class="px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-mono font-bold whitespace-nowrap ${hitsCount > 0 ? 'bg-phosphor/20 text-phosphorBright border border-phosphor/45' : 'bg-voidBg text-matrixMuted border border-matrixLine'}">Trafiono: ${hitsCount}/6${hitsDetail}</span>`
+                : `<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-voidBg text-amberAlert border border-amber-400/25 whitespace-nowrap">Czeka na wynik</span>`;
+
+            const nameClass = isReserve ? 'text-teal-300' : 'text-matrixText';
+
+            return `
+                <div class="py-1.5 border-t first:border-t-0 border-matrixLine/50 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
+                    <div class="font-mono text-[11px] flex items-center justify-between sm:justify-start gap-2 min-w-0">
+                        <span class="truncate"><span class="text-matrixMuted">${r.tabName}</span> • <strong class="${nameClass}">${r.modelName}</strong></span>
+                        <span class="sm:hidden shrink-0">${scoreBadge}</span>
+                    </div>
+                    <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                        <div class="flex items-center gap-1 flex-wrap">${ballsHtml}</div>
+                        <div class="hidden sm:block shrink-0">${scoreBadge}</div>
+                    </div>
+                </div>
+            `;
         }
 
         function populateDrawSelector(visibleDraws) {
@@ -2569,8 +2634,8 @@
 
             const container = document.getElementById('hitsHistoryContainer');
             const reserveContainer = document.getElementById('hitsReserveHistoryContainer');
-            container.innerHTML = '';
-            if (reserveContainer) reserveContainer.innerHTML = '';
+            const historyFrag = document.createDocumentFragment();
+            const reserveFrag = document.createDocumentFragment();
 
             sortedDrawKeys.slice(0, 25).forEach(key => {
                 const [, dateStr, timeStr] = key.split('|');
@@ -2631,25 +2696,7 @@
                         const winRows = drawRows.filter(r => r.windowCode === win.code);
                         if (!winRows.length) return '';
 
-                        const rowsHtml = winRows.map(r => {
-                            const hitsArr = hasResult ? r.numbers.filter(n => actualSet.has(Number(n))) : [];
-                            const hitsCount = hitsArr.length;
-                            const ballsHtml = renderBallRowWithHits(r.numbers, hasResult, actualSet);
-                            const hitsDetail = hasResult && hitsCount > 0 ? `<span class="text-[10px] text-phosphorBright ml-1">[${hitsArr.join(', ')}]</span>` : '';
-
-                            const scoreCell = hasResult
-                                ? `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold ${hitsCount > 0 ? 'bg-phosphor/20 text-phosphorBright border border-phosphor/45' : 'bg-voidBg text-matrixMuted border border-matrixLine'}">Trafiono: ${hitsCount}/6${hitsDetail}</span>`
-                                : `<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-voidBg text-amberAlert border border-amber-400/25">Czeka na wynik</span>`;
-
-                            return `
-                                <tr class="border-t border-matrixLine/50">
-                                    <td class="py-1.5 pr-2 font-mono text-[11px] text-matrixMuted whitespace-nowrap">${r.tabName}</td>
-                                    <td class="py-1.5 px-2 font-mono text-[11px] font-bold text-matrixText whitespace-nowrap">${r.modelName}</td>
-                                    <td class="py-1.5 px-2"><div class="flex items-center gap-1 flex-wrap">${ballsHtml}</div></td>
-                                    <td class="py-1.5 pl-2 text-right whitespace-nowrap">${scoreCell}</td>
-                                </tr>
-                            `;
-                        }).join('');
+                        const rowsHtml = winRows.map(r => renderModelRowResponsive(r, hasResult, actualSet, false)).join('');
 
                         return `
                             <div class="bg-voidBg/80 border border-matrixLine/80 rounded-lg p-2 space-y-1">
@@ -2659,11 +2706,7 @@
                                     </span>
                                     <span class="text-[10px] font-mono text-matrixMuted">Zestawów: ${winRows.length}</span>
                                 </div>
-                                <div class="overflow-x-auto">
-                                    <table class="w-full text-left border-collapse min-w-[500px]">
-                                        <tbody>${rowsHtml}</tbody>
-                                    </table>
-                                </div>
+                                <div class="divide-y divide-matrixLine/30">${rowsHtml}</div>
                             </div>
                         `;
                     }).join('');
@@ -2681,11 +2724,11 @@
                                 <span class="font-bold text-phosphorBright">Własny typ</span>
                                 <span class="text-matrixMuted ml-2">Twoje 6 liczb</span>
                             </div>
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <div class="flex items-center gap-1">${mBalls}</div>
+                            <div class="flex items-center justify-between sm:justify-end gap-2 flex-wrap">
+                                <div class="flex items-center gap-1 flex-wrap">${mBalls}</div>
                                 ${hasResult
-                                    ? `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold ${mHits > 0 ? 'bg-phosphor/20 text-phosphorBright border border-phosphor/45' : 'bg-matrixCard text-matrixMuted border border-matrixLine'}">Trafiono: ${mHits}/6${mHitsDetail}</span>`
-                                    : `<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-matrixCard text-amberAlert border border-amber-400/25">Czeka na wynik</span>`
+                                    ? `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold whitespace-nowrap ${mHits > 0 ? 'bg-phosphor/20 text-phosphorBright border border-phosphor/45' : 'bg-matrixCard text-matrixMuted border border-matrixLine'}">Trafiono: ${mHits}/6${mHitsDetail}</span>`
+                                    : `<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-matrixCard text-amberAlert border border-amber-400/25 whitespace-nowrap">Czeka na wynik</span>`
                                 }
                             </div>
                         </div>
@@ -2694,13 +2737,13 @@
 
                 drawCard.innerHTML = `
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2 border-b border-matrixLine/80 pb-2">
-                        <div class="flex items-center gap-2 flex-wrap font-mono">
+                        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap font-mono">
                             <span class="px-1.5 py-0.5 rounded text-[10px] uppercase bg-voidBg text-matrixMuted border border-matrixLine">${wd}</span>
                             <span class="text-xs font-bold text-matrixText">${dateStr}</span>
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-phosphor/15 text-phosphorBright border border-phosphor/30">${timeStr}</span>
                             ${statusBadge}
                         </div>
-                        <div class="flex items-center justify-between lg:justify-end gap-2.5 flex-wrap">
+                        <div class="flex items-center justify-between lg:justify-end gap-2 flex-wrap">
                             ${officialResultHtml}
                             <button onclick="focusDrawForUserPick('${key}')" class="px-2.5 py-1 rounded-lg bg-voidBg hover:bg-phosphor hover:text-voidBg border border-matrixLine text-phosphorBright font-mono text-[11px] font-bold transition shrink-0">
                                 <i class="fa-solid fa-pen mr-1"></i> ${hasManual ? 'Edytuj' : 'Wpisz 6 liczb'}
@@ -2709,7 +2752,7 @@
                     </div>
                     <div class="space-y-1.5">${bodyHtml}</div>
                 `;
-                container.appendChild(drawCard);
+                historyFrag.appendChild(drawCard);
 
                 /* ==================== RENDER TABELI REZERWY #7-#12 ==================== */
                 if (reserveContainer && reserveRows.length > 0) {
@@ -2730,25 +2773,7 @@
                         const winResRows = reserveRows.filter(r => r.windowCode === win.code);
                         if (!winResRows.length) return '';
 
-                        const rowsHtml = winResRows.map(r => {
-                            const hitsArr = hasResult ? r.numbers.filter(n => actualSet.has(Number(n))) : [];
-                            const hitsCount = hitsArr.length;
-                            const ballsHtml = renderBallRowWithHits(r.numbers, hasResult, actualSet);
-                            const hitsDetail = hasResult && hitsCount > 0 ? `<span class="text-[10px] text-phosphorBright ml-1">[${hitsArr.join(', ')}]</span>` : '';
-
-                            const scoreCell = hasResult
-                                ? `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold ${hitsCount > 0 ? 'bg-phosphor/20 text-phosphorBright border border-phosphor/45' : 'bg-voidBg text-matrixMuted border border-matrixLine'}">Trafiono: ${hitsCount}/6${hitsDetail}</span>`
-                                : `<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-voidBg text-amberAlert border border-amber-400/25">Czeka na wynik</span>`;
-
-                            return `
-                                <tr class="border-t border-matrixLine/50">
-                                    <td class="py-1.5 pr-2 font-mono text-[11px] text-matrixMuted whitespace-nowrap">${r.tabName}</td>
-                                    <td class="py-1.5 px-2 font-mono text-[11px] font-bold text-teal-300 whitespace-nowrap">${r.modelName}</td>
-                                    <td class="py-1.5 px-2"><div class="flex items-center gap-1 flex-wrap">${ballsHtml}</div></td>
-                                    <td class="py-1.5 pl-2 text-right whitespace-nowrap">${scoreCell}</td>
-                                </tr>
-                            `;
-                        }).join('');
+                        const rowsHtml = winResRows.map(r => renderModelRowResponsive(r, hasResult, actualSet, true)).join('');
 
                         return `
                             <div class="bg-voidBg/80 border border-matrixLine/80 rounded-lg p-2 space-y-1">
@@ -2758,32 +2783,31 @@
                                     </span>
                                     <span class="text-[10px] font-mono text-matrixMuted">Pozycje #7–#12 (${winResRows.length} zestawy)</span>
                                 </div>
-                                <div class="overflow-x-auto">
-                                    <table class="w-full text-left border-collapse min-w-[500px]">
-                                        <tbody>${rowsHtml}</tbody>
-                                    </table>
-                                </div>
+                                <div class="divide-y divide-matrixLine/30">${rowsHtml}</div>
                             </div>
                         `;
                     }).join('');
 
                     reserveCard.innerHTML = `
                         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2 border-b border-matrixLine/80 pb-2">
-                            <div class="flex items-center gap-2 flex-wrap font-mono">
+                            <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap font-mono">
                                 <span class="px-1.5 py-0.5 rounded text-[10px] uppercase bg-voidBg text-matrixMuted border border-matrixLine">${wd}</span>
                                 <span class="text-xs font-bold text-matrixText">${dateStr}</span>
                                 <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-cyberTeal/15 text-teal-300 border border-cyberTeal/30">${timeStr}</span>
                                 ${statusBadge}
                             </div>
-                            <div class="flex items-center justify-between lg:justify-end gap-2.5 flex-wrap">
+                            <div class="flex items-center justify-between lg:justify-end gap-2 flex-wrap">
                                 ${reserveOfficialHtml}
                             </div>
                         </div>
                         <div class="space-y-1.5">${reserveBodyHtml}</div>
                     `;
-                    reserveContainer.appendChild(reserveCard);
+                    reserveFrag.appendChild(reserveCard);
                 }
             });
+
+            container.replaceChildren(historyFrag);
+            if (reserveContainer) reserveContainer.replaceChildren(reserveFrag);
 
             const avgHits = evaluatedRowsCount ? totalMatched / evaluatedRowsCount : 0;
             const pct = evaluatedRowsCount ? (totalMatched / (evaluatedRowsCount * 6)) * 100 : 0;
@@ -2844,7 +2868,7 @@
             const container = document.getElementById('historyListContainer');
             const filtered = STATE.draws.filter(d => STATE.historyFilter === 'ALL' || d.time === STATE.historyFilter);
             document.getElementById('totalDrawsCount').textContent = filtered.length.toLocaleString('pl-PL');
-            container.innerHTML = '';
+            const frag = document.createDocumentFragment();
 
             filtered.slice(0, 150).forEach(draw => {
                 const ballsHtml = (draw.numbers || []).map(n => `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full lotto-sphere-ink text-[11px] font-bold">${n}</span>`).join('');
@@ -2857,8 +2881,9 @@
                     </div>
                     <div class="flex flex-wrap gap-1">${ballsHtml}</div>
                 `;
-                container.appendChild(row);
+                frag.appendChild(row);
             });
+            container.replaceChildren(frag);
         }
 
         function normalizeRawDrawArray(data, maxNum) {
@@ -2882,6 +2907,7 @@
                 try {
                     const parsed = JSON.parse(e.target.result);
                     if (!Array.isArray(parsed) || !parsed.length) return showToast('Niepoprawny format JSON.', 'error');
+                    STATE.calcCache.clear();
                     STATE.draws = normalizeRawDrawArray(parsed, GAME_CONFIG[STATE.gameType].maxNum);
                     STATE.dataSourceLabel = `Plik: ${file.name}`;
                     recalculateAllSections();
@@ -2902,6 +2928,7 @@
             const nums = Array.from(new Set(matches.map(Number).filter(n => n >= 1 && n <= cfg.maxNum))).sort((a, b) => a - b);
             if (nums.length < 6) return showToast(`Podaj co najmniej 6 liczb (1–${cfg.maxNum}).`, 'error');
 
+            STATE.calcCache.clear();
             const rest = STATE.draws.filter(d => !(d.date === dateVal && d.time === timeVal));
             rest.unshift({ id: `${dateVal}-${timeVal}-${Date.now()}`, date: dateVal, time: timeVal, status: 'published', numbers: nums.slice(0, cfg.drawSize) });
             STATE.draws = rest.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
@@ -2963,8 +2990,8 @@
                 const btn = document.getElementById(`hitsFilter-${mode}`);
                 if (!btn) return;
                 btn.className = mode === val
-                    ? 'px-3 py-1 rounded-lg bg-phosphor text-voidBg font-bold text-xs'
-                    : 'px-3 py-1 rounded-lg bg-voidBg text-matrixMuted border border-matrixLine font-semibold text-xs';
+                    ? 'flex-1 sm:flex-initial px-3 py-1.5 sm:py-1 rounded-lg bg-phosphor text-voidBg font-bold text-xs'
+                    : 'flex-1 sm:flex-initial px-3 py-1.5 sm:py-1 rounded-lg bg-voidBg text-matrixMuted border border-matrixLine font-semibold text-xs';
             });
             renderHitsVerificationTab();
         }
@@ -2988,6 +3015,7 @@
                     if (!res.ok) continue;
                     const data = await res.json();
                     if (Array.isArray(data) && data.length) {
+                        STATE.calcCache.clear();
                         STATE.draws = normalizeRawDrawArray(data, GAME_CONFIG.MULTI.maxNum);
                         STATE.dataSourceLabel = c.label;
                         const now = new Date();
