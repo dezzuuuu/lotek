@@ -1012,7 +1012,7 @@
         }
 
         const USER_PICKS_STORAGE_KEY = 'lottoai_user_picks_v1';
-        const AUTO_PICKS_STORAGE_KEY = 'lottoai_auto_picks_v4';
+        const AUTO_PICKS_STORAGE_KEY = 'lottoai_auto_picks_v5';
         const MAP_DATA_STORAGE_KEY = 'lottoai_multipasko_map_v1';
         const AUTO_WINDOWS = [
             { code: 'ALL_TIME', label: 'Cała baza', badgeClass: 'text-phosphorBright bg-phosphor/15 border-phosphor/35' },
@@ -1143,6 +1143,12 @@
 
         function makeDrawKey(gameType, dateStr, timeStr) {
             return `${gameType}|${dateStr}|${timeStr}`;
+        }
+
+        function computeLatestPublishedSignature(publishedDraws) {
+            if (!Array.isArray(publishedDraws) || !publishedDraws.length) return 'none';
+            const top = publishedDraws[0];
+            return `${publishedDraws.length}:${top.date}_${top.time}_${(top.numbers || []).join(',')}`;
         }
 
         function loadUserPicksFromStorage() {
@@ -2372,7 +2378,7 @@
         /* ==================== AUTO PICKS & VERIFICATION ==================== */
         function buildRowsForWindow(publishedSource, windowCode, windowLabel, sessionFilterMode, cfg) {
             const scoped = filterDrawsByScope(publishedSource, windowCode, sessionFilterMode);
-            if (!scoped.length) return [];
+            if (!scoped.length) return { rows: [], reserveRows: [] };
 
             const studioRes = calculateUnifiedEnsemble(scoped, cfg.maxNum, cfg.drawSize, true, windowCode);
             const zlota6 = studioRes.slice(0, 6).map(x => x.number).sort((a, b) => a - b);
@@ -2427,6 +2433,7 @@
             const sessionFilteredAll = publishedAll.filter(d => STATE.sessionFilter === 'ALL' || d.time === STATE.sessionFilter);
             if (!sessionFilteredAll.length) return;
 
+            const currentLatestSig = computeLatestPublishedSignature(sessionFilteredAll);
             const target = computeNextUpcomingDraw(sessionFilteredAll, STATE.sessionFilter);
             const key = makeDrawKey(STATE.gameType, target.date, target.time);
             const targetStamp = `${target.date} ${target.time}`;
@@ -2441,8 +2448,13 @@
             });
 
             const existing = STATE.autoPicks[key];
-            if (!forceOverwrite && existing && Array.isArray(existing.rows) && existing.rows.length > 0 && Array.isArray(existing.reserveRows) && existing.reserveRows.length > 0 && existing.sessionFilter === STATE.sessionFilter) {
-                saveAutoPicksToStorage();
+            const isUpToDate = existing
+                && Array.isArray(existing.rows) && existing.rows.length > 0
+                && Array.isArray(existing.reserveRows) && existing.reserveRows.length > 0
+                && existing.sessionFilter === STATE.sessionFilter
+                && existing.latestPublishedSig === currentLatestSig;
+
+            if (!forceOverwrite && isUpToDate) {
                 return;
             }
 
@@ -2453,6 +2465,7 @@
                     date: target.date,
                     time: target.time,
                     sessionFilter: STATE.sessionFilter,
+                    latestPublishedSig: currentLatestSig,
                     recordedAt: new Date().toISOString(),
                     rows: built.rows,
                     reserveRows: built.reserveRows
@@ -2462,17 +2475,24 @@
         }
 
         function refreshUpcomingAutoPicksNow() {
+            STATE.calcCache.clear();
             captureUpcomingAutoPicks(true);
             renderHitsVerificationTab();
-            showToast('Przeliczono najbliższe losowanie zgodnie ze Studiem i Radą II.', 'success');
+            showToast('Przeliczono najbliższe losowanie na podstawie aktualnej bazy.', 'success');
         }
 
         function getOrComputeDrawData(key, dateStr, timeStr, publishedAll, hasResult, cfg) {
             const stored = STATE.autoPicks[key];
-            if (stored && Array.isArray(stored.rows) && stored.rows.length > 0 && Array.isArray(stored.reserveRows) && stored.reserveRows.length > 0) {
+            const currentLatestSig = computeLatestPublishedSignature(publishedAll);
+
+            if (!hasResult && stored && Array.isArray(stored.rows) && stored.rows.length > 0 && Array.isArray(stored.reserveRows) && stored.reserveRows.length > 0 && stored.latestPublishedSig === currentLatestSig) {
                 return { rows: stored.rows, reserveRows: stored.reserveRows };
             }
+
             if (hasResult) {
+                if (stored && Array.isArray(stored.rows) && stored.rows.length > 0 && Array.isArray(stored.reserveRows) && stored.reserveRows.length > 0 && stored.recordedAt !== 'historical-backtest-stale') {
+                    return { rows: stored.rows, reserveRows: stored.reserveRows };
+                }
                 const targetStamp = `${dateStr} ${timeStr}`;
                 const priorDraws = publishedAll.filter(d => `${d.date} ${d.time}` < targetStamp);
                 if (priorDraws.length >= 20) {
@@ -2483,6 +2503,7 @@
                             date: dateStr,
                             time: timeStr,
                             sessionFilter: 'ALL',
+                            latestPublishedSig: computeLatestPublishedSignature(priorDraws),
                             recordedAt: 'historical-backtest',
                             rows: built.rows,
                             reserveRows: built.reserveRows
@@ -2492,6 +2513,25 @@
                     }
                 }
             }
+
+            if (!hasResult) {
+                const built = buildAllWindowsForHistory(publishedAll, STATE.sessionFilter, cfg);
+                if (built.rows.length) {
+                    STATE.autoPicks[key] = {
+                        gameType: STATE.gameType,
+                        date: dateStr,
+                        time: timeStr,
+                        sessionFilter: STATE.sessionFilter,
+                        latestPublishedSig: currentLatestSig,
+                        recordedAt: new Date().toISOString(),
+                        rows: built.rows,
+                        reserveRows: built.reserveRows
+                    };
+                    saveAutoPicksToStorage();
+                    return { rows: built.rows, reserveRows: built.reserveRows };
+                }
+            }
+
             return {
                 rows: stored && Array.isArray(stored.rows) ? stored.rows : [],
                 reserveRows: stored && Array.isArray(stored.reserveRows) ? stored.reserveRows : []
@@ -2977,7 +3017,6 @@
                 }
             });
 
-            // Grupujemy unikalne zestawy po dacie, aby wyeliminować zdublowane sesje 14:00/22:00 dla tych samych liczb
             const groupedByDate = new Map();
             byDateAndNums.forEach((entry) => {
                 if (!groupedByDate.has(entry.date)) groupedByDate.set(entry.date, []);
@@ -2986,7 +3025,6 @@
 
             const finalDraws = [];
             groupedByDate.forEach((entries, dateStr) => {
-                // Sortujemy od najstarszego do najnowszego w ramach dnia (rosnąco po drawNo, a gdy brak - odwrotnie do kolejności w JSON)
                 entries.sort((a, b) => {
                     if (a.drawNo && b.drawNo && a.drawNo !== b.drawNo) return a.drawNo - b.drawNo;
                     return b.idx - a.idx;
@@ -2994,8 +3032,6 @@
 
                 if (entries.length === 1) {
                     const only = entries[0];
-                    // Jeśli dla danego dnia istnieje tylko JEDEN zestaw liczb (np. dzisiejsze 14:00 skopiowane też jako 22:00),
-                    // zachowujemy tylko jedno losowanie zamiast dublować te same liczby!
                     const assignedTime = only.explicitTime === '14:00'
                         ? '14:00'
                         : (only.drawNo ? (only.drawNo % 2 === 1 ? '14:00' : '22:00') : (only.explicitTime || '14:00'));
@@ -3036,6 +3072,7 @@
                     STATE.calcCache.clear();
                     STATE.draws = normalized;
                     STATE.dataSourceLabel = `Plik: ${file.name}`;
+                    captureUpcomingAutoPicks(true);
                     recalculateAllSections();
                     showToast(`Załadowano ${STATE.draws.length.toLocaleString('pl-PL')} losowań.`, 'success');
                 } catch (err) {
@@ -3059,6 +3096,7 @@
             rest.unshift({ id: `${dateVal}-${timeVal}-${Date.now()}`, date: dateVal, time: timeVal, status: 'published', numbers: nums.slice(0, cfg.drawSize) });
             STATE.draws = rest.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
             document.getElementById('rawPasteInput').value = '';
+            captureUpcomingAutoPicks(true);
             recalculateAllSections();
             showToast(`Dodano losowanie ${dateVal} ${timeVal}.`, 'success');
         }
@@ -3143,11 +3181,16 @@
                     const data = await res.json();
                     const normalized = normalizeRawDrawArray(data, GAME_CONFIG.MULTI.maxNum);
                     if (normalized.length) {
+                        const prevSig = computeLatestPublishedSignature(STATE.draws);
+                        const nextSig = computeLatestPublishedSignature(normalized);
                         STATE.calcCache.clear();
                         STATE.draws = normalized;
                         STATE.dataSourceLabel = c.label;
                         const now = new Date();
                         document.getElementById('lastSyncBadge').innerHTML = `<i class="fa-solid fa-signal"></i><span>${now.toTimeString().slice(0, 8)}</span>`;
+                        if (manualClick || prevSig !== nextSig) {
+                            captureUpcomingAutoPicks(true);
+                        }
                         recalculateAllSections();
                         if (manualClick) showToast(`Zsynchronizowano ${STATE.draws.length.toLocaleString('pl-PL')} losowań.`, 'success');
                         icons.forEach(ic => ic.classList.remove('fa-spin'));
