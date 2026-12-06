@@ -54,6 +54,23 @@ def wczytaj_istniejaca_baze():
     return []
 
 
+def extract_20_numbers(text: str) -> list[int]:
+    # Usuwamy daty, godziny oraz typowe prefiksy numeru losowania np. "Nr 12345"
+    cleaned = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", " ", text)
+    cleaned = re.sub(r"\b\d{2}[./-]\d{2}[./-]\d{4}\b", " ", cleaned)
+    cleaned = re.sub(r"\b\d{1,2}:\d{2}\b", " ", cleaned)
+    cleaned = re.sub(r"\b(?:nr|numer|losowanie)\s*#?\s*\d+\b", " ", cleaned, flags=re.IGNORECASE)
+
+    nums = []
+    for tok in re.findall(r"\b\d{1,2}\b", cleaned):
+        val = int(tok)
+        if 1 <= val <= 80 and val not in nums:
+            nums.append(val)
+        if len(nums) == 20:
+            break
+    return sorted(nums) if len(nums) == 20 else []
+
+
 def parsuj_tekst_awaryjnie(html_text: str, dzis_str: str, teraz_godz: int):
     clean_text = re.sub(r"<[^>]+>", " ", html_text)
     clean_text = re.sub(r"&nbsp;|&#160;", " ", clean_text)
@@ -65,8 +82,9 @@ def parsuj_tekst_awaryjnie(html_text: str, dzis_str: str, teraz_godz: int):
 
     for idx, m in enumerate(matches):
         raw_date = m.group(1)
-        chunk = clean_text[m.end():matches[idx + 1].start() if idx + 1 < len(matches) else len(clean_text)]
-        prefix_ctx = clean_text[max(0, m.start() - 45):m.start()]
+        start_pos = max(0, m.start() - 35)
+        end_pos = matches[idx + 1].start() if idx + 1 < len(matches) else len(clean_text)
+        block = clean_text[start_pos:end_pos]
 
         if "." in raw_date:
             dd, mm, yyyy = raw_date.split(".")
@@ -74,46 +92,60 @@ def parsuj_tekst_awaryjnie(html_text: str, dzis_str: str, teraz_godz: int):
         else:
             iso_date = raw_date
 
-        godz_match = re.search(r"\b(14:00|22:00)\b", chunk) or re.search(r"\b(14:00|22:00)\b", prefix_ctx)
-        cleaned_chunk = re.sub(r"\b(?:14:00|22:00)\b", " ", chunk)
-
-        nums = []
-        for tok in re.findall(r"\b\d{1,2}\b", cleaned_chunk):
-            val = int(tok)
-            if 1 <= val <= 80 and val not in nums:
-                nums.append(val)
-            if len(nums) == 20:
-                break
-
+        godz_match = re.search(r"\b(14:00|22:00)\b", block)
+        nums = extract_20_numbers(block)
         if len(nums) == 20:
             surowe.append({
                 "date": iso_date,
                 "time": godz_match.group(1) if godz_match else None,
                 "status": "published",
-                "numbers": sorted(nums),
+                "numbers": nums,
             })
 
-    pogrupowane = {}
-    for wpis in surowe:
+    return scal_wpisy_dnia(surowe, dzis_str, teraz_godz)
+
+
+def scal_wpisy_dnia(surowe_wpisy: list[dict], dzis_str: str, teraz_godz: int) -> list[dict]:
+    pogrupowane: dict[str, list[dict]] = {}
+    for wpis in surowe_wpisy:
         pogrupowane.setdefault(wpis["date"], []).append(wpis)
 
     wyniki = []
     for d in sorted(pogrupowane.keys(), reverse=True):
         wpisy_dnia = pogrupowane[d]
-        if len(wpisy_dnia) >= 2:
-            if not wpisy_dnia[0]["time"]:
-                wpisy_dnia[0]["time"] = "22:00"
-            if not wpisy_dnia[1]["time"]:
-                wpisy_dnia[1]["time"] = "14:00"
-            wyniki.extend(wpisy_dnia[:2])
-        else:
-            jedyny = wpisy_dnia[0]
-            if not jedyny["time"]:
-                if d == dzis_str:
-                    jedyny["time"] = "22:00" if teraz_godz >= 22 else "14:00"
-                else:
-                    jedyny["time"] = "22:00" if d < "2012-06-11" else "14:00"
-            wyniki.append(jedyny)
+
+        # Rozdzielamy wpisy z jawną godziną 14:00 i 22:00
+        z_godzina = [w for w in wpisy_dnia if w["time"] in ("14:00", "22:00")]
+        bez_godziny = [w for w in wpisy_dnia if w["time"] not in ("14:00", "22:00")]
+
+        wybrane_po_godz: dict[str, dict] = {}
+        for w in z_godzina:
+            g = w["time"]
+            if g not in wybrane_po_godz:
+                wybrane_po_godz[g] = w
+
+        # Przypisujemy wpisy bez jawnej godziny tylko do wolnej sesji
+        for w in bez_godziny:
+            if len(wybrane_po_godz) >= 2:
+                break
+            # Nie dublujemy identycznego zestawu liczb w tym samym dniu
+            if any(existing["numbers"] == w["numbers"] for existing in wybrane_po_godz.values()):
+                continue
+
+            if "22:00" not in wybrane_po_godz and (
+                "14:00" in wybrane_po_godz
+                or (d == dzis_str and teraz_godz >= 22)
+                or (d != dzis_str and d < "2012-06-11")
+            ):
+                wybrane_po_godz["22:00"] = {**w, "time": "22:00"}
+            elif "14:00" not in wybrane_po_godz:
+                wybrane_po_godz["14:00"] = {**w, "time": "14:00"}
+
+        # Dodajemy w kolejności malejącej godziny (22:00, potem 14:00)
+        for g in ("22:00", "14:00"):
+            if g in wybrane_po_godz:
+                wyniki.append(wybrane_po_godz[g])
+
     return wyniki
 
 
@@ -139,66 +171,54 @@ def parsuj_strone(html_text, dzis_str, teraz_godz):
         if not ostatnia_znana_data:
             continue
 
-        godz_match = re.search(r"\b(14:00|22:00)\b", text)
-        cleaned = re.sub(r"\b(\d{4}-\d{2}-\d{2}|\d{2}[./-]\d{2}[./-]\d{4})\b", " ", text)
-        cleaned = re.sub(r"\b\d{1,2}:\d{2}\b", " ", cleaned)
+        godz_matches = re.findall(r"\b(14:00|22:00)\b", text)
+        unikalne_godz = list(dict.fromkeys(godz_matches))
 
-        nums = []
-        for n in re.findall(r"\b\d{1,2}\b", cleaned):
-            val = int(n)
-            if 1 <= val <= 80 and val not in nums:
-                nums.append(val)
-            if len(nums) == 40:
-                break
+        # Jeśli w wierszu są wyraźnie dwa różne losowania (22:00 i 14:00) i łącznie 40 liczb,
+        # rozdzielamy je zgodnie z kolejnością wystąpienia godzin w tekście.
+        if len(unikalne_godz) == 2:
+            cleaned = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", " ", text)
+            cleaned = re.sub(r"\b\d{2}[./-]\d{2}[./-]\d{4}\b", " ", cleaned)
+            cleaned = re.sub(r"\b\d{1,2}:\d{2}\b", " ", cleaned)
+            all_nums = []
+            for tok in re.findall(r"\b\d{1,2}\b", cleaned):
+                val = int(tok)
+                if 1 <= val <= 80 and val not in all_nums:
+                    all_nums.append(val)
+                if len(all_nums) == 40:
+                    break
 
-        if len(nums) >= 15:
-            if len(nums) >= 38:
-                surowe_wpisy.append({
-                    "date": ostatnia_znana_data,
-                    "time": "22:00",
-                    "status": "published",
-                    "numbers": sorted(nums[:20])
-                })
-                surowe_wpisy.append({
-                    "date": ostatnia_znana_data,
-                    "time": "14:00",
-                    "status": "published",
-                    "numbers": sorted(nums[20:40])
-                })
-            else:
-                surowe_wpisy.append({
-                    "date": ostatnia_znana_data,
-                    "time": godz_match.group(1) if godz_match else None,
-                    "status": "published",
-                    "numbers": sorted(nums[:20])
-                })
+            if len(all_nums) == 40:
+                first_nums = sorted(all_nums[:20])
+                second_nums = sorted(all_nums[20:40])
+                if first_nums != second_nums:
+                    surowe_wpisy.append({
+                        "date": ostatnia_znana_data,
+                        "time": unikalne_godz[0],
+                        "status": "published",
+                        "numbers": first_nums,
+                    })
+                    surowe_wpisy.append({
+                        "date": ostatnia_znana_data,
+                        "time": unikalne_godz[1],
+                        "status": "published",
+                        "numbers": second_nums,
+                    })
+                    continue
+
+        nums = extract_20_numbers(text)
+        if len(nums) == 20:
+            surowe_wpisy.append({
+                "date": ostatnia_znana_data,
+                "time": unikalne_godz[0] if len(unikalne_godz) == 1 else None,
+                "status": "published",
+                "numbers": nums,
+            })
 
     if not surowe_wpisy:
         return parsuj_tekst_awaryjnie(html_text, dzis_str, teraz_godz)
 
-    pogrupowane = {}
-    for wpis in surowe_wpisy:
-        pogrupowane.setdefault(wpis["date"], []).append(wpis)
-
-    wyniki_strony = []
-    for d in sorted(pogrupowane.keys(), reverse=True):
-        wpisy_dnia = pogrupowane[d]
-        if len(wpisy_dnia) >= 2:
-            if not wpisy_dnia[0]["time"]:
-                wpisy_dnia[0]["time"] = "22:00"
-            if not wpisy_dnia[1]["time"]:
-                wpisy_dnia[1]["time"] = "14:00"
-            wyniki_strony.extend(wpisy_dnia[:2])
-        else:
-            jedyny = wpisy_dnia[0]
-            if not jedyny["time"]:
-                if d == dzis_str:
-                    jedyny["time"] = "22:00" if teraz_godz >= 22 else "14:00"
-                else:
-                    jedyny["time"] = "22:00" if d < "2012-06-11" else "14:00"
-            wyniki_strony.append(jedyny)
-
-    return wyniki_strony
+    return scal_wpisy_dnia(surowe_wpisy, dzis_str, teraz_godz)
 
 
 def wyciagnij_urle_archiwum(html_text):
