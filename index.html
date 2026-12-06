@@ -2942,7 +2942,7 @@
 
         function normalizeRawDrawArray(rawData, maxNum) {
             const rows = extractRowsArrayFromJson(rawData);
-            const bySessionKey = new Map();
+            const byDateAndNums = new Map();
 
             rows.forEach((item, idx) => {
                 if (!item || typeof item !== 'object') return;
@@ -2952,39 +2952,76 @@
                 const cleanNums = extractNumbersFromItem(item, maxNum, false);
                 if (cleanNums.length < 6) return;
 
-                const drawNo = item.drawNo ?? item.numer ?? item.id ?? null;
-                const rawSession = item.time ?? item.hour ?? item.godzina ?? item.session ?? '';
-                const cleanTime = normalizeSessionTime(rawSession, drawNo);
-                const sessionKey = `${cleanDate}|${cleanTime}`;
+                const drawNo = Number(item.drawNo ?? item.numer ?? item.id ?? 0) || 0;
+                const rawSession = String(item.time ?? item.hour ?? item.godzina ?? item.session ?? '').trim();
+                const hasExplicitSession = /^(14|22)([:.]00)?$/.test(rawSession);
+                const explicitTime = hasExplicitSession
+                    ? (rawSession.startsWith('14') ? '14:00' : '22:00')
+                    : '';
 
-                const candidate = {
-                    id: item.id || `${cleanDate}-${cleanTime}-${idx}`,
-                    date: cleanDate,
-                    time: cleanTime,
-                    status: 'published',
-                    numbers: cleanNums
-                };
+                const numsSignature = cleanNums.join(',');
+                const dedupKey = `${cleanDate}|${numsSignature}`;
 
-                const existing = bySessionKey.get(sessionKey);
+                const existing = byDateAndNums.get(dedupKey);
                 if (!existing) {
-                    bySessionKey.set(sessionKey, candidate);
+                    byDateAndNums.set(dedupKey, {
+                        idx,
+                        drawNo,
+                        date: cleanDate,
+                        explicitTime,
+                        numbers: cleanNums
+                    });
                 } else {
-                    const existingNumsKey = existing.numbers.join(',');
-                    const newNumsKey = candidate.numbers.join(',');
-                    if (existingNumsKey !== newNumsKey) {
-                        const altTime = cleanTime === '22:00' ? '14:00' : '22:00';
-                        const altKey = `${cleanDate}|${altTime}`;
-                        if (!bySessionKey.has(altKey)) {
-                            bySessionKey.set(altKey, { ...candidate, time: altTime, id: `${cleanDate}-${altTime}-${idx}` });
-                        }
-                    } else {
-                        bySessionKey.set(sessionKey, candidate);
-                    }
+                    if (drawNo > existing.drawNo) existing.drawNo = drawNo;
+                    if (!existing.explicitTime && explicitTime) existing.explicitTime = explicitTime;
                 }
             });
 
-            return Array.from(bySessionKey.values())
-                .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+            // Grupujemy unikalne zestawy po dacie, aby wyeliminować zdublowane sesje 14:00/22:00 dla tych samych liczb
+            const groupedByDate = new Map();
+            byDateAndNums.forEach((entry) => {
+                if (!groupedByDate.has(entry.date)) groupedByDate.set(entry.date, []);
+                groupedByDate.get(entry.date).push(entry);
+            });
+
+            const finalDraws = [];
+            groupedByDate.forEach((entries, dateStr) => {
+                // Sortujemy od najstarszego do najnowszego w ramach dnia (rosnąco po drawNo, a gdy brak - odwrotnie do kolejności w JSON)
+                entries.sort((a, b) => {
+                    if (a.drawNo && b.drawNo && a.drawNo !== b.drawNo) return a.drawNo - b.drawNo;
+                    return b.idx - a.idx;
+                });
+
+                if (entries.length === 1) {
+                    const only = entries[0];
+                    // Jeśli dla danego dnia istnieje tylko JEDEN zestaw liczb (np. dzisiejsze 14:00 skopiowane też jako 22:00),
+                    // zachowujemy tylko jedno losowanie zamiast dublować te same liczby!
+                    const assignedTime = only.explicitTime === '14:00'
+                        ? '14:00'
+                        : (only.drawNo ? (only.drawNo % 2 === 1 ? '14:00' : '22:00') : (only.explicitTime || '14:00'));
+
+                    finalDraws.push({
+                        id: `${dateStr}-${assignedTime}-${only.drawNo || only.idx}`,
+                        date: dateStr,
+                        time: assignedTime,
+                        status: 'published',
+                        numbers: only.numbers
+                    });
+                } else {
+                    entries.forEach((entry, i) => {
+                        const assignedTime = i === 0 ? '14:00' : '22:00';
+                        finalDraws.push({
+                            id: `${dateStr}-${assignedTime}-${entry.drawNo || entry.idx}`,
+                            date: dateStr,
+                            time: assignedTime,
+                            status: 'published',
+                            numbers: entry.numbers
+                        });
+                    });
+                }
+            });
+
+            return finalDraws.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
         }
 
         function handleJsonFileUpload(event) {
