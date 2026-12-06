@@ -110,7 +110,6 @@
             border: 1px solid rgba(153, 246, 228, 0.5);
         }
 
-        /* ==================== MATRIX DRUM CHAMBER ==================== */
         .mixing-drum {
             position: relative;
             border-radius: 9999px;
@@ -842,7 +841,7 @@
                 <div class="matrix-panel rounded-2xl p-3.5 sm:p-4 min-w-0">
                     <div class="text-[11px] sm:text-xs font-mono text-matrixMuted mb-1 truncate">Najlepszy wynik</div>
                     <div id="hitsBestDrawScore" class="text-xl sm:text-2xl font-display font-bold text-amberAlert">0 / 6</div>
-                    <div class="text-[10px] sm:text-[11px] font-mono text-matrixMuted mt-1 truncate">--</div>
+                    <div id="hitsBestDrawDate" class="text-[10px] sm:text-[11px] font-mono text-matrixMuted mt-1 truncate">--</div>
                 </div>
             </div>
 
@@ -1193,6 +1192,30 @@
             } catch (_) {}
         }
 
+        function extractRowsArrayFromJson(payload) {
+            if (Array.isArray(payload)) return payload;
+            if (payload && typeof payload === 'object') {
+                for (const key of ['draws', 'results', 'wyniki', 'data', 'items', 'losowania']) {
+                    if (Array.isArray(payload[key])) return payload[key];
+                }
+            }
+            return [];
+        }
+
+        function extractNumbersFromItem(item, maxNum, allowDuplicates = false) {
+            if (!item || typeof item !== 'object') return [];
+            const rawSource = item.numbers ?? item.liczby ?? item.wyniki ?? item.nums ?? item.balls ?? item.kule;
+            let parsedNums = [];
+            if (Array.isArray(rawSource)) {
+                parsedNums = rawSource.map(Number);
+            } else if (typeof rawSource === 'string') {
+                const matches = rawSource.match(/\d+/g) || [];
+                parsedNums = matches.map(Number);
+            }
+            const valid = parsedNums.filter(n => Number.isInteger(n) && n >= 1 && n <= maxNum);
+            return allowDuplicates ? valid : Array.from(new Set(valid)).sort((a, b) => a - b);
+        }
+
         function normalizeSessionTime(rawTime, fallbackDrawNo = null) {
             const str = String(rawTime ?? '').trim();
             if (/^14([:.]00)?/.test(str) || str === '14') return '14:00';
@@ -1219,14 +1242,11 @@
         }
 
         function normalizeMapDrawArray(rows) {
-            return (rows || [])
+            return extractRowsArrayFromJson(rows)
                 .map((item, idx) => {
-                    if (!item || !Array.isArray(item.numbers)) return null;
-                    const nums = item.numbers
-                        .map(Number)
-                        .filter(n => Number.isInteger(n) && n >= 1 && n <= 80);
+                    const nums = extractNumbersFromItem(item, 80, true);
                     if (!nums.length) return null;
-                    const dateStr = normalizeIsoDateString(item.date) || new Date().toISOString().split('T')[0];
+                    const dateStr = normalizeIsoDateString(item.date ?? item.data) || new Date().toISOString().split('T')[0];
                     const drawNo = item.drawNo ? Number(item.drawNo) : (item.numer ? Number(item.numer) : null);
                     const timeStr = normalizeSessionTime(item.time ?? item.hour ?? item.godzina, drawNo);
                     return {
@@ -1626,7 +1646,7 @@
                 const res = await fetch(`./mapa_multipasko.json?t=${Date.now()}`, { cache: 'no-store' });
                 if (res.ok) {
                     const data = await res.json();
-                    const normalized = normalizeMapDrawArray(Array.isArray(data) ? data : []);
+                    const normalized = normalizeMapDrawArray(data);
                     if (normalized.length) {
                         STATE.mapDraws = normalized;
                         STATE.mapSourceLabel = 'Plik mapa_multipasko.json (powtórzenia dozwolone)';
@@ -1664,7 +1684,7 @@
                 if (file.name.toLowerCase().endsWith('.json')) {
                     try {
                         const json = JSON.parse(text);
-                        if (Array.isArray(json)) parsed = normalizeMapDrawArray(json);
+                        parsed = normalizeMapDrawArray(json);
                     } catch (_) {}
                 }
                 if (!parsed.length) {
@@ -1714,6 +1734,7 @@
 
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
+            if (!container) return;
             const toast = document.createElement('div');
             const styles = {
                 success: 'bg-matrixRaised border-phosphorBright/60 text-phosphorBright',
@@ -2154,7 +2175,9 @@
         }
 
         function renderBarChart(canvasId, existingInstance, top10, label) {
-            const ctx = document.getElementById(canvasId).getContext('2d');
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return existingInstance;
+            const ctx = canvas.getContext('2d');
             if (existingInstance) existingInstance.destroy();
             return new Chart(ctx, {
                 type: 'bar',
@@ -2183,6 +2206,7 @@
 
         function renderHeatmap(containerId, results, top6Set) {
             const grid = document.getElementById(containerId);
+            if (!grid) return;
             const frag = document.createDocumentFragment();
             const byNum = [...results].sort((a, b) => a.number - b.number);
             const maxHits = Math.max(...byNum.map(r => r.hits), 1);
@@ -2617,7 +2641,8 @@
 
         function renderHitsVerificationTab() {
             const cfg = GAME_CONFIG[STATE.gameType];
-            document.getElementById('userNumRangeHint').textContent = `1–${cfg.maxNum}`;
+            const rangeHintEl = document.getElementById('userNumRangeHint');
+            if (rangeHintEl) rangeHintEl.textContent = `1–${cfg.maxNum}`;
 
             const publishedAll = STATE.draws
                 .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6)
@@ -2779,7 +2804,6 @@
                 `;
                 historyFrag.appendChild(drawCard);
 
-                /* ==================== RENDER TABELI REZERWY #7-#12 ==================== */
                 if (reserveContainer && reserveRows.length > 0) {
                     const reserveCard = document.createElement('div');
                     reserveCard.className = `bg-matrixCard/95 border ${hasResult ? 'border-matrixLine' : 'border-teal-400/50'} rounded-xl p-2.5 space-y-2`;
@@ -2831,23 +2855,27 @@
                 }
             });
 
-            container.replaceChildren(historyFrag);
+            if (container) container.replaceChildren(historyFrag);
             if (reserveContainer) reserveContainer.replaceChildren(reserveFrag);
 
             const avgHits = evaluatedRowsCount ? totalMatched / evaluatedRowsCount : 0;
             const pct = evaluatedRowsCount ? (totalMatched / (evaluatedRowsCount * 6)) * 100 : 0;
             const expRand = (6 * cfg.drawSize) / cfg.maxNum;
 
-            document.getElementById('hitsPeriodCaption').textContent = evaluatedRowsCount ? `Zweryfikowane zestawy: ${evaluatedRowsCount}` : 'Wybierz losowanie i wpisz 6 liczb';
-            document.getElementById('hitsTotalEvaluated').textContent = evaluatedRowsCount;
-            document.getElementById('hitsTotalMatched').textContent = `${totalMatched} / ${evaluatedRowsCount * 6}`;
-            document.getElementById('hitsHitRatePct').textContent = `${pct.toFixed(1)}%`;
-            document.getElementById('hitsAvgPerDraw').textContent = `${avgHits.toFixed(2)} / 6`;
-            document.getElementById('hitsExpectedRandomVal').textContent = expRand.toFixed(2);
-            document.getElementById('hitsBestDrawScore').textContent = `${bestScore} / 6`;
-            document.getElementById('hitsBestDrawDate').textContent = evaluatedRowsCount ? bestLabel : '--';
-            document.getElementById('navHitsBadge').textContent = evaluatedRowsCount ? `${avgHits.toFixed(2)}/6` : `${sortedDrawKeys.length}`;
-            document.getElementById('backtestBadge').innerHTML = `<i class="fa-solid fa-check-double"></i><span>Moje typy: <strong>${sortedDrawKeys.length}</strong> (${totalMatched} traf.)</span>`;
+            const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setText('hitsPeriodCaption', evaluatedRowsCount ? `Zweryfikowane zestawy: ${evaluatedRowsCount}` : 'Wybierz losowanie i wpisz 6 liczb');
+            setText('hitsTotalEvaluated', evaluatedRowsCount);
+            setText('hitsTotalMatched', `${totalMatched} / ${evaluatedRowsCount * 6}`);
+            setText('hitsHitRatePct', `${pct.toFixed(1)}%`);
+            setText('hitsAvgPerDraw', `${avgHits.toFixed(2)} / 6`);
+            setText('hitsExpectedRandomVal', expRand.toFixed(2));
+            setText('hitsBestDrawScore', `${bestScore} / 6`);
+            setText('hitsBestDrawDate', evaluatedRowsCount ? bestLabel : '--');
+            setText('navHitsBadge', evaluatedRowsCount ? `${avgHits.toFixed(2)}/6` : `${sortedDrawKeys.length}`);
+            const btBadge = document.getElementById('backtestBadge');
+            if (btBadge) {
+                btBadge.innerHTML = `<i class="fa-solid fa-check-double"></i><span>Moje typy: <strong>${sortedDrawKeys.length}</strong> (${totalMatched} traf.)</span>`;
+            }
         }
 
         function recalculateAllSections() {
@@ -2891,6 +2919,7 @@
 
         function renderHistoryList() {
             const container = document.getElementById('historyListContainer');
+            if (!container) return;
             const filtered = STATE.draws.filter(d => STATE.historyFilter === 'ALL' || d.time === STATE.historyFilter);
             document.getElementById('totalDrawsCount').textContent = filtered.length.toLocaleString('pl-PL');
             const frag = document.createDocumentFragment();
@@ -2911,18 +2940,16 @@
             container.replaceChildren(frag);
         }
 
-        function normalizeRawDrawArray(data, maxNum) {
+        function normalizeRawDrawArray(rawData, maxNum) {
+            const rows = extractRowsArrayFromJson(rawData);
             const bySessionKey = new Map();
 
-            data.forEach((item, idx) => {
-                if (!item || !Array.isArray(item.numbers) || item.numbers.length < 6) return;
-                const cleanDate = normalizeIsoDateString(item.date ?? item.data);
+            rows.forEach((item, idx) => {
+                if (!item || typeof item !== 'object') return;
+                const cleanDate = normalizeIsoDateString(item.date ?? item.data ?? item.drawDate ?? item.dzien_losowania);
                 if (!cleanDate) return;
 
-                const cleanNums = Array.from(
-                    new Set(item.numbers.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= maxNum))
-                ).sort((a, b) => a - b);
-
+                const cleanNums = extractNumbersFromItem(item, maxNum, false);
                 if (cleanNums.length < 6) return;
 
                 const drawNo = item.drawNo ?? item.numer ?? item.id ?? null;
@@ -2944,7 +2971,7 @@
                 } else {
                     const existingNumsKey = existing.numbers.join(',');
                     const newNumsKey = candidate.numbers.join(',');
-                    if (existingNumsKey !== newNumsKey && !rawSession) {
+                    if (existingNumsKey !== newNumsKey) {
                         const altTime = cleanTime === '22:00' ? '14:00' : '22:00';
                         const altKey = `${cleanDate}|${altTime}`;
                         if (!bySessionKey.has(altKey)) {
@@ -2967,9 +2994,10 @@
             reader.onload = (e) => {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    if (!Array.isArray(parsed) || !parsed.length) return showToast('Niepoprawny format JSON.', 'error');
+                    const normalized = normalizeRawDrawArray(parsed, GAME_CONFIG[STATE.gameType].maxNum);
+                    if (!normalized.length) return showToast('Niepoprawny format JSON lub brak liczb.', 'error');
                     STATE.calcCache.clear();
-                    STATE.draws = normalizeRawDrawArray(parsed, GAME_CONFIG[STATE.gameType].maxNum);
+                    STATE.draws = normalized;
                     STATE.dataSourceLabel = `Plik: ${file.name}`;
                     recalculateAllSections();
                     showToast(`Załadowano ${STATE.draws.length.toLocaleString('pl-PL')} losowań.`, 'success');
@@ -3073,18 +3101,13 @@
 
             for (const c of candidates) {
                 try {
-                    const res = await fetch(c.url, {
-                        cache: 'no-store',
-                        headers: {
-                            'Cache-Control': 'no-cache, no-store, must-revalidate',
-                            'Pragma': 'no-cache'
-                        }
-                    });
+                    const res = await fetch(c.url, { cache: 'no-store' });
                     if (!res.ok) continue;
                     const data = await res.json();
-                    if (Array.isArray(data) && data.length) {
+                    const normalized = normalizeRawDrawArray(data, GAME_CONFIG.MULTI.maxNum);
+                    if (normalized.length) {
                         STATE.calcCache.clear();
-                        STATE.draws = normalizeRawDrawArray(data, GAME_CONFIG.MULTI.maxNum);
+                        STATE.draws = normalized;
                         STATE.dataSourceLabel = c.label;
                         const now = new Date();
                         document.getElementById('lastSyncBadge').innerHTML = `<i class="fa-solid fa-signal"></i><span>${now.toTimeString().slice(0, 8)}</span>`;
@@ -3093,7 +3116,9 @@
                         icons.forEach(ic => ic.classList.remove('fa-spin'));
                         return;
                     }
-                } catch (_) {}
+                } catch (err) {
+                    console.error('Błąd synchronizacji bazy:', c.url, err);
+                }
             }
 
             icons.forEach(ic => ic.classList.remove('fa-spin'));
