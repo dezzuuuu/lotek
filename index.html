@@ -218,9 +218,10 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #030704; }
-        ::-webkit-scrollbar-thumb { background: #164E29; border-radius: 9999px; }
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #030704; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb { background: #166534; border-radius: 9999px; border: 1px solid rgba(74, 222, 128, 0.25); }
+        ::-webkit-scrollbar-thumb:hover { background: #22C55E; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -909,15 +910,15 @@
                 </div>
             </div>
 
-            <!-- Tabela 1: Losowania oraz Twoje 6 liczb -->
-            <div class="matrix-panel rounded-3xl p-5 space-y-4">
+            <!-- Tabela 1: Losowania oraz Twoje 6 liczb (kompaktowy podgląd + suwak przewijania) -->
+            <div class="matrix-panel rounded-3xl p-4 sm:p-5 space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                         <h3 class="font-display text-lg font-bold text-matrixText flex items-center gap-2 tracking-wide">
                             <i class="fa-solid fa-bullseye text-phosphorBright"></i>
                             LOSOWANIA ORAZ TWOJE 6 LICZB
                         </h3>
-                        <p class="text-xs font-mono text-matrixMuted">Podświetlone kule = trafione, przygaszone = nietrafione.</p>
+                        <p class="text-xs font-mono text-matrixMuted">Widoczne pierwsze losowania na start — resztę przewijasz suwakiem wewnątrz okna. Podświetlone = trafione.</p>
                     </div>
                     <div class="flex gap-1.5 text-xs font-mono">
                         <button onclick="setHitsSessionFilter('ALL')" id="hitsFilter-ALL" class="px-3 py-1 rounded-lg bg-phosphor text-voidBg font-bold">Wszystkie</button>
@@ -926,23 +927,23 @@
                     </div>
                 </div>
 
-                <div id="hitsHistoryContainer" class="space-y-4"></div>
+                <div id="hitsHistoryContainer" class="max-h-[460px] overflow-y-auto pr-1.5 space-y-2.5 rounded-2xl bg-voidBg/40 p-2 border border-matrixLine/60"></div>
             </div>
 
-            <!-- Tabela 2: Liczby poza Złotą Szóstką (#7–#12) dla Całej bazy, 180 dni i 90 dni -->
-            <div class="matrix-panel rounded-3xl p-5 space-y-4 border border-teal-400/35">
+            <!-- Tabela 2: Liczby poza Złotą Szóstką (#7–#12) dla Całej bazy, 180 dni i 90 dni (kompaktowy podgląd + suwak) -->
+            <div class="matrix-panel rounded-3xl p-4 sm:p-5 space-y-3 border border-teal-400/35">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                         <h3 class="font-display text-lg font-bold text-matrixText flex items-center gap-2 tracking-wide">
                             <i class="fa-solid fa-layer-group text-teal-300"></i>
                             LICZBY POZA ZŁOTĄ SZÓSTKĄ (#7–#12) // CAŁA BAZA, 180 DNI, 90 DNI
                         </h3>
-                        <p class="text-xs font-mono text-matrixMuted">Kolejne 6 liczb spoza Złotej 6 (pozycje #7–#12) ze Studia i Rady Modeli II • Podświetlone kule = trafione w losowaniu.</p>
+                        <p class="text-xs font-mono text-matrixMuted">Kolejne 6 liczb spoza Złotej 6 (#7–#12) • Przewijaj suwakiem wewnątrz okna • Podświetlone = trafione.</p>
                     </div>
                     <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-cyberTeal/15 text-teal-300 border border-cyberTeal/30">AUTO-WERYFIKACJA #7–#12</span>
                 </div>
 
-                <div id="hitsReserveHistoryContainer" class="space-y-4"></div>
+                <div id="hitsReserveHistoryContainer" class="max-h-[460px] overflow-y-auto pr-1.5 space-y-2.5 rounded-2xl bg-voidBg/40 p-2 border border-matrixLine/60"></div>
             </div>
         </section>
 
@@ -2257,7 +2258,6 @@
                 tbody.appendChild(tr);
             });
 
-            /* Render tabeli pozycji #7 - #12 w zakładce Studio & Maszyna */
             const reserveBody = document.getElementById('studioReserveTableBody');
             if (reserveBody) {
                 reserveBody.innerHTML = '';
@@ -2364,7 +2364,6 @@
                 tbody.appendChild(tr);
             });
 
-            /* Render tabeli pozycji #7 - #12 w zakładce Rada Modeli II */
             const m180ReserveBody = document.getElementById('m180ReserveTableBody');
             if (m180ReserveBody) {
                 m180ReserveBody.innerHTML = '';
@@ -2523,10 +2522,10 @@
             return numbers.map(num => {
                 const nVal = Number(num);
                 if (!hasResult) {
-                    return `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-mono font-bold lotto-sphere-ink">${nVal}</span>`;
+                    return `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-[11px] font-mono font-bold lotto-sphere-ink">${nVal}</span>`;
                 }
                 const isHit = actualSet.has(nVal);
-                return `<span title="${isHit ? 'TRAFIONA (' + nVal + ')' : 'Nietrafiona'}" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-mono font-bold transition ${isHit ? 'lotto-sphere-gold ring-2 ring-phosphorBright/80 scale-105' : 'lotto-sphere-muted'}">${nVal}</span>`;
+                return `<span title="${isHit ? 'TRAFIONA (' + nVal + ')' : 'Nietrafiona'}" class="inline-flex items-center justify-center w-7 h-7 rounded-full text-[11px] font-mono font-bold transition ${isHit ? 'lotto-sphere-gold ring-2 ring-phosphorBright/80 scale-105' : 'lotto-sphere-muted'}">${nVal}</span>`;
             }).join('');
         }
 
@@ -2718,11 +2717,11 @@
                 }
 
                 const drawCard = document.createElement('div');
-                drawCard.className = `bg-voidBg/85 border ${hasResult ? (isSelected ? 'border-phosphorBright/70' : 'border-matrixLine') : 'border-phosphorBright/60'} rounded-2xl p-3.5 space-y-3`;
+                drawCard.className = `bg-matrixCard/95 border ${hasResult ? (isSelected ? 'border-phosphorBright/70' : 'border-matrixLine') : 'border-phosphorBright/60'} rounded-xl p-2.5 space-y-2`;
 
                 const statusBadge = hasResult
-                    ? `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-phosphor/15 text-phosphorBright border border-phosphor/30">Wynik w Bazie</span>`
-                    : `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-amber-500/15 text-amberAlert border border-amber-400/35">Oczekuje (${timeStr})</span>`;
+                    ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-phosphor/15 text-phosphorBright border border-phosphor/30">Wynik w Bazie</span>`
+                    : `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/15 text-amberAlert border border-amber-400/35">Oczekuje (${timeStr})</span>`;
 
                 const officialResultHtml = hasResult
                     ? `<div class="text-[11px] font-mono text-matrixMuted flex flex-wrap gap-1 items-center">
@@ -2747,29 +2746,29 @@
                             const hitsDetail = hasResult && hitsCount > 0 ? `<span class="text-[10px] text-phosphorBright ml-1">[${hitsArr.join(', ')}]</span>` : '';
 
                             const scoreCell = hasResult
-                                ? `<span class="px-2.5 py-0.5 rounded text-xs font-mono font-bold ${hitsCount > 0 ? 'bg-phosphor/20 text-phosphorBright border border-phosphor/45' : 'bg-matrixCard text-matrixMuted border border-matrixLine'}">Trafiono: ${hitsCount} / 6${hitsDetail}</span>`
-                                : `<span class="px-2.5 py-0.5 rounded text-[11px] font-mono bg-matrixCard text-amberAlert border border-amber-400/25">Czeka na wynik</span>`;
+                                ? `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold ${hitsCount > 0 ? 'bg-phosphor/20 text-phosphorBright border border-phosphor/45' : 'bg-voidBg text-matrixMuted border border-matrixLine'}">Trafiono: ${hitsCount}/6${hitsDetail}</span>`
+                                : `<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-voidBg text-amberAlert border border-amber-400/25">Czeka na wynik</span>`;
 
                             return `
-                                <tr class="border-t border-matrixLine/60">
-                                    <td class="py-2 pr-3 font-mono text-xs text-matrixMuted whitespace-nowrap">${r.tabName}</td>
-                                    <td class="py-2 px-3 font-mono text-xs font-bold text-matrixText whitespace-nowrap">${r.modelName}</td>
-                                    <td class="py-2 px-3"><div class="flex items-center gap-1.5 flex-wrap">${ballsHtml}</div></td>
-                                    <td class="py-2 pl-3 text-right whitespace-nowrap">${scoreCell}</td>
+                                <tr class="border-t border-matrixLine/50">
+                                    <td class="py-1.5 pr-2 font-mono text-[11px] text-matrixMuted whitespace-nowrap">${r.tabName}</td>
+                                    <td class="py-1.5 px-2 font-mono text-[11px] font-bold text-matrixText whitespace-nowrap">${r.modelName}</td>
+                                    <td class="py-1.5 px-2"><div class="flex items-center gap-1 flex-wrap">${ballsHtml}</div></td>
+                                    <td class="py-1.5 pl-2 text-right whitespace-nowrap">${scoreCell}</td>
                                 </tr>
                             `;
                         }).join('');
 
                         return `
-                            <div class="bg-matrixCard/80 border border-matrixLine rounded-xl p-3 space-y-2">
+                            <div class="bg-voidBg/80 border border-matrixLine/80 rounded-lg p-2 space-y-1">
                                 <div class="flex items-center justify-between gap-2 flex-wrap">
-                                    <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold border ${win.badgeClass}">
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${win.badgeClass}">
                                         ${win.label}
                                     </span>
                                     <span class="text-[10px] font-mono text-matrixMuted">Zestawów: ${winRows.length}</span>
                                 </div>
                                 <div class="overflow-x-auto">
-                                    <table class="w-full text-left border-collapse min-w-[520px]">
+                                    <table class="w-full text-left border-collapse min-w-[500px]">
                                         <tbody>${rowsHtml}</tbody>
                                     </table>
                                 </div>
@@ -2785,16 +2784,16 @@
                     const mHitsDetail = hasResult && mHits > 0 ? `<span class="text-[10px] text-phosphorBright ml-1">[${mHitsArr.join(', ')}]</span>` : '';
 
                     bodyHtml += `
-                        <div class="bg-matrixCard/80 border border-phosphor/30 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="bg-voidBg/85 border border-phosphor/35 rounded-lg p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div class="font-mono text-xs">
                                 <span class="font-bold text-phosphorBright">Własny typ</span>
                                 <span class="text-matrixMuted ml-2">Twoje 6 liczb</span>
                             </div>
                             <div class="flex items-center gap-2 flex-wrap">
-                                <div class="flex items-center gap-1.5">${mBalls}</div>
+                                <div class="flex items-center gap-1">${mBalls}</div>
                                 ${hasResult
-                                    ? `<span class="px-2.5 py-0.5 rounded text-xs font-mono font-bold ${mHits > 0 ? 'bg-phosphor/20 text-phosphorBright border border-phosphor/45' : 'bg-voidBg text-matrixMuted border border-matrixLine'}">Trafiono: ${mHits} / 6${mHitsDetail}</span>`
-                                    : `<span class="px-2.5 py-0.5 rounded text-[11px] font-mono bg-voidBg text-amberAlert border border-amber-400/25">Czeka na wynik</span>`
+                                    ? `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold ${mHits > 0 ? 'bg-phosphor/20 text-phosphorBright border border-phosphor/45' : 'bg-matrixCard text-matrixMuted border border-matrixLine'}">Trafiono: ${mHits}/6${mHitsDetail}</span>`
+                                    : `<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-matrixCard text-amberAlert border border-amber-400/25">Czeka na wynik</span>`
                                 }
                             </div>
                         </div>
@@ -2802,28 +2801,28 @@
                 }
 
                 drawCard.innerHTML = `
-                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2 border-b border-matrixLine pb-2.5">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2 border-b border-matrixLine/80 pb-2">
                         <div class="flex items-center gap-2 flex-wrap font-mono">
-                            <span class="px-2 py-0.5 rounded text-[11px] uppercase bg-matrixCard text-matrixMuted border border-matrixLine">${wd}</span>
+                            <span class="px-1.5 py-0.5 rounded text-[10px] uppercase bg-voidBg text-matrixMuted border border-matrixLine">${wd}</span>
                             <span class="text-xs font-bold text-matrixText">${dateStr}</span>
-                            <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-phosphor/15 text-phosphorBright border border-phosphor/30">${timeStr}</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-phosphor/15 text-phosphorBright border border-phosphor/30">${timeStr}</span>
                             ${statusBadge}
                         </div>
-                        <div class="flex items-center justify-between lg:justify-end gap-3 flex-wrap">
+                        <div class="flex items-center justify-between lg:justify-end gap-2.5 flex-wrap">
                             ${officialResultHtml}
-                            <button onclick="focusDrawForUserPick('${key}')" class="px-3 py-1.5 rounded-xl bg-matrixCard hover:bg-phosphor hover:text-voidBg border border-matrixLine text-phosphorBright font-mono text-xs font-bold transition shrink-0">
+                            <button onclick="focusDrawForUserPick('${key}')" class="px-2.5 py-1 rounded-lg bg-voidBg hover:bg-phosphor hover:text-voidBg border border-matrixLine text-phosphorBright font-mono text-[11px] font-bold transition shrink-0">
                                 <i class="fa-solid fa-pen mr-1"></i> ${hasManual ? 'Edytuj' : 'Wpisz 6 liczb'}
                             </button>
                         </div>
                     </div>
-                    <div class="space-y-2.5">${bodyHtml}</div>
+                    <div class="space-y-1.5">${bodyHtml}</div>
                 `;
                 container.appendChild(drawCard);
 
                 /* ==================== RENDER TABELI REZERWY #7-#12 ==================== */
                 if (reserveContainer && reserveRows.length > 0) {
                     const reserveCard = document.createElement('div');
-                    reserveCard.className = `bg-voidBg/85 border ${hasResult ? 'border-matrixLine' : 'border-teal-400/50'} rounded-2xl p-3.5 space-y-3`;
+                    reserveCard.className = `bg-matrixCard/95 border ${hasResult ? 'border-matrixLine' : 'border-teal-400/50'} rounded-xl p-2.5 space-y-2`;
 
                     const reserveOfficialHtml = hasResult
                         ? `<div class="text-[11px] font-mono text-matrixMuted flex flex-wrap gap-1 items-center">
@@ -2846,29 +2845,29 @@
                             const hitsDetail = hasResult && hitsCount > 0 ? `<span class="text-[10px] text-phosphorBright ml-1">[${hitsArr.join(', ')}]</span>` : '';
 
                             const scoreCell = hasResult
-                                ? `<span class="px-2.5 py-0.5 rounded text-xs font-mono font-bold ${hitsCount > 0 ? 'bg-phosphor/20 text-phosphorBright border border-phosphor/45' : 'bg-matrixCard text-matrixMuted border border-matrixLine'}">Trafiono: ${hitsCount} / 6${hitsDetail}</span>`
-                                : `<span class="px-2.5 py-0.5 rounded text-[11px] font-mono bg-matrixCard text-amberAlert border border-amber-400/25">Czeka na wynik</span>`;
+                                ? `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold ${hitsCount > 0 ? 'bg-phosphor/20 text-phosphorBright border border-phosphor/45' : 'bg-voidBg text-matrixMuted border border-matrixLine'}">Trafiono: ${hitsCount}/6${hitsDetail}</span>`
+                                : `<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-voidBg text-amberAlert border border-amber-400/25">Czeka na wynik</span>`;
 
                             return `
-                                <tr class="border-t border-matrixLine/60">
-                                    <td class="py-2 pr-3 font-mono text-xs text-matrixMuted whitespace-nowrap">${r.tabName}</td>
-                                    <td class="py-2 px-3 font-mono text-xs font-bold text-teal-300 whitespace-nowrap">${r.modelName}</td>
-                                    <td class="py-2 px-3"><div class="flex items-center gap-1.5 flex-wrap">${ballsHtml}</div></td>
-                                    <td class="py-2 pl-3 text-right whitespace-nowrap">${scoreCell}</td>
+                                <tr class="border-t border-matrixLine/50">
+                                    <td class="py-1.5 pr-2 font-mono text-[11px] text-matrixMuted whitespace-nowrap">${r.tabName}</td>
+                                    <td class="py-1.5 px-2 font-mono text-[11px] font-bold text-teal-300 whitespace-nowrap">${r.modelName}</td>
+                                    <td class="py-1.5 px-2"><div class="flex items-center gap-1 flex-wrap">${ballsHtml}</div></td>
+                                    <td class="py-1.5 pl-2 text-right whitespace-nowrap">${scoreCell}</td>
                                 </tr>
                             `;
                         }).join('');
 
                         return `
-                            <div class="bg-matrixCard/80 border border-matrixLine rounded-xl p-3 space-y-2">
+                            <div class="bg-voidBg/80 border border-matrixLine/80 rounded-lg p-2 space-y-1">
                                 <div class="flex items-center justify-between gap-2 flex-wrap">
-                                    <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold border ${win.badgeClass}">
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${win.badgeClass}">
                                         ${win.label}
                                     </span>
                                     <span class="text-[10px] font-mono text-matrixMuted">Pozycje #7–#12 (${winResRows.length} zestawy)</span>
                                 </div>
                                 <div class="overflow-x-auto">
-                                    <table class="w-full text-left border-collapse min-w-[520px]">
+                                    <table class="w-full text-left border-collapse min-w-[500px]">
                                         <tbody>${rowsHtml}</tbody>
                                     </table>
                                 </div>
@@ -2877,18 +2876,18 @@
                     }).join('');
 
                     reserveCard.innerHTML = `
-                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2 border-b border-matrixLine pb-2.5">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2 border-b border-matrixLine/80 pb-2">
                             <div class="flex items-center gap-2 flex-wrap font-mono">
-                                <span class="px-2 py-0.5 rounded text-[11px] uppercase bg-matrixCard text-matrixMuted border border-matrixLine">${wd}</span>
+                                <span class="px-1.5 py-0.5 rounded text-[10px] uppercase bg-voidBg text-matrixMuted border border-matrixLine">${wd}</span>
                                 <span class="text-xs font-bold text-matrixText">${dateStr}</span>
-                                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-cyberTeal/15 text-teal-300 border border-cyberTeal/30">${timeStr}</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-cyberTeal/15 text-teal-300 border border-cyberTeal/30">${timeStr}</span>
                                 ${statusBadge}
                             </div>
-                            <div class="flex items-center justify-between lg:justify-end gap-3 flex-wrap">
+                            <div class="flex items-center justify-between lg:justify-end gap-2.5 flex-wrap">
                                 ${reserveOfficialHtml}
                             </div>
                         </div>
-                        <div class="space-y-2.5">${reserveBodyHtml}</div>
+                        <div class="space-y-1.5">${reserveBodyHtml}</div>
                     `;
                     reserveContainer.appendChild(reserveCard);
                 }
