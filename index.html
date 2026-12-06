@@ -842,7 +842,7 @@
                 <div class="matrix-panel rounded-2xl p-3.5 sm:p-4 min-w-0">
                     <div class="text-[11px] sm:text-xs font-mono text-matrixMuted mb-1 truncate">Najlepszy wynik</div>
                     <div id="hitsBestDrawScore" class="text-xl sm:text-2xl font-display font-bold text-amberAlert">0 / 6</div>
-                    <div id="hitsBestDrawDate" class="text-[10px] sm:text-[11px] font-mono text-matrixMuted mt-1 truncate">--</div>
+                    <div class="text-[10px] sm:text-[11px] font-mono text-matrixMuted mt-1 truncate">--</div>
                 </div>
             </div>
 
@@ -1193,6 +1193,31 @@
             } catch (_) {}
         }
 
+        function normalizeSessionTime(rawTime, fallbackDrawNo = null) {
+            const str = String(rawTime ?? '').trim();
+            if (/^14([:.]00)?/.test(str) || str === '14') return '14:00';
+            if (/^22([:.]00)?/.test(str) || str === '22') return '22:00';
+            const numNo = Number(fallbackDrawNo);
+            if (Number.isInteger(numNo) && numNo > 0) {
+                return numNo % 2 === 1 ? '14:00' : '22:00';
+            }
+            return '22:00';
+        }
+
+        function normalizeIsoDateString(rawDate) {
+            const str = String(rawDate ?? '').trim();
+            if (!str) return null;
+            const iso = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+            if (iso) {
+                return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
+            }
+            const pl = str.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
+            if (pl) {
+                return `${pl[3]}-${pl[2].padStart(2, '0')}-${pl[1].padStart(2, '0')}`;
+            }
+            return null;
+        }
+
         function normalizeMapDrawArray(rows) {
             return (rows || [])
                 .map((item, idx) => {
@@ -1201,9 +1226,9 @@
                         .map(Number)
                         .filter(n => Number.isInteger(n) && n >= 1 && n <= 80);
                     if (!nums.length) return null;
-                    const dateStr = item.date || new Date().toISOString().split('T')[0];
-                    const timeStr = item.time === '14:00' ? '14:00' : '22:00';
-                    const drawNo = item.drawNo ? Number(item.drawNo) : null;
+                    const dateStr = normalizeIsoDateString(item.date) || new Date().toISOString().split('T')[0];
+                    const drawNo = item.drawNo ? Number(item.drawNo) : (item.numer ? Number(item.numer) : null);
+                    const timeStr = normalizeSessionTime(item.time ?? item.hour ?? item.godzina, drawNo);
                     return {
                         id: item.id || `${drawNo || dateStr}-${timeStr}-${idx}`,
                         drawNo,
@@ -1878,7 +1903,7 @@
 
         function calculateUnifiedEnsemble(periodDraws, maxNum, drawSize, useFullMLP = true, scopeMode = 'ALL_TIME') {
             const nDraws = periodDraws.length;
-            const headSig = nDraws ? `${periodDraws[0].date}_${periodDraws[0].time}_${periodDraws[nDraws - 1].date}_${periodDraws[nDraws - 1].time}` : 'empty';
+            const headSig = nDraws ? `${periodDraws[0].date}_${periodDraws[0].time}_${periodDraws[0].numbers.join('-')}_${periodDraws[nDraws - 1].date}` : 'empty';
             const cacheKey = `ens1|${maxNum}|${drawSize}|${useFullMLP}|${scopeMode}|${nDraws}|${headSig}`;
 
             return getCachedComputation(cacheKey, () => {
@@ -1972,7 +1997,7 @@
 
         function calculatePeriodEnsembleII(periodDraws, maxNum, drawSize, scopeMode = 'ALL_TIME') {
             const nDraws = periodDraws.length;
-            const headSig = nDraws ? `${periodDraws[0].date}_${periodDraws[0].time}_${periodDraws[nDraws - 1].date}_${periodDraws[nDraws - 1].time}` : 'empty';
+            const headSig = nDraws ? `${periodDraws[0].date}_${periodDraws[0].time}_${periodDraws[0].numbers.join('-')}_${periodDraws[nDraws - 1].date}` : 'empty';
             const cacheKey = `ens2|${maxNum}|${drawSize}|${scopeMode}|${nDraws}|${headSig}`;
 
             return getCachedComputation(cacheKey, () => {
@@ -2887,15 +2912,51 @@
         }
 
         function normalizeRawDrawArray(data, maxNum) {
-            return data
-                .filter(item => Array.isArray(item.numbers) && item.numbers.length >= 6)
-                .map((item, idx) => ({
-                    id: item.id || `${item.date}-${item.time}-${idx}`,
-                    date: item.date,
-                    time: item.time === '14:00' ? '14:00' : '22:00',
+            const bySessionKey = new Map();
+
+            data.forEach((item, idx) => {
+                if (!item || !Array.isArray(item.numbers) || item.numbers.length < 6) return;
+                const cleanDate = normalizeIsoDateString(item.date ?? item.data);
+                if (!cleanDate) return;
+
+                const cleanNums = Array.from(
+                    new Set(item.numbers.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= maxNum))
+                ).sort((a, b) => a - b);
+
+                if (cleanNums.length < 6) return;
+
+                const drawNo = item.drawNo ?? item.numer ?? item.id ?? null;
+                const rawSession = item.time ?? item.hour ?? item.godzina ?? item.session ?? '';
+                const cleanTime = normalizeSessionTime(rawSession, drawNo);
+                const sessionKey = `${cleanDate}|${cleanTime}`;
+
+                const candidate = {
+                    id: item.id || `${cleanDate}-${cleanTime}-${idx}`,
+                    date: cleanDate,
+                    time: cleanTime,
                     status: 'published',
-                    numbers: Array.from(new Set(item.numbers.map(Number).filter(n => n >= 1 && n <= maxNum))).sort((a, b) => a - b)
-                }))
+                    numbers: cleanNums
+                };
+
+                const existing = bySessionKey.get(sessionKey);
+                if (!existing) {
+                    bySessionKey.set(sessionKey, candidate);
+                } else {
+                    const existingNumsKey = existing.numbers.join(',');
+                    const newNumsKey = candidate.numbers.join(',');
+                    if (existingNumsKey !== newNumsKey && !rawSession) {
+                        const altTime = cleanTime === '22:00' ? '14:00' : '22:00';
+                        const altKey = `${cleanDate}|${altTime}`;
+                        if (!bySessionKey.has(altKey)) {
+                            bySessionKey.set(altKey, { ...candidate, time: altTime, id: `${cleanDate}-${altTime}-${idx}` });
+                        }
+                    } else {
+                        bySessionKey.set(sessionKey, candidate);
+                    }
+                }
+            });
+
+            return Array.from(bySessionKey.values())
                 .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
         }
 
@@ -3004,14 +3065,21 @@
 
             refreshMapAnalyzer(false);
 
+            const nonce = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
             const candidates = [
-                { url: `./wyniki_lotto_pelna_baza.json?t=${Date.now()}`, label: 'Pełne Archiwum Multipasko (wyniki_lotto_pelna_baza.json)' },
-                { url: `./wyniki_lotto_30dni.json?t=${Date.now()}`, label: 'Archiwum JSON (wyniki_lotto_30dni.json)' }
+                { url: `./wyniki_lotto_pelna_baza.json?v=${nonce}`, label: 'Pełne Archiwum Multipasko (wyniki_lotto_pelna_baza.json)' },
+                { url: `./wyniki_lotto_30dni.json?v=${nonce}`, label: 'Archiwum JSON (wyniki_lotto_30dni.json)' }
             ];
 
             for (const c of candidates) {
                 try {
-                    const res = await fetch(c.url, { cache: 'no-store' });
+                    const res = await fetch(c.url, {
+                        cache: 'no-store',
+                        headers: {
+                            'Cache-Control': 'no-cache, no-store, must-revalidate',
+                            'Pragma': 'no-cache'
+                        }
+                    });
                     if (!res.ok) continue;
                     const data = await res.json();
                     if (Array.isArray(data) && data.length) {
