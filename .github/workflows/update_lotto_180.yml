@@ -1,0 +1,33 @@
+name: Aktualizacja Lotto 180 dni (Wt/Czw/Sob)
+
+on:
+  schedule:
+    # 21:25 UTC = 22:25 CET (zima) / 23:25 CEST (lato), dni: 2=Wt, 4=Czw, 6=Sob
+    - cron: "25 21 * * 2,4,6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-lotto-180:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobierz repozytorium
+        uses: actions/checkout@v4
+
+      - name: Ustaw Pythona
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Pobierz wyniki Duży Lotek (180 dni)
+        run: python pobierz_lotto_180.py
+
+      - name: Zapisz i wypchnij JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add wyniki_duzy_lotek_180dni.json
+          git diff --cached --quiet || git commit -m "Aktualizacja Lotto 180 dni (Wt/Czw/Sob)"
+          git push
