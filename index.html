@@ -1012,7 +1012,7 @@
             { code: '180', label: '180 dni', badgeClass: 'text-teal-300 bg-cyberTeal/15 border-cyberTeal/35' },
             { code: '90', label: '90 dni', badgeClass: 'text-amberAlert bg-amber-500/15 border-amber-400/35' }
         ];
-        const LOTTO_ALLOWED_WEEKDAYS = new Set([2, 4, 5]); // wtorek, czwartek, piątek
+        const LOTTO_ALLOWED_WEEKDAYS = new Set([2, 4, 5, 6]); // wtorek, czwartek, piątek, sobota
         const LOTTO_AUTO_WINDOWS = [
             { code: '180', label: '180 dni', badgeClass: 'text-teal-300 bg-cyberTeal/15 border-cyberTeal/35' }
         ];
@@ -1024,6 +1024,8 @@
         function isLottoVerificationDraw(dateStr, timeStr) {
             if (STATE.gameType !== 'LOTTO') return true;
             if (timeStr !== '22:00') return false;
+            const existsInDb = STATE.draws.some(d => d.status === 'published' && d.date === dateStr && d.time === timeStr);
+            if (existsInDb) return true;
             const d = new Date(`${dateStr}T12:00:00`);
             return !Number.isNaN(d.getTime()) && LOTTO_ALLOWED_WEEKDAYS.has(d.getDay());
         }
@@ -2759,14 +2761,14 @@
             const descEl = document.getElementById('hitsDescriptionText');
             if (descEl) {
                 descEl.innerHTML = isLotto
-                    ? 'Dla Lotto weryfikacja obejmuje okno <strong class="text-teal-300">180 dni</strong> oraz losowania <strong class="text-phosphorBright">wtorek / czwartek / piątek o 22:00</strong> (baza losowań pozostaje pełna). Możesz też wpisać własne 6 liczb.'
+                    ? 'Dla Lotto weryfikacja obejmuje okno <strong class="text-teal-300">180 dni</strong> oraz losowania <strong class="text-phosphorBright">wtorek / czwartek / sobota o 22:00</strong> (oraz wyniki w bazie). Możesz też wpisać własne 6 liczb.'
                     : 'Program automatycznie pobiera zestawy ze Studia i Rady Modeli II dla <strong class="text-phosphorBright">Całej bazy</strong>, <strong class="text-teal-300">180 dni</strong> oraz <strong class="text-amberAlert">90 dni</strong>. Możesz też wpisać własne 6 liczb.';
             }
 
             const reserveHeadingEl = document.getElementById('hitsReserveHeading');
             if (reserveHeadingEl) {
                 reserveHeadingEl.textContent = isLotto
-                    ? 'LICZBY POZA ZŁOTĄ SZÓSTKĄ (#7–#12) // 180 DNI (WT/CZW/PT 22:00)'
+                    ? 'LICZBY POZA ZŁOTĄ SZÓSTKĄ (#7–#12) // 180 DNI (WT/CZW/SOB 22:00)'
                     : 'LICZBY POZA ZŁOTĄ SZÓSTKĄ (#7–#12) // CAŁA BAZA, 180 DNI, 90 DNI';
             }
 
