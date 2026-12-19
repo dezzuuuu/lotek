@@ -37,6 +37,7 @@
         }
     </script>
     <style>
+        
         body {
             background-color: #030704;
             color: #DCFCE7;
@@ -221,6 +222,11 @@
         ::-webkit-scrollbar-track { background: #030704; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb { background: #166534; border-radius: 9999px; border: 1px solid rgba(74, 222, 128, 0.25); }
         ::-webkit-scrollbar-thumb:hover { background: #22C55E; }
+
+        body[data-game="LOTTO"] #tab-mapy,
+        body[data-game="LOTTO"] #view-mapy {
+        display: none !important;
+}
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
