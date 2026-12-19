@@ -1007,6 +1007,7 @@
         const USER_PICKS_STORAGE_KEY = 'lottoai_user_picks_v1';
         const AUTO_PICKS_STORAGE_KEY = 'lottoai_auto_picks_v5';
         const MAP_DATA_STORAGE_KEY = 'lottoai_multipasko_map_v1';
+        const LAST_SIG_STORAGE_KEY = 'lottoai_last_published_sig_v1';
         const AUTO_WINDOWS = [
             { code: 'ALL_TIME', label: 'Cała baza', badgeClass: 'text-phosphorBright bg-phosphor/15 border-phosphor/35' },
             { code: '180', label: '180 dni', badgeClass: 'text-teal-300 bg-cyberTeal/15 border-cyberTeal/35' },
@@ -1017,25 +1018,24 @@
             { code: '180', label: '180 dni', badgeClass: 'text-teal-300 bg-cyberTeal/15 border-cyberTeal/35' }
         ];
 
-        const LOCKED_AUTO_PICKS = {
-            'LOTTO|2026-12-19|22:00': {
-                gameType: 'LOTTO',
-                date: '2026-12-19',
-                time: '22:00',
-                sessionFilter: '22:00',
-                latestPublishedSig: 'locked-2026-12-19',
-                recordedAt: 'locked-user-screenshot',
-                rows: [
-                    { id: '180__studio_zlota6', windowCode: '180', windowLabel: '180 dni', tabName: 'Studio & Maszyna', modelName: 'Złota 6', numbers: [2, 13, 15, 25, 41, 45] },
-                    { id: '180__rada2_zlota_szostka', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Złota szóstka', numbers: [10, 13, 20, 25, 26, 30] },
-                    { id: '180__rada2_bayes', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Bayes częstościowy', numbers: [10, 13, 20, 25, 30, 36] },
-                    { id: '180__rada2_et', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Extra Trees multi-output', numbers: [10, 25, 30, 33, 36, 42] },
-                    { id: '180__rada2_knn', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Dni analogowe (k-NN)', numbers: [20, 22, 25, 39, 41, 45] },
-                    { id: '180__rada2_shape', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Model kształtu', numbers: [2, 4, 6, 8, 10, 12] }
-                ],
-                reserveRows: []
+        // Puste — aby nowy wynik w bazie zawsze wymuszał przeliczenie wszystkich modeli Lotto od nowa
+        const LOCKED_AUTO_PICKS = {};
+
+        function loadLastSigsFromStorage() {
+            try {
+                const raw = localStorage.getItem(LAST_SIG_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch (_) {
+                return {};
             }
-        };
+        }
+
+        function saveLastSigsToStorage(sigs) {
+            try {
+                localStorage.setItem(LAST_SIG_STORAGE_KEY, JSON.stringify(sigs));
+            } catch (_) {}
+        }
 
         function enforceLottoScheduleAndLockedPicks() {
             let changed = false;
@@ -1047,18 +1047,6 @@
                 const isAllowedDay = !Number.isNaN(d.getTime()) && LOTTO_ALLOWED_WEEKDAYS.has(d.getDay());
                 if (!isAllowedDay) {
                     delete STATE.autoPicks[k];
-                    changed = true;
-                }
-            });
-
-            Object.entries(LOCKED_AUTO_PICKS).forEach(([k, lockedObj]) => {
-                const current = STATE.autoPicks[k];
-                if (!current || current.recordedAt !== 'locked-user-screenshot') {
-                    STATE.autoPicks[k] = {
-                        ...lockedObj,
-                        rows: lockedObj.rows.map(r => ({ ...r, numbers: [...r.numbers] })),
-                        reserveRows: current && Array.isArray(current.reserveRows) ? current.reserveRows : []
-                    };
                     changed = true;
                 }
             });
@@ -1105,6 +1093,7 @@
             effectsEnabled: true,
             userPicks: loadUserPicksFromStorage(),
             autoPicks: loadAutoPicksFromStorage(),
+            lastPublishedSigs: loadLastSigsFromStorage(),
             selectedDrawKey: '',
             mapDraws: loadMapDrawsFromStorage(),
             mapSourceLabel: 'Domyślny zestaw mapy Multi Multi (powtórzenia dozwolone)',
@@ -2635,14 +2624,17 @@
             }
 
             if (hasResult) {
+                const targetStamp = `${dateStr} ${timeStr}`;
+                const priorDraws = publishedAll.filter(d => `${d.date} ${d.time}` < targetStamp);
+                const expectedPriorSig = computeLatestPublishedSignature(priorDraws);
+
                 if (stored
                     && Array.isArray(stored.rows) && stored.rows.length > 0
                     && Array.isArray(stored.reserveRows) && stored.reserveRows.length > 0
-                    && stored.recordedAt !== 'historical-backtest-stale') {
+                    && stored.recordedAt !== 'historical-backtest-stale'
+                    && (!expectedPriorSig || stored.latestPublishedSig === expectedPriorSig)) {
                     return { rows: stored.rows, reserveRows: stored.reserveRows };
                 }
-                const targetStamp = `${dateStr} ${timeStr}`;
-                const priorDraws = publishedAll.filter(d => `${d.date} ${d.time}` < targetStamp);
                 if (priorDraws.length >= 6) {
                     const built = buildAllWindowsForHistory(priorDraws, STATE.gameType === 'LOTTO' ? '22:00' : 'ALL', cfg);
                     if (built.rows.length) {
@@ -2651,7 +2643,7 @@
                             date: dateStr,
                             time: timeStr,
                             sessionFilter: STATE.gameType === 'LOTTO' ? '22:00' : 'ALL',
-                            latestPublishedSig: computeLatestPublishedSignature(priorDraws),
+                            latestPublishedSig: expectedPriorSig,
                             recordedAt: 'historical-backtest',
                             rows: built.rows,
                             reserveRows: built.reserveRows
@@ -3242,10 +3234,12 @@
                     if (!normalized.length) return showToast('Niepoprawny format JSON lub brak liczb.', 'error');
                     STATE.calcCache.clear();
                     STATE.draws = normalized;
+                    STATE.lastPublishedSigs[STATE.gameType] = computeLatestPublishedSignature(normalized);
+                    saveLastSigsToStorage(STATE.lastPublishedSigs);
                     STATE.dataSourceLabel = `Plik: ${file.name}`;
                     captureUpcomingAutoPicks(true);
                     recalculateAllSections();
-                    showToast(`Załadowano ${STATE.draws.length.toLocaleString('pl-PL')} losowań.`, 'success');
+                    showToast(`Załadowano ${STATE.draws.length.toLocaleString('pl-PL')} losowań i przeliczono modele.`, 'success');
                 } catch (err) {
                     showToast('Błąd JSON: ' + err.message, 'error');
                 } finally {
@@ -3268,10 +3262,12 @@
             const rest = STATE.draws.filter(d => !(d.date === dateVal && d.time === timeVal));
             rest.unshift({ id: `${dateVal}-${timeVal}-${Date.now()}`, date: dateVal, time: timeVal, status: 'published', numbers: nums.slice(0, cfg.drawSize) });
             STATE.draws = rest.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+            STATE.lastPublishedSigs[STATE.gameType] = computeLatestPublishedSignature(STATE.draws);
+            saveLastSigsToStorage(STATE.lastPublishedSigs);
             document.getElementById('rawPasteInput').value = '';
             captureUpcomingAutoPicks(true);
             recalculateAllSections();
-            showToast(`Dodano losowanie ${dateVal} ${timeVal}.`, 'success');
+            showToast(`Dodano losowanie ${dateVal} ${timeVal} i przeliczono modele.`, 'success');
         }
 
         function switchGame(game) {
@@ -3396,6 +3392,7 @@
             if (manualClick) icons.forEach(ic => ic.classList.add('fa-spin'));
 
             const isLotto = STATE.gameType === 'LOTTO';
+            const gameKey = STATE.gameType;
             if (!isLotto && isMapAllowed()) {
                 refreshMapAnalyzer(false);
             }
@@ -3415,20 +3412,28 @@
                     const res = await fetch(c.url, { cache: 'no-store' });
                     if (!res.ok) continue;
                     const data = await res.json();
-                    const normalized = normalizeRawDrawArray(data, GAME_CONFIG[STATE.gameType].maxNum);
+                    const normalized = normalizeRawDrawArray(data, GAME_CONFIG[gameKey].maxNum);
                     if (normalized.length) {
-                        const prevSig = computeLatestPublishedSignature(STATE.draws);
+                        const prevSigForGame = STATE.lastPublishedSigs[gameKey] || 'none';
                         const nextSig = computeLatestPublishedSignature(normalized);
+                        const hasNewResult = prevSigForGame !== nextSig;
+
                         STATE.calcCache.clear();
                         STATE.draws = normalized;
+                        STATE.lastPublishedSigs[gameKey] = nextSig;
+                        saveLastSigsToStorage(STATE.lastPublishedSigs);
                         STATE.dataSourceLabel = c.label;
+
                         const now = new Date();
                         document.getElementById('lastSyncBadge').innerHTML = `<i class="fa-solid fa-signal"></i><span>${now.toTimeString().slice(0, 8)}</span>`;
-                        if (manualClick || prevSig !== nextSig) {
+
+                        if (manualClick || hasNewResult) {
                             captureUpcomingAutoPicks(true);
                         }
                         recalculateAllSections();
-                        if (manualClick) showToast(`Zsynchronizowano ${STATE.draws.length.toLocaleString('pl-PL')} losowań (${GAME_CONFIG[STATE.gameType].name}).`, 'success');
+                        if (manualClick || (hasNewResult && prevSigForGame !== 'none')) {
+                            showToast(`Nowy wynik w bazie! Przeliczono wszystkie modele (${STATE.draws.length.toLocaleString('pl-PL')} losowań, ${GAME_CONFIG[gameKey].name}).`, 'success');
+                        }
                         icons.forEach(ic => ic.classList.remove('fa-spin'));
                         return;
                     }
