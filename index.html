@@ -1071,6 +1071,25 @@
 
         const POLISH_WEEKDAYS = ['ndz.', 'pon.', 'wt.', 'śr.', 'czw.', 'pt.', 'sob.'];
 
+        function isMapAllowed() {
+            return STATE.gameType !== 'LOTTO';
+        }
+
+        function stopMapAutoRefresh() {
+            if (STATE.mapTimerId) {
+                clearInterval(STATE.mapTimerId);
+                STATE.mapTimerId = null;
+            }
+        }
+
+        function startMapAutoRefresh() {
+            stopMapAutoRefresh();
+            if (!isMapAllowed() || !STATE.mapAutoRefresh) return;
+            STATE.mapTimerId = setInterval(() => {
+                if (isMapAllowed()) refreshMapAnalyzer(false);
+            }, 5 * 60 * 1000);
+        }
+
         function getCachedComputation(cacheKey, computeFn) {
             if (STATE.calcCache.has(cacheKey)) {
                 return STATE.calcCache.get(cacheKey);
@@ -1499,6 +1518,12 @@
         }
 
         function renderMapAnalyzerTab() {
+            const mapSec = document.getElementById('view-mapy');
+            if (!isMapAllowed()) {
+                if (mapSec) mapSec.classList.add('hidden');
+                return;
+            }
+
             const { candidates, top6, nDraws, totalOccurrences, freq } = runIndependentMapAiEngine(STATE.mapDraws);
             const top6Set = new Set(top6);
 
@@ -1645,6 +1670,7 @@
         }
 
         async function refreshMapAnalyzer(manualClick = false) {
+            if (!isMapAllowed()) return;
             const icon = document.getElementById('mapSyncIcon');
             if (manualClick && icon) icon.classList.add('fa-spin');
 
@@ -1660,6 +1686,11 @@
                     }
                 }
             } catch (_) {}
+
+            if (!isMapAllowed()) {
+                if (icon) icon.classList.remove('fa-spin');
+                return;
+            }
 
             renderMapAnalyzerTab();
             if (icon) icon.classList.remove('fa-spin');
@@ -1724,12 +1755,10 @@
             if (label) {
                 label.textContent = STATE.mapAutoRefresh ? 'Auto: ON (5m)' : 'Auto: OFF';
             }
-            if (STATE.mapTimerId) {
-                clearInterval(STATE.mapTimerId);
-                STATE.mapTimerId = null;
-            }
-            if (STATE.mapAutoRefresh) {
-                STATE.mapTimerId = setInterval(() => refreshMapAnalyzer(false), 5 * 60 * 1000);
+            if (STATE.mapAutoRefresh && isMapAllowed()) {
+                startMapAutoRefresh();
+            } else {
+                stopMapAutoRefresh();
             }
         }
 
@@ -1791,7 +1820,6 @@
 
         function computeNextUpcomingDraw(periodDraws, sessionFilter = 'ALL') {
             if (STATE.gameType === 'LOTTO') {
-                // Lotto (6/49): wtorek (2), czwartek (4), sobota (6) o 22:00
                 const allowedDays = new Set([2, 4, 6]);
                 const baseDateStr = periodDraws.length ? periodDraws[0].date : new Date().toISOString().split('T')[0];
                 const d = new Date(baseDateStr + 'T12:00:00');
@@ -3099,6 +3127,8 @@
                     showToast(`Załadowano ${STATE.draws.length.toLocaleString('pl-PL')} losowań.`, 'success');
                 } catch (err) {
                     showToast('Błąd JSON: ' + err.message, 'error');
+                } finally {
+                    event.target.value = '';
                 }
             };
             reader.readAsText(file, 'utf-8');
@@ -3137,17 +3167,18 @@
                 : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-matrixMuted hover:text-matrixText transition whitespace-nowrap';
 
             const mapTabBtn = document.getElementById('tab-mapy');
+            const mapSection = document.getElementById('view-mapy');
             const scopeSelect = document.getElementById('globalScopeSelect');
             const sessionSelect = document.getElementById('globalSessionSelect');
+            const manualTimeSelect = document.getElementById('manualTime');
 
             if (game === 'LOTTO') {
-                // Ukryj zakładkę Mapy w trybie Lotto
+                stopMapAutoRefresh();
                 if (mapTabBtn) mapTabBtn.classList.add('hidden');
-                const mapSection = document.getElementById('view-mapy');
+                if (mapSection) mapSection.classList.add('hidden');
                 if (mapSection && !mapSection.classList.contains('hidden')) {
                     switchTab('dashboard');
                 }
-                // Wymuś bazę i modele na 180 dni oraz losowanie 22:00 (Wt/Czw/Sob)
                 STATE.scopeMode = '180';
                 STATE.sessionFilter = '22:00';
                 STATE.hitsSessionFilter = '22:00';
@@ -3160,37 +3191,54 @@
                     sessionSelect.value = '22:00';
                     sessionSelect.disabled = true;
                 }
+                if (manualTimeSelect) {
+                    manualTimeSelect.value = '22:00';
+                    manualTimeSelect.disabled = true;
+                }
                 syncAllSectionsFromRepo(false);
             } else {
-                // Przywróć Mapy i pełną konfigurację dla Multi Multi
                 if (mapTabBtn) mapTabBtn.classList.remove('hidden');
                 if (scopeSelect) scopeSelect.disabled = false;
                 if (sessionSelect) sessionSelect.disabled = false;
+                if (manualTimeSelect) manualTimeSelect.disabled = false;
                 STATE.sessionFilter = 'ALL';
                 STATE.hitsSessionFilter = 'ALL';
                 STATE.historyFilter = 'ALL';
                 if (sessionSelect) sessionSelect.value = 'ALL';
+                startMapAutoRefresh();
                 syncAllSectionsFromRepo(false);
             }
         }
 
         function switchTab(tabName) {
-            if (STATE.gameType === 'LOTTO' && tabName === 'mapy') {
+            if (!isMapAllowed() && tabName === 'mapy') {
                 tabName = 'dashboard';
             }
             ['dashboard', 'models180', 'mapy', 'hits', 'data'].forEach(t => {
                 const sec = document.getElementById(`view-${t}`);
-                sec.classList.add('hidden');
-                sec.classList.remove('tab-view-animate');
-                document.getElementById(`tab-${t}`).className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-matrixMuted hover:text-matrixText hover:bg-matrixCard flex items-center gap-2 transition whitespace-nowrap';
+                if (sec) {
+                    sec.classList.add('hidden');
+                    sec.classList.remove('tab-view-animate');
+                }
+                const btn = document.getElementById(`tab-${t}`);
+                if (btn) {
+                    btn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-matrixMuted hover:text-matrixText hover:bg-matrixCard flex items-center gap-2 transition whitespace-nowrap';
+                }
             });
-            const activeSec = document.getElementById(`view-${tabName}`);
-            activeSec.classList.remove('hidden');
-            void activeSec.offsetWidth;
-            activeSec.classList.add('tab-view-animate');
 
-            document.getElementById(`tab-${tabName}`).className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-phosphor text-voidBg flex items-center gap-2 transition whitespace-nowrap';
-            if (tabName === 'mapy') renderMapAnalyzerTab();
+            const activeSec = document.getElementById(`view-${tabName}`);
+            if (activeSec) {
+                activeSec.classList.remove('hidden');
+                void activeSec.offsetWidth;
+                activeSec.classList.add('tab-view-animate');
+            }
+
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            if (activeBtn) {
+                activeBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-phosphor text-voidBg flex items-center gap-2 transition whitespace-nowrap';
+            }
+
+            if (tabName === 'mapy' && isMapAllowed()) renderMapAnalyzerTab();
             if (tabName === 'hits') renderHitsVerificationTab();
         }
 
@@ -3224,7 +3272,7 @@
             if (manualClick) icons.forEach(ic => ic.classList.add('fa-spin'));
 
             const isLotto = STATE.gameType === 'LOTTO';
-            if (!isLotto) {
+            if (!isLotto && isMapAllowed()) {
                 refreshMapAnalyzer(false);
             }
 
@@ -3284,13 +3332,13 @@
             initMatrixRain();
             populateChamberBalls('mainDrumBalls', []);
             populateChamberBalls('drum180Balls', []);
-            populateChamberBalls('drumMapBalls', []);
             document.getElementById('manualDate').value = new Date().toISOString().split('T')[0];
-            renderMapAnalyzerTab();
-            renderHitsVerificationTab();
-            if (STATE.mapAutoRefresh) {
-                STATE.mapTimerId = setInterval(() => refreshMapAnalyzer(false), 5 * 60 * 1000);
+            if (isMapAllowed()) {
+                populateChamberBalls('drumMapBalls', []);
+                renderMapAnalyzerTab();
+                startMapAutoRefresh();
             }
+            renderHitsVerificationTab();
             syncAllSectionsFromRepo(false);
         });
     </script>
