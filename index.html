@@ -836,7 +836,7 @@
                 <div class="matrix-panel rounded-2xl p-3.5 sm:p-4 min-w-0">
                     <div class="text-[11px] sm:text-xs font-mono text-matrixMuted mb-1 truncate">Najlepszy wynik</div>
                     <div id="hitsBestDrawScore" class="text-xl sm:text-2xl font-display font-bold text-amberAlert">0 / 6</div>
-                    <div id="hitsBestDrawDate" class="text--[10px] sm:text-[11px] font-mono text-matrixMuted mt-1 truncate">--</div>
+                    <div id="hitsBestDrawDate" class="text-[10px] sm:text-[11px] font-mono text-matrixMuted mt-1 truncate">--</div>
                 </div>
             </div>
 
@@ -1021,7 +1021,8 @@
             return STATE.gameType === 'LOTTO' ? LOTTO_AUTO_WINDOWS : AUTO_WINDOWS;
         }
 
-        function isLottoAllowedDraw(dateStr, timeStr) {
+        // Używane WYŁĄCZNIE w zakładce Trafienia i przy wyliczaniu celu predykcji Lotto — NIE filtruje Bazy Losowań.
+        function isLottoVerificationDraw(dateStr, timeStr) {
             if (STATE.gameType !== 'LOTTO') return true;
             if (timeStr !== '22:00') return false;
             const d = new Date(`${dateStr}T12:00:00`);
@@ -1857,9 +1858,12 @@
                 : { date: addDaysToIsoDate(latest.date, 1), time: '14:00' };
         }
 
-        function filterDrawsByScope(publishedDraws, scopeMode, sessionFilter) {
+        function filterDrawsByScope(publishedDraws, scopeMode, sessionFilter, options = {}) {
+            const restrictLottoSchedule = Boolean(options.restrictLottoSchedule);
             const bySession = publishedDraws.filter(d => {
-                if (STATE.gameType === 'LOTTO') return isLottoAllowedDraw(d.date, d.time);
+                if (STATE.gameType === 'LOTTO' && restrictLottoSchedule) {
+                    return isLottoVerificationDraw(d.date, d.time);
+                }
                 return sessionFilter === 'ALL' || d.time === sessionFilter;
             });
             if (!bySession.length) return [];
@@ -2344,7 +2348,7 @@
             const cfg = GAME_CONFIG[STATE.gameType];
             if (!periodDraws.length) return;
 
-            const scopeText = STATE.gameType === 'LOTTO' ? 'Ostatnie 180 dni (Wt/Czw/Pt 22:00)' : getScopeLabel(STATE.scopeMode);
+            const scopeText = STATE.gameType === 'LOTTO' ? 'Ostatnie 180 dni (wszystkie losowania w bazie)' : getScopeLabel(STATE.scopeMode);
             const nextDraw = computeNextUpcomingDraw(periodDraws, STATE.sessionFilter);
             document.getElementById('m180PeriodTag').textContent = `Okres: ${scopeText} • Bayes + Extra Trees + k-NN + Kształt`;
             document.getElementById('m180ChartSubtitle').textContent = `Łączna punktacja Bordy 4 modeli • ${scopeText}`;
@@ -2430,7 +2434,7 @@
         /* ==================== AUTO PICKS & VERIFICATION ==================== */
         function buildRowsForWindow(publishedSource, windowCode, windowLabel, sessionFilterMode, cfg) {
             const effectiveScope = STATE.gameType === 'LOTTO' ? '180' : windowCode;
-            const scoped = filterDrawsByScope(publishedSource, effectiveScope, sessionFilterMode);
+            const scoped = filterDrawsByScope(publishedSource, effectiveScope, sessionFilterMode, { restrictLottoSchedule: false });
             if (!scoped.length) return { rows: [], reserveRows: [] };
 
             const studioRes = calculateUnifiedEnsemble(scoped, cfg.maxNum, cfg.drawSize, true, effectiveScope);
@@ -2479,18 +2483,18 @@
         function captureUpcomingAutoPicks(forceOverwrite = false) {
             const cfg = GAME_CONFIG[STATE.gameType];
             const publishedAll = STATE.draws
-                .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6 && isLottoAllowedDraw(d.date, d.time))
+                .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6)
                 .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
 
             if (!publishedAll.length) return;
             const sessionFilteredAll = publishedAll.filter(d => {
-                if (STATE.gameType === 'LOTTO') return isLottoAllowedDraw(d.date, d.time);
+                if (STATE.gameType === 'LOTTO') return isLottoVerificationDraw(d.date, d.time);
                 return STATE.sessionFilter === 'ALL' || d.time === STATE.sessionFilter;
             });
-            if (!sessionFilteredAll.length) return;
+            const baseForNext = sessionFilteredAll.length ? sessionFilteredAll : publishedAll;
 
-            const currentLatestSig = computeLatestPublishedSignature(sessionFilteredAll);
-            const target = computeNextUpcomingDraw(sessionFilteredAll, STATE.sessionFilter);
+            const currentLatestSig = computeLatestPublishedSignature(baseForNext);
+            const target = computeNextUpcomingDraw(baseForNext, STATE.sessionFilter);
             const key = makeDrawKey(STATE.gameType, target.date, target.time);
             const targetStamp = `${target.date} ${target.time}`;
 
@@ -2746,7 +2750,7 @@
             const descEl = document.getElementById('hitsDescriptionText');
             if (descEl) {
                 descEl.innerHTML = isLotto
-                    ? 'Dla Lotto weryfikacja obejmuje wyłącznie okno <strong class="text-teal-300">180 dni</strong> oraz losowania <strong class="text-phosphorBright">wtorek / czwartek / piątek o 22:00</strong>. Możesz też wpisać własne 6 liczb.'
+                    ? 'Dla Lotto weryfikacja obejmuje okno <strong class="text-teal-300">180 dni</strong> oraz losowania <strong class="text-phosphorBright">wtorek / czwartek / piątek o 22:00</strong> (baza losowań pozostaje pełna). Możesz też wpisać własne 6 liczb.'
                     : 'Program automatycznie pobiera zestawy ze Studia i Rady Modeli II dla <strong class="text-phosphorBright">Całej bazy</strong>, <strong class="text-teal-300">180 dni</strong> oraz <strong class="text-amberAlert">90 dni</strong>. Możesz też wpisać własne 6 liczb.';
             }
 
@@ -2763,14 +2767,14 @@
             }
 
             const publishedAll = STATE.draws
-                .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6 && isLottoAllowedDraw(d.date, d.time))
+                .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6)
                 .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
 
             const publishedMap = new Map();
             publishedAll.forEach(d => publishedMap.set(makeDrawKey(STATE.gameType, d.date, d.time), d));
 
             const sessionScoped = publishedAll.filter(d => {
-                if (isLotto) return isLottoAllowedDraw(d.date, d.time);
+                if (isLotto) return isLottoVerificationDraw(d.date, d.time);
                 return STATE.hitsSessionFilter === 'ALL' || d.time === STATE.hitsSessionFilter;
             });
             populateDrawSelector(sessionScoped);
@@ -2780,7 +2784,7 @@
                 if (k.startsWith(`${STATE.gameType}|`)) {
                     const [, dStr, tStr] = k.split('|');
                     if (isLotto) {
-                        if (isLottoAllowedDraw(dStr, tStr)) allKeysSet.add(k);
+                        if (isLottoVerificationDraw(dStr, tStr)) allKeysSet.add(k);
                     } else if (STATE.hitsSessionFilter === 'ALL' || STATE.hitsSessionFilter === tStr) {
                         allKeysSet.add(k);
                     }
@@ -3015,14 +3019,14 @@
                 .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
 
             document.getElementById('navDrawsBadge').textContent = publishedDraws.length.toLocaleString('pl-PL');
-            const scopeText = isLotto ? 'Ostatnie 180 dni (Wt/Czw/Pt 22:00)' : getScopeLabel(STATE.scopeMode);
+            const scopeText = isLotto ? 'Ostatnie 180 dni (pełna baza)' : getScopeLabel(STATE.scopeMode);
             document.getElementById('periodBadge').innerHTML = `<i class="fa-regular fa-calendar"></i><span>${scopeText}</span>`;
             document.getElementById('dashboardPeriodTag').textContent = `Konsensus Rady Modeli • ${scopeText}`;
             document.getElementById('bordaChartSubtitle').textContent = `Wynik konsensusu • ${scopeText}`;
             document.getElementById('heatmapSubtitle').textContent = `Częstość (1–${cfg.maxNum}) i typowana 6-tka dla: ${scopeText}`;
             document.getElementById('bordaTableSubtitle').textContent = `Punktacja Bordy oraz pozycja (#) w każdym z 4 modeli • ${scopeText}`;
 
-            const periodDraws = filterDrawsByScope(publishedDraws, STATE.scopeMode, STATE.sessionFilter);
+            const periodDraws = filterDrawsByScope(publishedDraws, STATE.scopeMode, STATE.sessionFilter, { restrictLottoSchedule: false });
             if (!periodDraws.length) {
                 renderHitsVerificationTab();
                 renderHistoryList();
@@ -3160,9 +3164,7 @@
                     const normalized = normalizeRawDrawArray(parsed, GAME_CONFIG[STATE.gameType].maxNum);
                     if (!normalized.length) return showToast('Niepoprawny format JSON lub brak liczb.', 'error');
                     STATE.calcCache.clear();
-                    STATE.draws = STATE.gameType === 'LOTTO'
-                        ? filterDrawsByScope(normalized, '180', '22:00')
-                        : normalized;
+                    STATE.draws = normalized;
                     STATE.dataSourceLabel = `Plik: ${file.name}`;
                     captureUpcomingAutoPicks(true);
                     recalculateAllSections();
@@ -3188,8 +3190,7 @@
             STATE.calcCache.clear();
             const rest = STATE.draws.filter(d => !(d.date === dateVal && d.time === timeVal));
             rest.unshift({ id: `${dateVal}-${timeVal}-${Date.now()}`, date: dateVal, time: timeVal, status: 'published', numbers: nums.slice(0, cfg.drawSize) });
-            const sorted = rest.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
-            STATE.draws = STATE.gameType === 'LOTTO' ? filterDrawsByScope(sorted, '180', '22:00') : sorted;
+            STATE.draws = rest.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
             document.getElementById('rawPasteInput').value = '';
             captureUpcomingAutoPicks(true);
             recalculateAllSections();
@@ -3225,7 +3226,7 @@
                 STATE.scopeMode = '180';
                 STATE.sessionFilter = '22:00';
                 STATE.hitsSessionFilter = '22:00';
-                STATE.historyFilter = '22:00';
+                STATE.historyFilter = 'ALL';
                 if (scopeSelect) {
                     scopeSelect.value = '180';
                     scopeSelect.disabled = true;
@@ -3325,7 +3326,7 @@
             const nonce = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
             const candidates = isLotto
                 ? [
-                    { url: `./wyniki_duzy_lotek_180dni.json?v=${nonce}`, label: 'Multipasko Duży Lotek 180 dni (Wt/Czw/Pt 22:00)' }
+                    { url: `./wyniki_duzy_lotek_180dni.json?v=${nonce}`, label: 'Multipasko Duży Lotek 180 dni (pełna baza)' }
                 ]
                 : [
                     { url: `./wyniki_lotto_pelna_baza.json?v=${nonce}`, label: 'Pełne Archiwum Multipasko (wyniki_lotto_pelna_baza.json)' },
@@ -3342,9 +3343,7 @@
                         const prevSig = computeLatestPublishedSignature(STATE.draws);
                         const nextSig = computeLatestPublishedSignature(normalized);
                         STATE.calcCache.clear();
-                        STATE.draws = isLotto
-                            ? filterDrawsByScope(normalized, '180', '22:00')
-                            : normalized;
+                        STATE.draws = normalized;
                         STATE.dataSourceLabel = c.label;
                         const now = new Date();
                         document.getElementById('lastSyncBadge').innerHTML = `<i class="fa-solid fa-signal"></i><span>${now.toTimeString().slice(0, 8)}</span>`;
