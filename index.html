@@ -1021,7 +1021,6 @@
             return STATE.gameType === 'LOTTO' ? LOTTO_AUTO_WINDOWS : AUTO_WINDOWS;
         }
 
-        // Używane WYŁĄCZNIE w zakładce Trafienia i przy wyliczaniu celu predykcji Lotto — NIE filtruje Bazy Losowań.
         function isLottoVerificationDraw(dateStr, timeStr) {
             if (STATE.gameType !== 'LOTTO') return true;
             if (timeStr !== '22:00') return false;
@@ -1176,7 +1175,7 @@
         function computeLatestPublishedSignature(publishedDraws) {
             if (!Array.isArray(publishedDraws) || !publishedDraws.length) return 'none';
             const top = publishedDraws[0];
-            return `${publishedDraws.length}:${top.date}_${top.time}_${(top.numbers || []).join(',')}`;
+            return `${publishedDraws.length}:${top.date}_${top.time}_${(top.numbers || []).map(Number).join(',')}`;
         }
 
         function loadUserPicksFromStorage() {
@@ -2487,17 +2486,20 @@
                 .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
 
             if (!publishedAll.length) return;
+            const isLotto = STATE.gameType === 'LOTTO';
             const sessionFilteredAll = publishedAll.filter(d => {
-                if (STATE.gameType === 'LOTTO') return isLottoVerificationDraw(d.date, d.time);
+                if (isLotto) return isLottoVerificationDraw(d.date, d.time);
                 return STATE.sessionFilter === 'ALL' || d.time === STATE.sessionFilter;
             });
             const baseForNext = sessionFilteredAll.length ? sessionFilteredAll : publishedAll;
 
-            const currentLatestSig = computeLatestPublishedSignature(baseForNext);
+            // Spójna sygnatura z pełnej bazy (ta sama w captureUpcomingAutoPicks i getOrComputeDrawData)
+            const currentLatestSig = computeLatestPublishedSignature(publishedAll);
             const target = computeNextUpcomingDraw(baseForNext, STATE.sessionFilter);
             const key = makeDrawKey(STATE.gameType, target.date, target.time);
             const targetStamp = `${target.date} ${target.time}`;
 
+            // Usuń przestarzałe wpisy oczekujące, które są już po nowym celu lub zostały opublikowane
             Object.keys(STATE.autoPicks).forEach(k => {
                 if (!k.startsWith(`${STATE.gameType}|`)) return;
                 const [, dStr, tStr] = k.split('|');
@@ -2511,20 +2513,20 @@
             const isUpToDate = existing
                 && Array.isArray(existing.rows) && existing.rows.length > 0
                 && Array.isArray(existing.reserveRows) && existing.reserveRows.length > 0
-                && existing.sessionFilter === STATE.sessionFilter
+                && existing.sessionFilter === (isLotto ? '22:00' : STATE.sessionFilter)
                 && existing.latestPublishedSig === currentLatestSig;
 
             if (!forceOverwrite && isUpToDate) {
                 return;
             }
 
-            const built = buildAllWindowsForHistory(publishedAll, STATE.sessionFilter, cfg);
+            const built = buildAllWindowsForHistory(publishedAll, isLotto ? '22:00' : STATE.sessionFilter, cfg);
             if (built.rows.length) {
                 STATE.autoPicks[key] = {
                     gameType: STATE.gameType,
                     date: target.date,
                     time: target.time,
-                    sessionFilter: STATE.sessionFilter,
+                    sessionFilter: isLotto ? '22:00' : STATE.sessionFilter,
                     latestPublishedSig: currentLatestSig,
                     recordedAt: new Date().toISOString(),
                     rows: built.rows,
@@ -2545,12 +2547,37 @@
             const stored = STATE.autoPicks[key];
             const currentLatestSig = computeLatestPublishedSignature(publishedAll);
 
-            if (!hasResult && stored && Array.isArray(stored.rows) && stored.rows.length > 0 && Array.isArray(stored.reserveRows) && stored.reserveRows.length > 0 && stored.latestPublishedSig === currentLatestSig) {
-                return { rows: stored.rows, reserveRows: stored.reserveRows };
+            // Oczekujące losowanie: jeśli baza ma nowszy wynik, przelicz i podmień na nowe liczby z zakładek
+            if (!hasResult) {
+                if (stored
+                    && Array.isArray(stored.rows) && stored.rows.length > 0
+                    && Array.isArray(stored.reserveRows) && stored.reserveRows.length > 0
+                    && stored.latestPublishedSig === currentLatestSig) {
+                    return { rows: stored.rows, reserveRows: stored.reserveRows };
+                }
+                const built = buildAllWindowsForHistory(publishedAll, STATE.gameType === 'LOTTO' ? '22:00' : STATE.sessionFilter, cfg);
+                if (built.rows.length) {
+                    STATE.autoPicks[key] = {
+                        gameType: STATE.gameType,
+                        date: dateStr,
+                        time: timeStr,
+                        sessionFilter: STATE.gameType === 'LOTTO' ? '22:00' : STATE.sessionFilter,
+                        latestPublishedSig: currentLatestSig,
+                        recordedAt: new Date().toISOString(),
+                        rows: built.rows,
+                        reserveRows: built.reserveRows
+                    };
+                    saveAutoPicksToStorage();
+                    return { rows: built.rows, reserveRows: built.reserveRows };
+                }
             }
 
+            // Wynik jest już w bazie: zachowaj zapisane typy (jeśli były zapisane przed wynikiem)
             if (hasResult) {
-                if (stored && Array.isArray(stored.rows) && stored.rows.length > 0 && Array.isArray(stored.reserveRows) && stored.reserveRows.length > 0 && stored.recordedAt !== 'historical-backtest-stale') {
+                if (stored
+                    && Array.isArray(stored.rows) && stored.rows.length > 0
+                    && Array.isArray(stored.reserveRows) && stored.reserveRows.length > 0
+                    && stored.recordedAt !== 'historical-backtest-stale') {
                     return { rows: stored.rows, reserveRows: stored.reserveRows };
                 }
                 const targetStamp = `${dateStr} ${timeStr}`;
@@ -2571,24 +2598,6 @@
                         saveAutoPicksToStorage();
                         return { rows: built.rows, reserveRows: built.reserveRows };
                     }
-                }
-            }
-
-            if (!hasResult) {
-                const built = buildAllWindowsForHistory(publishedAll, STATE.sessionFilter, cfg);
-                if (built.rows.length) {
-                    STATE.autoPicks[key] = {
-                        gameType: STATE.gameType,
-                        date: dateStr,
-                        time: timeStr,
-                        sessionFilter: STATE.sessionFilter,
-                        latestPublishedSig: currentLatestSig,
-                        recordedAt: new Date().toISOString(),
-                        rows: built.rows,
-                        reserveRows: built.reserveRows
-                    };
-                    saveAutoPicksToStorage();
-                    return { rows: built.rows, reserveRows: built.reserveRows };
                 }
             }
 
@@ -2828,6 +2837,7 @@
                 const reserveRows = drawData.reserveRows.filter(r => activeWindows.some(w => w.code === r.windowCode));
                 const manualPick = STATE.userPicks[key];
                 const hasManual = Array.isArray(manualPick) && manualPick.length === 6;
+                const manualNumSet = hasManual ? new Set(manualPick.map(Number)) : null;
                 const isSelected = key === STATE.selectedDrawKey;
 
                 if (hasResult && drawRows.length > 0) {
@@ -2863,8 +2873,10 @@
                     ? `<div class="text-[11px] font-mono text-matrixMuted flex flex-wrap gap-1 items-center">
                            <span class="text-matrixText font-semibold mr-1">Wynik:</span>
                            ${pubDraw.numbers.map(n => {
-                               const hitInAny = drawRows.some(r => Array.isArray(r.numbers) && r.numbers.includes(n)) || (hasManual && manualPick.includes(n));
-                               return `<span class="${hitInAny ? 'text-phosphorBright font-bold underline' : 'text-matrixMuted'}">${n}</span>`;
+                               const nVal = Number(n);
+                               const hitInAny = drawRows.some(r => Array.isArray(r.numbers) && r.numbers.map(Number).includes(nVal))
+                                   || (hasManual && manualNumSet.has(nVal));
+                               return `<span class="${hitInAny ? 'text-phosphorBright font-bold underline' : 'text-matrixMuted'}">${nVal}</span>`;
                            }).join(', ')}
                        </div>`
                     : `<div class="text-[11px] font-mono text-amberAlert">Brak jeszcze wyniku w Bazie Losowań dla ${dateStr} (${timeStr}).</div>`;
@@ -2941,8 +2953,9 @@
                         ? `<div class="text-[11px] font-mono text-matrixMuted flex flex-wrap gap-1 items-center">
                                <span class="text-matrixText font-semibold mr-1">Wynik:</span>
                                ${pubDraw.numbers.map(n => {
-                                   const hitInReserve = reserveRows.some(r => Array.isArray(r.numbers) && r.numbers.includes(n));
-                                   return `<span class="${hitInReserve ? 'text-phosphorBright font-bold underline' : 'text-matrixMuted'}">${n}</span>`;
+                                   const nVal = Number(n);
+                                   const hitInReserve = reserveRows.some(r => Array.isArray(r.numbers) && r.numbers.map(Number).includes(nVal));
+                                   return `<span class="${hitInReserve ? 'text-phosphorBright font-bold underline' : 'text-matrixMuted'}">${nVal}</span>`;
                                }).join(', ')}
                            </div>`
                         : `<div class="text-[11px] font-mono text-amberAlert">Brak jeszcze wyniku w Bazie Losowań dla ${dateStr} (${timeStr}).</div>`;
