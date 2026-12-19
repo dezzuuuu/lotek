@@ -1012,10 +1012,59 @@
             { code: '180', label: '180 dni', badgeClass: 'text-teal-300 bg-cyberTeal/15 border-cyberTeal/35' },
             { code: '90', label: '90 dni', badgeClass: 'text-amberAlert bg-amber-500/15 border-amber-400/35' }
         ];
-        const LOTTO_ALLOWED_WEEKDAYS = new Set([2, 4, 5, 6]); // wtorek, czwartek, piątek, sobota
+        const LOTTO_ALLOWED_WEEKDAYS = new Set([2, 4, 6]); // wtorek, czwartek, sobota
         const LOTTO_AUTO_WINDOWS = [
             { code: '180', label: '180 dni', badgeClass: 'text-teal-300 bg-cyberTeal/15 border-cyberTeal/35' }
         ];
+
+        const LOCKED_AUTO_PICKS = {
+            'LOTTO|2026-12-19|22:00': {
+                gameType: 'LOTTO',
+                date: '2026-12-19',
+                time: '22:00',
+                sessionFilter: '22:00',
+                latestPublishedSig: 'locked-2026-12-19',
+                recordedAt: 'locked-user-screenshot',
+                rows: [
+                    { id: '180__studio_zlota6', windowCode: '180', windowLabel: '180 dni', tabName: 'Studio & Maszyna', modelName: 'Złota 6', numbers: [2, 13, 15, 25, 41, 45] },
+                    { id: '180__rada2_zlota_szostka', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Złota szóstka', numbers: [10, 13, 20, 25, 26, 30] },
+                    { id: '180__rada2_bayes', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Bayes częstościowy', numbers: [10, 13, 20, 25, 30, 36] },
+                    { id: '180__rada2_et', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Extra Trees multi-output', numbers: [10, 25, 30, 33, 36, 42] },
+                    { id: '180__rada2_knn', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Dni analogowe (k-NN)', numbers: [20, 22, 25, 39, 41, 45] },
+                    { id: '180__rada2_shape', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Model kształtu', numbers: [2, 4, 6, 8, 10, 12] }
+                ],
+                reserveRows: []
+            }
+        };
+
+        function enforceLottoScheduleAndLockedPicks() {
+            let changed = false;
+
+            Object.keys(STATE.autoPicks).forEach(k => {
+                if (!k.startsWith('LOTTO|')) return;
+                const [, dStr] = k.split('|');
+                const d = new Date(`${dStr}T12:00:00`);
+                const isAllowedDay = !Number.isNaN(d.getTime()) && LOTTO_ALLOWED_WEEKDAYS.has(d.getDay());
+                if (!isAllowedDay) {
+                    delete STATE.autoPicks[k];
+                    changed = true;
+                }
+            });
+
+            Object.entries(LOCKED_AUTO_PICKS).forEach(([k, lockedObj]) => {
+                const current = STATE.autoPicks[k];
+                if (!current || current.recordedAt !== 'locked-user-screenshot') {
+                    STATE.autoPicks[k] = {
+                        ...lockedObj,
+                        rows: lockedObj.rows.map(r => ({ ...r, numbers: [...r.numbers] })),
+                        reserveRows: current && Array.isArray(current.reserveRows) ? current.reserveRows : []
+                    };
+                    changed = true;
+                }
+            });
+
+            if (changed) saveAutoPicksToStorage();
+        }
 
         function getActiveAutoWindows() {
             return STATE.gameType === 'LOTTO' ? LOTTO_AUTO_WINDOWS : AUTO_WINDOWS;
@@ -2482,6 +2531,8 @@
         }
 
         function captureUpcomingAutoPicks(forceOverwrite = false) {
+            enforceLottoScheduleAndLockedPicks();
+
             const cfg = GAME_CONFIG[STATE.gameType];
             const publishedAll = STATE.draws
                 .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6)
@@ -2495,14 +2546,13 @@
             });
             const baseForNext = sessionFilteredAll.length ? sessionFilteredAll : publishedAll;
 
-            // Spójna sygnatura z pełnej bazy (ta sama w captureUpcomingAutoPicks i getOrComputeDrawData)
             const currentLatestSig = computeLatestPublishedSignature(publishedAll);
             const target = computeNextUpcomingDraw(baseForNext, STATE.sessionFilter);
             const key = makeDrawKey(STATE.gameType, target.date, target.time);
             const targetStamp = `${target.date} ${target.time}`;
 
-            // Usuń przestarzałe wpisy oczekujące, które są już po nowym celu lub zostały opublikowane
             Object.keys(STATE.autoPicks).forEach(k => {
+                if (LOCKED_AUTO_PICKS[k]) return;
                 if (!k.startsWith(`${STATE.gameType}|`)) return;
                 const [, dStr, tStr] = k.split('|');
                 const isPublished = publishedAll.some(d => d.date === dStr && d.time === tStr);
@@ -2510,6 +2560,8 @@
                     delete STATE.autoPicks[k];
                 }
             });
+
+            if (LOCKED_AUTO_PICKS[key]) return;
 
             const existing = STATE.autoPicks[key];
             const isUpToDate = existing
@@ -2546,10 +2598,18 @@
         }
 
         function getOrComputeDrawData(key, dateStr, timeStr, publishedAll, hasResult, cfg) {
+            if (LOCKED_AUTO_PICKS[key]) {
+                const locked = LOCKED_AUTO_PICKS[key];
+                const existing = STATE.autoPicks[key];
+                return {
+                    rows: locked.rows,
+                    reserveRows: existing && Array.isArray(existing.reserveRows) ? existing.reserveRows : []
+                };
+            }
+
             const stored = STATE.autoPicks[key];
             const currentLatestSig = computeLatestPublishedSignature(publishedAll);
 
-            // Oczekujące losowanie: jeśli baza ma nowszy wynik, przelicz i podmień na nowe liczby z zakładek
             if (!hasResult) {
                 if (stored
                     && Array.isArray(stored.rows) && stored.rows.length > 0
@@ -2574,7 +2634,6 @@
                 }
             }
 
-            // Wynik jest już w bazie: zachowaj zapisane typy (jeśli były zapisane przed wynikiem)
             if (hasResult) {
                 if (stored
                     && Array.isArray(stored.rows) && stored.rows.length > 0
@@ -2740,6 +2799,7 @@
                 if (k.startsWith(prefix)) delete STATE.userPicks[k];
             });
             Object.keys(STATE.autoPicks).forEach(k => {
+                if (LOCKED_AUTO_PICKS[k]) return;
                 if (k.startsWith(prefix)) delete STATE.autoPicks[k];
             });
             saveUserPicksToStorage();
@@ -2747,10 +2807,12 @@
             const input = document.getElementById('userSixNumbersInput');
             if (input) input.value = '';
             recalculateAllSections();
-            showToast('Wyczyszczono wszystkie Twoje zapisane typy.', 'info');
+            showToast('Wyczyszczono Twoje zapisane typy.', 'info');
         }
 
         function renderHitsVerificationTab() {
+            enforceLottoScheduleAndLockedPicks();
+
             const cfg = GAME_CONFIG[STATE.gameType];
             const isLotto = STATE.gameType === 'LOTTO';
             const activeWindows = getActiveAutoWindows();
@@ -3390,6 +3452,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             document.body.dataset.game = STATE.gameType;
+            enforceLottoScheduleAndLockedPicks();
             initMatrixRain();
             populateChamberBalls('mainDrumBalls', []);
             populateChamberBalls('drum180Balls', []);
