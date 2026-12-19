@@ -1226,7 +1226,25 @@
         function computeLatestPublishedSignature(publishedDraws) {
             if (!Array.isArray(publishedDraws) || !publishedDraws.length) return 'none';
             const top = publishedDraws[0];
-            return `${publishedDraws.length}:${top.date}_${top.time}_${(top.numbers || []).map(Number).join(',')}`;
+            const second = publishedDraws[1];
+            const tail = publishedDraws[publishedDraws.length - 1];
+            const topSig = `${top.date}_${top.time}_${(top.numbers || []).map(Number).join(',')}`;
+            const secondSig = second ? `${second.date}_${second.time}_${(second.numbers || []).map(Number).join(',')}` : '';
+            const tailSig = tail ? `${tail.date}_${tail.time}` : '';
+            return `${publishedDraws.length}:${topSig}|${secondSig}|${tailSig}`;
+        }
+
+        function invalidateAutoPicksForCurrentGame() {
+            const prefix = `${STATE.gameType}|`;
+            let changed = false;
+            Object.keys(STATE.autoPicks).forEach(k => {
+                if (LOCKED_AUTO_PICKS[k]) return;
+                if (k.startsWith(prefix)) {
+                    delete STATE.autoPicks[k];
+                    changed = true;
+                }
+            });
+            if (changed) saveAutoPicksToStorage();
         }
 
         function loadUserPicksFromStorage() {
@@ -2592,6 +2610,7 @@
 
         function refreshUpcomingAutoPicksNow() {
             STATE.calcCache.clear();
+            invalidateAutoPicksForCurrentGame();
             captureUpcomingAutoPicks(true);
             renderHitsVerificationTab();
             showToast('Przeliczono najbliższe losowanie na podstawie aktualnej bazy.', 'success');
@@ -2635,14 +2654,16 @@
             }
 
             if (hasResult) {
+                const targetStamp = `${dateStr} ${timeStr}`;
+                const priorDraws = publishedAll.filter(d => `${d.date} ${d.time}` < targetStamp);
+                const priorSig = computeLatestPublishedSignature(priorDraws);
                 if (stored
                     && Array.isArray(stored.rows) && stored.rows.length > 0
                     && Array.isArray(stored.reserveRows) && stored.reserveRows.length > 0
-                    && stored.recordedAt !== 'historical-backtest-stale') {
+                    && stored.recordedAt !== 'historical-backtest-stale'
+                    && (stored.recordedAt !== 'historical-backtest' || stored.latestPublishedSig === priorSig)) {
                     return { rows: stored.rows, reserveRows: stored.reserveRows };
                 }
-                const targetStamp = `${dateStr} ${timeStr}`;
-                const priorDraws = publishedAll.filter(d => `${d.date} ${d.time}` < targetStamp);
                 if (priorDraws.length >= 6) {
                     const built = buildAllWindowsForHistory(priorDraws, STATE.gameType === 'LOTTO' ? '22:00' : 'ALL', cfg);
                     if (built.rows.length) {
@@ -2651,7 +2672,7 @@
                             date: dateStr,
                             time: timeStr,
                             sessionFilter: STATE.gameType === 'LOTTO' ? '22:00' : 'ALL',
-                            latestPublishedSig: computeLatestPublishedSignature(priorDraws),
+                            latestPublishedSig: priorSig,
                             recordedAt: 'historical-backtest',
                             rows: built.rows,
                             reserveRows: built.reserveRows
@@ -2798,12 +2819,8 @@
             Object.keys(STATE.userPicks).forEach(k => {
                 if (k.startsWith(prefix)) delete STATE.userPicks[k];
             });
-            Object.keys(STATE.autoPicks).forEach(k => {
-                if (LOCKED_AUTO_PICKS[k]) return;
-                if (k.startsWith(prefix)) delete STATE.autoPicks[k];
-            });
+            invalidateAutoPicksForCurrentGame();
             saveUserPicksToStorage();
-            saveAutoPicksToStorage();
             const input = document.getElementById('userSixNumbersInput');
             if (input) input.value = '';
             recalculateAllSections();
@@ -3241,6 +3258,7 @@
                     const normalized = normalizeRawDrawArray(parsed, GAME_CONFIG[STATE.gameType].maxNum);
                     if (!normalized.length) return showToast('Niepoprawny format JSON lub brak liczb.', 'error');
                     STATE.calcCache.clear();
+                    invalidateAutoPicksForCurrentGame();
                     STATE.draws = normalized;
                     STATE.dataSourceLabel = `Plik: ${file.name}`;
                     captureUpcomingAutoPicks(true);
@@ -3265,6 +3283,7 @@
             if (nums.length < 6) return showToast(`Podaj co najmniej 6 liczb (1–${cfg.maxNum}).`, 'error');
 
             STATE.calcCache.clear();
+            invalidateAutoPicksForCurrentGame();
             const rest = STATE.draws.filter(d => !(d.date === dateVal && d.time === timeVal));
             rest.unshift({ id: `${dateVal}-${timeVal}-${Date.now()}`, date: dateVal, time: timeVal, status: 'published', numbers: nums.slice(0, cfg.drawSize) });
             STATE.draws = rest.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
@@ -3419,12 +3438,16 @@
                     if (normalized.length) {
                         const prevSig = computeLatestPublishedSignature(STATE.draws);
                         const nextSig = computeLatestPublishedSignature(normalized);
+                        const dbChanged = prevSig !== nextSig;
                         STATE.calcCache.clear();
                         STATE.draws = normalized;
                         STATE.dataSourceLabel = c.label;
                         const now = new Date();
                         document.getElementById('lastSyncBadge').innerHTML = `<i class="fa-solid fa-signal"></i><span>${now.toTimeString().slice(0, 8)}</span>`;
-                        if (manualClick || prevSig !== nextSig) {
+                        if (dbChanged) {
+                            invalidateAutoPicksForCurrentGame();
+                        }
+                        if (manualClick || dbChanged) {
                             captureUpcomingAutoPicks(true);
                         }
                         recalculateAllSections();
