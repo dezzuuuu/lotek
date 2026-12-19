@@ -778,7 +778,7 @@
                             <i class="fa-solid fa-crosshairs text-phosphorBright shrink-0"></i>
                             <span>TRAFIENIA // SPRAWDŹ SWOJE 6 LICZB I MODELE AI</span>
                         </h2>
-                        <p class="text-xs sm:text-sm text-matrixMuted mt-1">
+                        <p id="hitsDescriptionText" class="text-xs sm:text-sm text-matrixMuted mt-1">
                             Program automatycznie pobiera zestawy ze Studia i Rady Modeli II dla <strong class="text-phosphorBright">Całej bazy</strong>, <strong class="text-teal-300">180 dni</strong> oraz <strong class="text-amberAlert">90 dni</strong>. Możesz też wpisać własne 6 liczb.
                         </p>
                     </div>
@@ -836,7 +836,7 @@
                 <div class="matrix-panel rounded-2xl p-3.5 sm:p-4 min-w-0">
                     <div class="text-[11px] sm:text-xs font-mono text-matrixMuted mb-1 truncate">Najlepszy wynik</div>
                     <div id="hitsBestDrawScore" class="text-xl sm:text-2xl font-display font-bold text-amberAlert">0 / 6</div>
-                    <div id="hitsBestDrawDate" class="text-[10px] sm:text-[11px] font-mono text-matrixMuted mt-1 truncate">--</div>
+                    <div id="hitsBestDrawDate" class="text--[10px] sm:text-[11px] font-mono text-matrixMuted mt-1 truncate">--</div>
                 </div>
             </div>
 
@@ -849,7 +849,7 @@
                         </h3>
                         <p class="text-[11px] sm:text-xs font-mono text-matrixMuted">Widoczne pierwsze losowania na start — resztę przewijasz suwakiem wewnątrz okna. Podświetlone = trafione.</p>
                     </div>
-                    <div class="flex gap-1.5 text-xs font-mono shrink-0">
+                    <div id="hitsSessionFilterBar" class="flex gap-1.5 text-xs font-mono shrink-0">
                         <button onclick="setHitsSessionFilter('ALL')" id="hitsFilter-ALL" class="flex-1 sm:flex-initial px-3 py-1.5 sm:py-1 rounded-lg bg-phosphor text-voidBg font-bold">Wszystkie</button>
                         <button onclick="setHitsSessionFilter('14:00')" id="hitsFilter-14:00" class="flex-1 sm:flex-initial px-3 py-1.5 sm:py-1 rounded-lg bg-voidBg text-matrixMuted border border-matrixLine font-semibold">14:00</button>
                         <button onclick="setHitsSessionFilter('22:00')" id="hitsFilter-22:00" class="flex-1 sm:flex-initial px-3 py-1.5 sm:py-1 rounded-lg bg-voidBg text-matrixMuted border border-matrixLine font-semibold">22:00</button>
@@ -864,7 +864,7 @@
                     <div class="min-w-0">
                         <h3 class="font-display text-base sm:text-lg font-bold text-matrixText flex items-start sm:items-center gap-2 tracking-wide">
                             <i class="fa-solid fa-layer-group text-teal-300 shrink-0 mt-0.5 sm:mt-0"></i>
-                            <span>LICZBY POZA ZŁOTĄ SZÓSTKĄ (#7–#12) // CAŁA BAZA, 180 DNI, 90 DNI</span>
+                            <span id="hitsReserveHeading">LICZBY POZA ZŁOTĄ SZÓSTKĄ (#7–#12) // CAŁA BAZA, 180 DNI, 90 DNI</span>
                         </h3>
                         <p class="text-[11px] sm:text-xs font-mono text-matrixMuted mt-0.5">Kolejne 6 liczb spoza Złotej 6 (#7–#12) • Przewijaj suwakiem wewnątrz okna • Podświetlone = trafione.</p>
                     </div>
@@ -1012,6 +1012,21 @@
             { code: '180', label: '180 dni', badgeClass: 'text-teal-300 bg-cyberTeal/15 border-cyberTeal/35' },
             { code: '90', label: '90 dni', badgeClass: 'text-amberAlert bg-amber-500/15 border-amber-400/35' }
         ];
+        const LOTTO_ALLOWED_WEEKDAYS = new Set([2, 4, 5]); // wtorek, czwartek, piątek
+        const LOTTO_AUTO_WINDOWS = [
+            { code: '180', label: '180 dni', badgeClass: 'text-teal-300 bg-cyberTeal/15 border-cyberTeal/35' }
+        ];
+
+        function getActiveAutoWindows() {
+            return STATE.gameType === 'LOTTO' ? LOTTO_AUTO_WINDOWS : AUTO_WINDOWS;
+        }
+
+        function isLottoAllowedDraw(dateStr, timeStr) {
+            if (STATE.gameType !== 'LOTTO') return true;
+            if (timeStr !== '22:00') return false;
+            const d = new Date(`${dateStr}T12:00:00`);
+            return !Number.isNaN(d.getTime()) && LOTTO_ALLOWED_WEEKDAYS.has(d.getDay());
+        }
 
         const DEFAULT_MAP_DRAWS = [
             { drawNo: 17188, date: '2026-12-05', time: '14:00', numbers: [1, 5, 7, 8, 10, 23, 41, 45, 46, 49, 55, 60, 61, 63, 74, 75, 76, 78, 79, 80] },
@@ -1813,16 +1828,15 @@
 
         function computeNextUpcomingDraw(periodDraws, sessionFilter = 'ALL') {
             if (STATE.gameType === 'LOTTO') {
-                const allowedDays = new Set([2, 4, 6]);
                 const baseDateStr = periodDraws.length ? periodDraws[0].date : new Date().toISOString().split('T')[0];
                 const d = new Date(baseDateStr + 'T12:00:00');
                 for (let i = 1; i <= 7; i++) {
                     d.setDate(d.getDate() + 1);
-                    if (allowedDays.has(d.getDay())) {
+                    if (LOTTO_ALLOWED_WEEKDAYS.has(d.getDay())) {
                         return { date: d.toISOString().split('T')[0], time: '22:00' };
                     }
                 }
-                return { date: addDaysToIsoDate(baseDateStr, 2), time: '22:00' };
+                return { date: addDaysToIsoDate(baseDateStr, 1), time: '22:00' };
             }
 
             if (!periodDraws.length) {
@@ -1844,7 +1858,10 @@
         }
 
         function filterDrawsByScope(publishedDraws, scopeMode, sessionFilter) {
-            const bySession = publishedDraws.filter(d => sessionFilter === 'ALL' || d.time === sessionFilter);
+            const bySession = publishedDraws.filter(d => {
+                if (STATE.gameType === 'LOTTO') return isLottoAllowedDraw(d.date, d.time);
+                return sessionFilter === 'ALL' || d.time === sessionFilter;
+            });
             if (!bySession.length) return [];
             if (scopeMode === 'ALL_TIME') return bySession;
 
@@ -2327,7 +2344,7 @@
             const cfg = GAME_CONFIG[STATE.gameType];
             if (!periodDraws.length) return;
 
-            const scopeText = getScopeLabel(STATE.scopeMode);
+            const scopeText = STATE.gameType === 'LOTTO' ? 'Ostatnie 180 dni (Wt/Czw/Pt 22:00)' : getScopeLabel(STATE.scopeMode);
             const nextDraw = computeNextUpcomingDraw(periodDraws, STATE.sessionFilter);
             document.getElementById('m180PeriodTag').textContent = `Okres: ${scopeText} • Bayes + Extra Trees + k-NN + Kształt`;
             document.getElementById('m180ChartSubtitle').textContent = `Łączna punktacja Bordy 4 modeli • ${scopeText}`;
@@ -2451,7 +2468,7 @@
         function buildAllWindowsForHistory(publishedSource, sessionFilterMode, cfg) {
             const allRows = [];
             const allReserveRows = [];
-            AUTO_WINDOWS.forEach(win => {
+            getActiveAutoWindows().forEach(win => {
                 const res = buildRowsForWindow(publishedSource, win.code, win.label, sessionFilterMode, cfg);
                 if (res && Array.isArray(res.rows)) allRows.push(...res.rows);
                 if (res && Array.isArray(res.reserveRows)) allReserveRows.push(...res.reserveRows);
@@ -2462,11 +2479,14 @@
         function captureUpcomingAutoPicks(forceOverwrite = false) {
             const cfg = GAME_CONFIG[STATE.gameType];
             const publishedAll = STATE.draws
-                .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6)
+                .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6 && isLottoAllowedDraw(d.date, d.time))
                 .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
 
             if (!publishedAll.length) return;
-            const sessionFilteredAll = publishedAll.filter(d => STATE.sessionFilter === 'ALL' || d.time === STATE.sessionFilter);
+            const sessionFilteredAll = publishedAll.filter(d => {
+                if (STATE.gameType === 'LOTTO') return isLottoAllowedDraw(d.date, d.time);
+                return STATE.sessionFilter === 'ALL' || d.time === STATE.sessionFilter;
+            });
             if (!sessionFilteredAll.length) return;
 
             const currentLatestSig = computeLatestPublishedSignature(sessionFilteredAll);
@@ -2717,24 +2737,53 @@
 
         function renderHitsVerificationTab() {
             const cfg = GAME_CONFIG[STATE.gameType];
+            const isLotto = STATE.gameType === 'LOTTO';
+            const activeWindows = getActiveAutoWindows();
+
             const rangeHintEl = document.getElementById('userNumRangeHint');
             if (rangeHintEl) rangeHintEl.textContent = `1–${cfg.maxNum}`;
 
+            const descEl = document.getElementById('hitsDescriptionText');
+            if (descEl) {
+                descEl.innerHTML = isLotto
+                    ? 'Dla Lotto weryfikacja obejmuje wyłącznie okno <strong class="text-teal-300">180 dni</strong> oraz losowania <strong class="text-phosphorBright">wtorek / czwartek / piątek o 22:00</strong>. Możesz też wpisać własne 6 liczb.'
+                    : 'Program automatycznie pobiera zestawy ze Studia i Rady Modeli II dla <strong class="text-phosphorBright">Całej bazy</strong>, <strong class="text-teal-300">180 dni</strong> oraz <strong class="text-amberAlert">90 dni</strong>. Możesz też wpisać własne 6 liczb.';
+            }
+
+            const reserveHeadingEl = document.getElementById('hitsReserveHeading');
+            if (reserveHeadingEl) {
+                reserveHeadingEl.textContent = isLotto
+                    ? 'LICZBY POZA ZŁOTĄ SZÓSTKĄ (#7–#12) // 180 DNI (WT/CZW/PT 22:00)'
+                    : 'LICZBY POZA ZŁOTĄ SZÓSTKĄ (#7–#12) // CAŁA BAZA, 180 DNI, 90 DNI';
+            }
+
+            const filterBar = document.getElementById('hitsSessionFilterBar');
+            if (filterBar) {
+                filterBar.classList.toggle('hidden', isLotto);
+            }
+
             const publishedAll = STATE.draws
-                .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6)
+                .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6 && isLottoAllowedDraw(d.date, d.time))
                 .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
 
             const publishedMap = new Map();
             publishedAll.forEach(d => publishedMap.set(makeDrawKey(STATE.gameType, d.date, d.time), d));
 
-            const sessionScoped = publishedAll.filter(d => STATE.hitsSessionFilter === 'ALL' || d.time === STATE.hitsSessionFilter);
+            const sessionScoped = publishedAll.filter(d => {
+                if (isLotto) return isLottoAllowedDraw(d.date, d.time);
+                return STATE.hitsSessionFilter === 'ALL' || d.time === STATE.hitsSessionFilter;
+            });
             populateDrawSelector(sessionScoped);
 
             const allKeysSet = new Set();
             Object.keys(STATE.autoPicks).forEach(k => {
                 if (k.startsWith(`${STATE.gameType}|`)) {
-                    const parts = k.split('|');
-                    if (STATE.hitsSessionFilter === 'ALL' || STATE.hitsSessionFilter === parts[2]) allKeysSet.add(k);
+                    const [, dStr, tStr] = k.split('|');
+                    if (isLotto) {
+                        if (isLottoAllowedDraw(dStr, tStr)) allKeysSet.add(k);
+                    } else if (STATE.hitsSessionFilter === 'ALL' || STATE.hitsSessionFilter === tStr) {
+                        allKeysSet.add(k);
+                    }
                 }
             });
             sessionScoped.slice(0, 20).forEach(d => allKeysSet.add(makeDrawKey(STATE.gameType, d.date, d.time)));
@@ -2771,8 +2820,8 @@
                 const actualSet = hasResult ? new Set(pubDraw.numbers.map(Number)) : null;
 
                 const drawData = getOrComputeDrawData(key, dateStr, timeStr, publishedAll, hasResult, cfg);
-                const drawRows = drawData.rows;
-                const reserveRows = drawData.reserveRows;
+                const drawRows = drawData.rows.filter(r => activeWindows.some(w => w.code === r.windowCode));
+                const reserveRows = drawData.reserveRows.filter(r => activeWindows.some(w => w.code === r.windowCode));
                 const manualPick = STATE.userPicks[key];
                 const hasManual = Array.isArray(manualPick) && manualPick.length === 6;
                 const isSelected = key === STATE.selectedDrawKey;
@@ -2818,7 +2867,7 @@
 
                 let bodyHtml = '';
                 if (drawRows.length > 0) {
-                    bodyHtml += AUTO_WINDOWS.map(win => {
+                    bodyHtml += activeWindows.map(win => {
                         const winRows = drawRows.filter(r => r.windowCode === win.code);
                         if (!winRows.length) return '';
 
@@ -2894,7 +2943,7 @@
                            </div>`
                         : `<div class="text-[11px] font-mono text-amberAlert">Brak jeszcze wyniku w Bazie Losowań dla ${dateStr} (${timeStr}).</div>`;
 
-                    const reserveBodyHtml = AUTO_WINDOWS.map(win => {
+                    const reserveBodyHtml = activeWindows.map(win => {
                         const winResRows = reserveRows.filter(r => r.windowCode === win.code);
                         if (!winResRows.length) return '';
 
@@ -2966,7 +3015,7 @@
                 .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
 
             document.getElementById('navDrawsBadge').textContent = publishedDraws.length.toLocaleString('pl-PL');
-            const scopeText = isLotto ? 'Ostatnie 180 dni (Wt/Czw/Sob)' : getScopeLabel(STATE.scopeMode);
+            const scopeText = isLotto ? 'Ostatnie 180 dni (Wt/Czw/Pt 22:00)' : getScopeLabel(STATE.scopeMode);
             document.getElementById('periodBadge').innerHTML = `<i class="fa-regular fa-calendar"></i><span>${scopeText}</span>`;
             document.getElementById('dashboardPeriodTag').textContent = `Konsensus Rady Modeli • ${scopeText}`;
             document.getElementById('bordaChartSubtitle').textContent = `Wynik konsensusu • ${scopeText}`;
@@ -3276,7 +3325,7 @@
             const nonce = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
             const candidates = isLotto
                 ? [
-                    { url: `./wyniki_duzy_lotek_180dni.json?v=${nonce}`, label: 'Multipasko Duży Lotek 180 dni (Wt/Czw/Sob)' }
+                    { url: `./wyniki_duzy_lotek_180dni.json?v=${nonce}`, label: 'Multipasko Duży Lotek 180 dni (Wt/Czw/Pt 22:00)' }
                 ]
                 : [
                     { url: `./wyniki_lotto_pelna_baza.json?v=${nonce}`, label: 'Pełne Archiwum Multipasko (wyniki_lotto_pelna_baza.json)' },
