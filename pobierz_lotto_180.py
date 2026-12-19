@@ -8,224 +8,180 @@ from html.parser import HTMLParser
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-URLS = [
+BASE_URLS = [
     "https://www.multipasko.pl/wyniki-lotto/duzy-lotek/",
     "https://www.multipasko.pl/wyniki-lotto/",
 ]
 OUTPUT_FILE = "wyniki_duzy_lotek_180dni.json"
 ALLOWED_WEEKDAYS = {1, 3, 5}  # 1=wtorek, 3=czwartek, 5=sobota
-
 DATE_RE = re.compile(r"\b(\d{2}[.\-/]\d{2}[.\-/]\d{4})\b")
-DRAW_NO_RE = re.compile(r"\b(\d{4,6})\b")
-GOLD_HINT_RE = re.compile(r"(gold|yellow|ball|kula|kulka|num|wynik|circle|lotto)", re.I)
 
 
-class LottoTableParser(HTMLParser):
-    """Parsuje wiersze <tr> i zbiera liczby wyłącznie ze złotych kółek w danym wierszu."""
-
+class RowParser(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.rows = []
+        self.trs = []
         self._in_tr = False
-        self._tr_text = []
-        self._gold_stack = []  # stos głębokości tagów traktowanych jako "złote kółko"
-        self._gold_buffers = []
-        self._row_gold_numbers = []
-
-    def _is_gold_element(self, tag, attrs):
-        attr_map = {k.lower(): (v or "") for k, v in attrs}
-        combined = " ".join([
-            tag.lower(),
-            attr_map.get("class", ""),
-            attr_map.get("style", ""),
-            attr_map.get("data-color", ""),
-            attr_map.get("alt", ""),
-        ])
-        if re.search(r"(gold|yellow|amber|faf082|ffd700|facc15|fde047|zolte|zlote)", combined, re.I):
-            return True
-        if tag.lower() in ("span", "div", "li", "td") and GOLD_HINT_RE.search(attr_map.get("class", "")):
-            return True
-        return False
+        self._buf = []
+        self._gold_buf = []
+        self._in_gold = False
+        self._gold_depth = 0
+        self._row_gold = []
 
     def handle_starttag(self, tag, attrs):
-        if tag.lower() == "tr":
+        t = tag.lower()
+        if t == "tr":
             self._in_tr = True
-            self._tr_text = []
-            self._gold_stack = []
-            self._gold_buffers = []
-            self._row_gold_numbers = []
+            self._buf = []
+            self._row_gold = []
+            self._in_gold = False
+            self._gold_depth = 0
             return
-
         if not self._in_tr:
             return
-
-        if self._gold_stack or self._is_gold_element(tag, attrs):
-            self._gold_stack.append(tag.lower())
-            self._gold_buffers.append([])
+        attrs_str = " ".join(f"{k}={v or ''}" for k, v in attrs).lower()
+        is_gold = any(k in attrs_str for k in ("gold", "yellow", "amber", "faf082", "ffd700", "facc15", "ball", "kula"))
+        if self._in_gold:
+            self._gold_depth += 1
+        elif is_gold and t in ("span", "div", "li", "td", "b", "strong"):
+            self._in_gold = True
+            self._gold_depth = 1
+            self._gold_buf = []
 
     def handle_endtag(self, tag):
         if not self._in_tr:
             return
-
         t = tag.lower()
-        if self._gold_stack:
-            self._gold_stack.pop()
-            buf = "".join(self._gold_buffers.pop()).strip()
-            if not self._gold_stack:
-                m = re.fullmatch(r"0?([1-9]|[1-4][0-9])", buf)
-                if m:
-                    val = int(m.group(1))
-                    if val not in self._row_gold_numbers:
-                        self._row_gold_numbers.append(val)
-
+        if self._in_gold:
+            self._gold_depth -= 1
+            if self._gold_depth <= 0:
+                txt = "".join(self._gold_buf).strip()
+                if re.fullmatch(r"0?([1-9]|[1-4][0-9])", txt):
+                    self._row_gold.append(int(txt))
+                self._in_gold = False
+                self._gold_buf = []
         if t == "tr":
             self._in_tr = False
-            row_text = " ".join(self._tr_text)
-            date_match = DATE_RE.search(row_text)
-            if date_match and len(self._row_gold_numbers) >= 6:
-                nums = self._row_gold_numbers[:6]
-                draw_no = None
-                for cand in DRAW_NO_RE.findall(row_text):
-                    if cand not in date_match.group(1):
-                        draw_no = int(cand)
-                        break
-                self.rows.append({
-                    "draw_no": draw_no,
-                    "date_raw": date_match.group(1),
-                    "numbers": nums,
-                })
+            raw_text = " ".join(self._buf)
+            if DATE_RE.search(raw_text):
+                self.trs.append((raw_text, list(self._row_gold)))
 
     def handle_data(self, data):
         if not self._in_tr:
             return
-        text = data.strip()
-        if not text:
+        s = data.strip()
+        if not s:
             return
-        self._tr_text.append(text)
-        if self._gold_buffers:
-            self._gold_buffers[-1].append(text)
+        self._buf.append(s)
+        if self._in_gold:
+            self._gold_buf.append(s)
 
 
-def fetch_html_with_retry(url: str, retries: int = 4) -> str:
+def fetch_html(url: str, retries: int = 3) -> str:
     headers = {
-        "User-Agent": (
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-            "AppleWebKit/537.36 (KHTML, like Gecko) "
-            "Chrome/131.0.0.0 Safari/537.36"
-        ),
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Accept-Language": "pl-PL,pl;q=0.9,en-US;q=0.8,en;q=0.7",
+        "Accept-Language": "pl-PL,pl;q=0.9",
         "Referer": "https://www.multipasko.pl/",
-        "Connection": "keep-alive",
     }
-
     for attempt in range(1, retries + 1):
-        req = Request(url, headers=headers)
         try:
-            with urlopen(req, timeout=25) as resp:
+            with urlopen(Request(url, headers=headers), timeout=25) as resp:
                 return resp.read().decode("utf-8", errors="ignore")
-        except HTTPError as err:
-            if err.code in (429, 500, 502, 503, 504) and attempt < retries:
-                sleep_s = (2 ** attempt) * 3 + random.uniform(1.0, 4.0)
-                print(f"HTTP {err.code} dla {url} (próba {attempt}/{retries}) — czekam {sleep_s:.1f}s...")
-                time.sleep(sleep_s)
+        except HTTPError as e:
+            if e.code in (429, 500, 502, 503, 504) and attempt < retries:
+                time.sleep((2 ** attempt) * 2 + random.uniform(0.5, 2.0))
                 continue
-            raise
+            return ""
         except URLError:
             if attempt < retries:
-                sleep_s = (2 ** attempt) * 2 + random.uniform(0.5, 2.5)
-                print(f"Błąd sieci dla {url} (próba {attempt}/{retries}) — czekam {sleep_s:.1f}s...")
-                time.sleep(sleep_s)
+                time.sleep(2)
                 continue
-            raise
+            return ""
     return ""
 
 
-def parse_draws_from_gold_balls(html: str):
-    parser = LottoTableParser()
+def parse_page(html: str):
+    parser = RowParser()
     parser.feed(html)
-
     cutoff = (datetime.now() - timedelta(days=180)).date()
-    by_date = {}
+    found = []
 
-    for row in parser.rows:
-        d_norm = row["date_raw"].replace("/", ".").replace("-", ".")
+    for raw_text, gold_nums in parser.trs:
+        m = DATE_RE.search(raw_text)
+        if not m:
+            continue
+        d_norm = m.group(1).replace("/", ".").replace("-", ".")
         try:
             dt = datetime.strptime(d_norm, "%d.%m.%Y").date()
         except ValueError:
             continue
-
         if dt < cutoff or dt.weekday() not in ALLOWED_WEEKDAYS:
             continue
 
-        nums = row["numbers"]
-        if len(nums) != 6 or len(set(nums)) != 6:
-            continue
+        nums = gold_nums[:6] if len(gold_nums) >= 6 else []
+        if len(nums) < 6:
+            # Fallback: weź pierwsze 6 liczb 1..49 po dacie (bez roku)
+            tail = raw_text[m.end():]
+            cand = []
+            for tok in re.findall(r"\b\d{1,2}\b", tail):
+                v = int(tok)
+                if 1 <= v <= 49 and v not in cand:
+                    cand.append(v)
+                if len(cand) == 6:
+                    break
+            nums = cand
 
-        iso = dt.isoformat()
-        by_date[iso] = {
-            "id": f"{iso}-22:00-{row['draw_no'] or 'lotto'}",
-            "drawNo": row["draw_no"],
-            "date": iso,
-            "time": "22:00",
-            "status": "published",
-            "numbers": sorted(nums),
-        }
+        if len(nums) == 6:
+            found.append({
+                "date": dt.isoformat(),
+                "time": "22:00",
+                "status": "published",
+                "numbers": sorted(nums),
+            })
 
-    return sorted(by_date.values(), key=lambda x: x["date"], reverse=True)
-
-
-def load_existing_draws():
-    if not os.path.exists(OUTPUT_FILE):
-        return []
-    try:
-        with open(OUTPUT_FILE, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        return data if isinstance(data, list) else []
-    except Exception:
-        return []
+    return found, parser.trs[:2]
 
 
 def main():
-    html = ""
-    last_err = None
-
-    for url in URLS:
-        try:
-            html = fetch_html_with_retry(url)
-            if html:
-                break
-        except HTTPError as err:
-            last_err = err
-            print(f"Nie udało się pobrać {url}: HTTP {err.code}")
-
-    if not html:
-        if os.path.exists(OUTPUT_FILE):
-            print("Brak odpowiedzi z serwera — zachowano istniejący plik JSON.")
-            return
-        if last_err is not None:
-            raise last_err
-        raise RuntimeError("Nie udało się pobrać HTML z żadnego źródła.")
-
-    fresh_draws = parse_draws_from_gold_balls(html)
-    if not fresh_draws:
-        print("Parser nie znalazł złotych kółek w HTML (sprawdź klasy CSS na stronie) — zachowano istniejący plik.")
-        return
-
-    # Scal z istniejącym plikiem po dacie, żeby nie gubić starszych losowań z 180 dni,
-    # jeśli strona zwraca tylko np. ostatnie kilkanaście/kilkadziesiąt wierszy.
-    cutoff = (datetime.now() - timedelta(days=180)).date().isoformat()
     merged = {}
-    for item in load_existing_draws():
-        if isinstance(item, dict) and item.get("date") and item["date"] >= cutoff:
-            merged[item["date"]] = item
-    for item in fresh_draws:
-        merged[item["date"]] = item
+    if os.path.exists(OUTPUT_FILE):
+        try:
+            with open(OUTPUT_FILE, "r", encoding="utf-8") as f:
+                for row in json.load(f):
+                    if isinstance(row, dict) and row.get("date"):
+                        merged[row["date"]] = row
+        except Exception:
+            pass
+
+    cutoff = (datetime.now() - timedelta(days=180)).date().isoformat()
+    merged = {k: v for k, v in merged.items() if k >= cutoff}
+
+    total_parsed = 0
+    for base in BASE_URLS:
+        for page in (1, 2, 3, 4, 5):
+            url = base if page == 1 else f"{base}?page={page}"
+            html = fetch_html(url)
+            if not html:
+                break
+            draws, sample_trs = parse_page(html)
+            if page == 1 and sample_trs:
+                print(f"DEBUG {base} sample TR:", sample_trs[0][0][:180], "| gold:", sample_trs[0][1])
+            if not draws:
+                break
+            before = len(merged)
+            for d in draws:
+                merged[d["date"]] = d
+                total_parsed += 1
+            if len(merged) == before and page > 1:
+                break
+        if total_parsed > 0:
+            break
 
     result = sorted(merged.values(), key=lambda x: x["date"], reverse=True)
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
-    print(f"Zapisano {len(result)} losowań Lotto (nowych/zaktualizowanych: {len(fresh_draws)}) do {OUTPUT_FILE}.")
+    print(f"Zapisano {len(result)} losowań do {OUTPUT_FILE}.")
 
 
 if __name__ == "__main__":
