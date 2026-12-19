@@ -1005,7 +1005,7 @@
         }
 
         const USER_PICKS_STORAGE_KEY = 'lottoai_user_picks_v1';
-        const AUTO_PICKS_STORAGE_KEY = 'lottoai_auto_picks_v5';
+        const AUTO_PICKS_STORAGE_KEY = 'lottoai_auto_picks_v6';
         const MAP_DATA_STORAGE_KEY = 'lottoai_multipasko_map_v1';
         const AUTO_WINDOWS = [
             { code: 'ALL_TIME', label: 'Cała baza', badgeClass: 'text-phosphorBright bg-phosphor/15 border-phosphor/35' },
@@ -1017,25 +1017,16 @@
             { code: '180', label: '180 dni', badgeClass: 'text-teal-300 bg-cyberTeal/15 border-cyberTeal/35' }
         ];
 
-        const LOCKED_AUTO_PICKS = {
-            'LOTTO|2026-12-19|22:00': {
-                gameType: 'LOTTO',
-                date: '2026-12-19',
-                time: '22:00',
-                sessionFilter: '22:00',
-                latestPublishedSig: 'locked-2026-12-19',
-                recordedAt: 'locked-user-screenshot',
-                rows: [
-                    { id: '180__studio_zlota6', windowCode: '180', windowLabel: '180 dni', tabName: 'Studio & Maszyna', modelName: 'Złota 6', numbers: [2, 13, 15, 25, 41, 45] },
-                    { id: '180__rada2_zlota_szostka', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Złota szóstka', numbers: [10, 13, 20, 25, 26, 30] },
-                    { id: '180__rada2_bayes', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Bayes częstościowy', numbers: [10, 13, 20, 25, 30, 36] },
-                    { id: '180__rada2_et', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Extra Trees multi-output', numbers: [10, 25, 30, 33, 36, 42] },
-                    { id: '180__rada2_knn', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Dni analogowe (k-NN)', numbers: [20, 22, 25, 39, 41, 45] },
-                    { id: '180__rada2_shape', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Model kształtu', numbers: [2, 4, 6, 8, 10, 12] }
-                ],
-                reserveRows: []
-            }
-        };
+        // Wyłączone twarde blokady — wszystkie losowania przeliczają się wyłącznie z aktualnej bazy
+        const LOCKED_AUTO_PICKS = {};
+
+        function cleanupLegacyAutoPicksStorage() {
+            try {
+                for (let v = 1; v <= 5; v++) {
+                    localStorage.removeItem(`lottoai_auto_picks_v${v}`);
+                }
+            } catch (_) {}
+        }
 
         function enforceLottoScheduleAndLockedPicks() {
             let changed = false;
@@ -1219,27 +1210,35 @@
             return Number.isNaN(d.getTime()) ? '' : POLISH_WEEKDAYS[d.getDay()];
         }
 
-        function makeDrawKey(gameType, dateStr, timeStr) {
-            return `${gameType}|${dateStr}|${timeStr}`;
+        function makeDrawKey(gameType, dateStr, timeStr, sessionScope = null) {
+            if (gameType === 'LOTTO') {
+                return `${gameType}|${dateStr}|${timeStr}`;
+            }
+            const effSession = sessionScope || STATE.sessionFilter || 'ALL';
+            return `${gameType}|${dateStr}|${timeStr}|${effSession}`;
         }
 
         function computeLatestPublishedSignature(publishedDraws) {
             if (!Array.isArray(publishedDraws) || !publishedDraws.length) return 'none';
-            const top = publishedDraws[0];
-            const second = publishedDraws[1];
-            const tail = publishedDraws[publishedDraws.length - 1];
-            const topSig = `${top.date}_${top.time}_${(top.numbers || []).map(Number).join(',')}`;
-            const secondSig = second ? `${second.date}_${second.time}_${(second.numbers || []).map(Number).join(',')}` : '';
-            const tailSig = tail ? `${tail.date}_${tail.time}` : '';
-            return `${publishedDraws.length}:${topSig}|${secondSig}|${tailSig}`;
+            let hash = 2166136261;
+            for (let i = 0; i < publishedDraws.length; i++) {
+                const d = publishedDraws[i];
+                const line = `${d.date}|${d.time}|${(d.numbers || []).map(Number).sort((a, b) => a - b).join(',')}`;
+                for (let c = 0; c < line.length; c++) {
+                    hash ^= line.charCodeAt(c);
+                    hash = Math.imul(hash, 16777619);
+                }
+            }
+            return `${publishedDraws.length}:${(hash >>> 0).toString(16)}`;
         }
 
-        function invalidateAutoPicksForCurrentGame() {
+        function invalidateAutoPicksForCurrentGame(clearAllSessions = true) {
             const prefix = `${STATE.gameType}|`;
             let changed = false;
             Object.keys(STATE.autoPicks).forEach(k => {
                 if (LOCKED_AUTO_PICKS[k]) return;
-                if (k.startsWith(prefix)) {
+                if (!k.startsWith(prefix)) return;
+                if (clearAllSessions || k.endsWith(`|${STATE.sessionFilter}`)) {
                     delete STATE.autoPicks[k];
                     changed = true;
                 }
@@ -2262,10 +2261,18 @@
                     }
                 }
                 const targetEvenShare = evenTotal / Math.max(1, totalNumbersDrawn);
+                const avgFreq = Math.max(1, totalNumbersDrawn / maxNum);
+                const lastEvenCount = (periodDraws[0]?.numbers || []).filter(x => x % 2 === 0).length;
+                const lastEvenRatio = lastEvenCount / Math.max(1, (periodDraws[0]?.numbers || []).length);
+                const preferEven = lastEvenRatio < targetEvenShare;
+
                 for (let n = 1; n <= maxNum; n++) {
-                    const parityAffinity = 1 - Math.abs(targetEvenShare - (n % 2 === 0 ? 0.65 : 0.35));
+                    const isEven = (n % 2 === 0);
+                    const parityAffinity = (isEven === preferEven) ? 0.65 : 0.35;
                     const bucketAffinity = bucketTotals[Math.min(numBuckets - 1, Math.floor((n - 1) / bucketSize))] / Math.max(1, totalNumbersDrawn);
-                    shapeScores[n] = parityAffinity * 0.55 + bucketAffinity * 0.45;
+                    const freqBalance = Math.min(1.5, freqCounts[n] / avgFreq);
+                    const recencyBoost = Math.min(1.4, lastSeenAgo[n] / Math.max(1, maxNum / drawSize));
+                    shapeScores[n] = (parityAffinity * 0.30) + (bucketAffinity * 0.25) + (freqBalance * 0.25) + (recencyBoost * 0.20);
                 }
 
                 const bBayes = getBordaData(bayesScores, maxNum);
@@ -3474,6 +3481,8 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            cleanupLegacyAutoPicksStorage();
+            STATE.calcCache.clear();
             document.body.dataset.game = STATE.gameType;
             enforceLottoScheduleAndLockedPicks();
             initMatrixRain();
