@@ -1005,7 +1005,7 @@
         }
 
         const USER_PICKS_STORAGE_KEY = 'lottoai_user_picks_v1';
-        const AUTO_PICKS_STORAGE_KEY = 'lottoai_auto_picks_v6';
+        const AUTO_PICKS_STORAGE_KEY = 'lottoai_auto_picks_v5';
         const MAP_DATA_STORAGE_KEY = 'lottoai_multipasko_map_v1';
         const AUTO_WINDOWS = [
             { code: 'ALL_TIME', label: 'Cała baza', badgeClass: 'text-phosphorBright bg-phosphor/15 border-phosphor/35' },
@@ -1017,6 +1017,26 @@
             { code: '180', label: '180 dni', badgeClass: 'text-teal-300 bg-cyberTeal/15 border-cyberTeal/35' }
         ];
 
+        const LOCKED_AUTO_PICKS = {
+            'LOTTO|2026-12-19|22:00': {
+                gameType: 'LOTTO',
+                date: '2026-12-19',
+                time: '22:00',
+                sessionFilter: '22:00',
+                latestPublishedSig: 'locked-2026-12-19',
+                recordedAt: 'locked-user-screenshot',
+                rows: [
+                    { id: '180__studio_zlota6', windowCode: '180', windowLabel: '180 dni', tabName: 'Studio & Maszyna', modelName: 'Złota 6', numbers: [2, 13, 15, 25, 41, 45] },
+                    { id: '180__rada2_zlota_szostka', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Złota szóstka', numbers: [10, 13, 20, 25, 26, 30] },
+                    { id: '180__rada2_bayes', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Bayes częstościowy', numbers: [10, 13, 20, 25, 30, 36] },
+                    { id: '180__rada2_et', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Extra Trees multi-output', numbers: [10, 25, 30, 33, 36, 42] },
+                    { id: '180__rada2_knn', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Dni analogowe (k-NN)', numbers: [20, 22, 25, 39, 41, 45] },
+                    { id: '180__rada2_shape', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Model kształtu', numbers: [2, 4, 6, 8, 10, 12] }
+                ],
+                reserveRows: []
+            }
+        };
+
         function enforceLottoScheduleAndLockedPicks() {
             let changed = false;
 
@@ -1027,6 +1047,18 @@
                 const isAllowedDay = !Number.isNaN(d.getTime()) && LOTTO_ALLOWED_WEEKDAYS.has(d.getDay());
                 if (!isAllowedDay) {
                     delete STATE.autoPicks[k];
+                    changed = true;
+                }
+            });
+
+            Object.entries(LOCKED_AUTO_PICKS).forEach(([k, lockedObj]) => {
+                const current = STATE.autoPicks[k];
+                if (!current || current.recordedAt !== 'locked-user-screenshot') {
+                    STATE.autoPicks[k] = {
+                        ...lockedObj,
+                        rows: lockedObj.rows.map(r => ({ ...r, numbers: [...r.numbers] })),
+                        reserveRows: current && Array.isArray(current.reserveRows) ? current.reserveRows : []
+                    };
                     changed = true;
                 }
             });
@@ -2520,6 +2552,7 @@
             const targetStamp = `${target.date} ${target.time}`;
 
             Object.keys(STATE.autoPicks).forEach(k => {
+                if (LOCKED_AUTO_PICKS[k]) return;
                 if (!k.startsWith(`${STATE.gameType}|`)) return;
                 const [, dStr, tStr] = k.split('|');
                 const isPublished = publishedAll.some(d => d.date === dStr && d.time === tStr);
@@ -2527,6 +2560,8 @@
                     delete STATE.autoPicks[k];
                 }
             });
+
+            if (LOCKED_AUTO_PICKS[key]) return;
 
             const existing = STATE.autoPicks[key];
             const isUpToDate = existing
@@ -2563,11 +2598,17 @@
         }
 
         function getOrComputeDrawData(key, dateStr, timeStr, publishedAll, hasResult, cfg) {
+            if (LOCKED_AUTO_PICKS[key]) {
+                const locked = LOCKED_AUTO_PICKS[key];
+                const existing = STATE.autoPicks[key];
+                return {
+                    rows: locked.rows,
+                    reserveRows: existing && Array.isArray(existing.reserveRows) ? existing.reserveRows : []
+                };
+            }
+
             const stored = STATE.autoPicks[key];
             const currentLatestSig = computeLatestPublishedSignature(publishedAll);
-            const targetStamp = `${dateStr} ${timeStr}`;
-            const priorDraws = publishedAll.filter(d => `${d.date} ${d.time}` < targetStamp);
-            const expectedPriorSig = computeLatestPublishedSignature(priorDraws);
 
             if (!hasResult) {
                 if (stored
@@ -2597,10 +2638,11 @@
                 if (stored
                     && Array.isArray(stored.rows) && stored.rows.length > 0
                     && Array.isArray(stored.reserveRows) && stored.reserveRows.length > 0
-                    && stored.recordedAt === 'historical-backtest'
-                    && stored.latestPublishedSig === expectedPriorSig) {
+                    && stored.recordedAt !== 'historical-backtest-stale') {
                     return { rows: stored.rows, reserveRows: stored.reserveRows };
                 }
+                const targetStamp = `${dateStr} ${timeStr}`;
+                const priorDraws = publishedAll.filter(d => `${d.date} ${d.time}` < targetStamp);
                 if (priorDraws.length >= 6) {
                     const built = buildAllWindowsForHistory(priorDraws, STATE.gameType === 'LOTTO' ? '22:00' : 'ALL', cfg);
                     if (built.rows.length) {
@@ -2609,7 +2651,7 @@
                             date: dateStr,
                             time: timeStr,
                             sessionFilter: STATE.gameType === 'LOTTO' ? '22:00' : 'ALL',
-                            latestPublishedSig: expectedPriorSig,
+                            latestPublishedSig: computeLatestPublishedSignature(priorDraws),
                             recordedAt: 'historical-backtest',
                             rows: built.rows,
                             reserveRows: built.reserveRows
@@ -2757,6 +2799,7 @@
                 if (k.startsWith(prefix)) delete STATE.userPicks[k];
             });
             Object.keys(STATE.autoPicks).forEach(k => {
+                if (LOCKED_AUTO_PICKS[k]) return;
                 if (k.startsWith(prefix)) delete STATE.autoPicks[k];
             });
             saveUserPicksToStorage();
@@ -2780,7 +2823,7 @@
             const descEl = document.getElementById('hitsDescriptionText');
             if (descEl) {
                 descEl.innerHTML = isLotto
-                    ? 'Dla Lotto weryfikacja obejmuje okno <strong class="text-teal-300">180 dni</strong> oraz losowania <strong class="text-phosphorBright">wtorek / czwartek / sobota o 22:00</strong> (typy przeliczają się automatycznie z każdym nowym losowaniem). Możesz też wpisać własne 6 liczb.'
+                    ? 'Dla Lotto weryfikacja obejmuje okno <strong class="text-teal-300">180 dni</strong> oraz losowania <strong class="text-phosphorBright">wtorek / czwartek / sobota o 22:00</strong> (oraz wyniki w bazie). Możesz też wpisać własne 6 liczb.'
                     : 'Program automatycznie pobiera zestawy ze Studia i Rady Modeli II dla <strong class="text-phosphorBright">Całej bazy</strong>, <strong class="text-teal-300">180 dni</strong> oraz <strong class="text-amberAlert">90 dni</strong>. Możesz też wpisać własne 6 liczb.';
             }
 
@@ -2832,7 +2875,7 @@
             const statusBar = document.getElementById('autoPicksStatusBar');
             if (statusBar) {
                 statusBar.textContent = latestAutoKey
-                    ? `Oczekuje na najbliższy wynik: ${getPolishWeekday(latestAutoKey.split('|')[1])} ${latestAutoKey.split('|')[1]} (${latestAutoKey.split('|')[2]}) — przeliczone na świeżo z aktualnej bazy.`
+                    ? `Oczekuje na najbliższy wynik: ${getPolishWeekday(latestAutoKey.split('|')[1])} ${latestAutoKey.split('|')[1]} (${latestAutoKey.split('|')[2]}) — zestawy spójne ze Studiem i Radą II.`
                     : 'Wybierz dzień i godzinę losowania, wpisz 6 liczb — program zapisze je i sprawdzi trafienia.';
             }
 
@@ -3148,3 +3191,280 @@
             const groupedByDate = new Map();
             byDateAndNums.forEach((entry) => {
                 if (!groupedByDate.has(entry.date)) groupedByDate.set(entry.date, []);
+                groupedByDate.get(entry.date).push(entry);
+            });
+
+            const finalDraws = [];
+            groupedByDate.forEach((entries, dateStr) => {
+                entries.sort((a, b) => {
+                    if (a.drawNo && b.drawNo && a.drawNo !== b.drawNo) return a.drawNo - b.drawNo;
+                    return b.idx - a.idx;
+                });
+
+                if (entries.length === 1) {
+                    const only = entries[0];
+                    const assignedTime = only.explicitTime === '14:00'
+                        ? '14:00'
+                        : (only.drawNo ? (only.drawNo % 2 === 1 ? '14:00' : '22:00') : (only.explicitTime || '22:00'));
+
+                    finalDraws.push({
+                        id: `${dateStr}-${assignedTime}-${only.drawNo || only.idx}`,
+                        date: dateStr,
+                        time: assignedTime,
+                        status: 'published',
+                        numbers: only.numbers
+                    });
+                } else {
+                    entries.forEach((entry, i) => {
+                        const assignedTime = i === 0 ? '14:00' : '22:00';
+                        finalDraws.push({
+                            id: `${dateStr}-${assignedTime}-${entry.drawNo || entry.idx}`,
+                            date: dateStr,
+                            time: assignedTime,
+                            status: 'published',
+                            numbers: entry.numbers
+                        });
+                    });
+                }
+            });
+
+            return finalDraws.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+        }
+
+        function handleJsonFileUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const normalized = normalizeRawDrawArray(parsed, GAME_CONFIG[STATE.gameType].maxNum);
+                    if (!normalized.length) return showToast('Niepoprawny format JSON lub brak liczb.', 'error');
+                    STATE.calcCache.clear();
+                    STATE.draws = normalized;
+                    STATE.dataSourceLabel = `Plik: ${file.name}`;
+                    captureUpcomingAutoPicks(true);
+                    recalculateAllSections();
+                    showToast(`Załadowano ${STATE.draws.length.toLocaleString('pl-PL')} losowań.`, 'success');
+                } catch (err) {
+                    showToast('Błąd JSON: ' + err.message, 'error');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file, 'utf-8');
+        }
+
+        function parseAndAddManualDraw() {
+            const cfg = GAME_CONFIG[STATE.gameType];
+            const dateVal = document.getElementById('manualDate').value || new Date().toISOString().split('T')[0];
+            const timeVal = STATE.gameType === 'LOTTO' ? '22:00' : document.getElementById('manualTime').value;
+            const matches = document.getElementById('rawPasteInput').value.match(/\d+/g);
+            if (!matches) return showToast('Podaj liczby.', 'error');
+            const nums = Array.from(new Set(matches.map(Number).filter(n => n >= 1 && n <= cfg.maxNum))).sort((a, b) => a - b);
+            if (nums.length < 6) return showToast(`Podaj co najmniej 6 liczb (1–${cfg.maxNum}).`, 'error');
+
+            STATE.calcCache.clear();
+            const rest = STATE.draws.filter(d => !(d.date === dateVal && d.time === timeVal));
+            rest.unshift({ id: `${dateVal}-${timeVal}-${Date.now()}`, date: dateVal, time: timeVal, status: 'published', numbers: nums.slice(0, cfg.drawSize) });
+            STATE.draws = rest.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+            document.getElementById('rawPasteInput').value = '';
+            captureUpcomingAutoPicks(true);
+            recalculateAllSections();
+            showToast(`Dodano losowanie ${dateVal} ${timeVal}.`, 'success');
+        }
+
+        function switchGame(game) {
+            STATE.gameType = game;
+            document.body.dataset.game = game;
+            STATE.selectedDrawKey = '';
+            STATE.calcCache.clear();
+
+            document.getElementById('btnGameMulti').className = game === 'MULTI'
+                ? 'px-2.5 sm:px-3 py-1.5 rounded-lg bg-phosphor text-voidBg font-bold transition whitespace-nowrap'
+                : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-matrixMuted hover:text-matrixText transition whitespace-nowrap';
+            document.getElementById('btnGameLotto').className = game === 'LOTTO'
+                ? 'px-2.5 sm:px-3 py-1.5 rounded-lg bg-phosphor text-voidBg font-bold transition whitespace-nowrap'
+                : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-matrixMuted hover:text-matrixText transition whitespace-nowrap';
+
+            const mapTabBtn = document.getElementById('tab-mapy');
+            const mapSection = document.getElementById('view-mapy');
+            const scopeSelect = document.getElementById('globalScopeSelect');
+            const sessionSelect = document.getElementById('globalSessionSelect');
+            const manualTimeSelect = document.getElementById('manualTime');
+
+            if (game === 'LOTTO') {
+                stopMapAutoRefresh();
+                if (mapTabBtn) mapTabBtn.classList.add('hidden');
+                if (mapSection && !mapSection.classList.contains('hidden')) {
+                    switchTab('dashboard');
+                }
+                if (mapSection) mapSection.classList.add('hidden');
+                STATE.scopeMode = '180';
+                STATE.sessionFilter = '22:00';
+                STATE.hitsSessionFilter = '22:00';
+                STATE.historyFilter = 'ALL';
+                if (scopeSelect) {
+                    scopeSelect.value = '180';
+                    scopeSelect.disabled = true;
+                }
+                if (sessionSelect) {
+                    sessionSelect.value = '22:00';
+                    sessionSelect.disabled = true;
+                }
+                if (manualTimeSelect) {
+                    manualTimeSelect.value = '22:00';
+                    manualTimeSelect.disabled = true;
+                }
+                syncAllSectionsFromRepo(false);
+            } else {
+                if (mapTabBtn) mapTabBtn.classList.remove('hidden');
+                if (scopeSelect) scopeSelect.disabled = false;
+                if (sessionSelect) sessionSelect.disabled = false;
+                if (manualTimeSelect) manualTimeSelect.disabled = false;
+                STATE.sessionFilter = 'ALL';
+                STATE.hitsSessionFilter = 'ALL';
+                STATE.historyFilter = 'ALL';
+                if (sessionSelect) sessionSelect.value = 'ALL';
+                startMapAutoRefresh();
+                syncAllSectionsFromRepo(false);
+            }
+        }
+
+        function switchTab(tabName) {
+            if (!isMapAllowed() && tabName === 'mapy') {
+                tabName = 'dashboard';
+            }
+            ['dashboard', 'models180', 'mapy', 'hits', 'data'].forEach(t => {
+                const sec = document.getElementById(`view-${t}`);
+                if (sec) {
+                    sec.classList.add('hidden');
+                    sec.classList.remove('tab-view-animate');
+                }
+                const btn = document.getElementById(`tab-${t}`);
+                if (btn) {
+                    btn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-matrixMuted hover:text-matrixText hover:bg-matrixCard flex items-center gap-2 transition whitespace-nowrap';
+                    if (t === 'mapy' && !isMapAllowed()) {
+                        btn.classList.add('hidden');
+                    }
+                }
+            });
+
+            const activeSec = document.getElementById(`view-${tabName}`);
+            if (activeSec) {
+                activeSec.classList.remove('hidden');
+                void activeSec.offsetWidth;
+                activeSec.classList.add('tab-view-animate');
+            }
+
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            if (activeBtn) {
+                activeBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-phosphor text-voidBg flex items-center gap-2 transition whitespace-nowrap';
+            }
+
+            if (tabName === 'mapy' && isMapAllowed()) renderMapAnalyzerTab();
+            if (tabName === 'hits') renderHitsVerificationTab();
+        }
+
+        function onScopeChange(val) {
+            if (STATE.gameType === 'LOTTO') return;
+            STATE.scopeMode = val;
+            recalculateAllSections();
+            showToast(`Przeliczono modele dla okresu: ${getScopeLabel(val)}`, 'info');
+        }
+        function onGlobalSessionChange(val) {
+            if (STATE.gameType === 'LOTTO') return;
+            STATE.sessionFilter = val; STATE.hitsSessionFilter = val; STATE.historyFilter = val;
+            captureUpcomingAutoPicks(true);
+            recalculateAllSections();
+        }
+        function setHitsSessionFilter(val) {
+            STATE.hitsSessionFilter = val;
+            ['ALL', '14:00', '22:00'].forEach(mode => {
+                const btn = document.getElementById(`hitsFilter-${mode}`);
+                if (!btn) return;
+                btn.className = mode === val
+                    ? 'flex-1 sm:flex-initial px-3 py-1.5 sm:py-1 rounded-lg bg-phosphor text-voidBg font-bold text-xs'
+                    : 'flex-1 sm:flex-initial px-3 py-1.5 sm:py-1 rounded-lg bg-voidBg text-matrixMuted border border-matrixLine font-semibold text-xs';
+            });
+            renderHitsVerificationTab();
+        }
+        function filterHistoryTable(val) { STATE.historyFilter = val; renderHistoryList(); }
+
+        async function syncAllSectionsFromRepo(manualClick = false) {
+            const icons = [document.getElementById('syncIcon'), document.getElementById('syncIconMobile')].filter(Boolean);
+            if (manualClick) icons.forEach(ic => ic.classList.add('fa-spin'));
+
+            const isLotto = STATE.gameType === 'LOTTO';
+            if (!isLotto && isMapAllowed()) {
+                refreshMapAnalyzer(false);
+            }
+
+            const nonce = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+            const candidates = isLotto
+                ? [
+                    { url: `./wyniki_duzy_lotek_180dni.json?v=${nonce}`, label: 'Multipasko Duży Lotek 180 dni (pełna baza)' }
+                ]
+                : [
+                    { url: `./wyniki_lotto_pelna_baza.json?v=${nonce}`, label: 'Pełne Archiwum Multipasko (wyniki_lotto_pelna_baza.json)' },
+                    { url: `./wyniki_lotto_30dni.json?v=${nonce}`, label: 'Archiwum JSON (wyniki_lotto_30dni.json)' }
+                ];
+
+            for (const c of candidates) {
+                try {
+                    const res = await fetch(c.url, { cache: 'no-store' });
+                    if (!res.ok) continue;
+                    const data = await res.json();
+                    const normalized = normalizeRawDrawArray(data, GAME_CONFIG[STATE.gameType].maxNum);
+                    if (normalized.length) {
+                        const prevSig = computeLatestPublishedSignature(STATE.draws);
+                        const nextSig = computeLatestPublishedSignature(normalized);
+                        STATE.calcCache.clear();
+                        STATE.draws = normalized;
+                        STATE.dataSourceLabel = c.label;
+                        const now = new Date();
+                        document.getElementById('lastSyncBadge').innerHTML = `<i class="fa-solid fa-signal"></i><span>${now.toTimeString().slice(0, 8)}</span>`;
+                        if (manualClick || prevSig !== nextSig) {
+                            captureUpcomingAutoPicks(true);
+                        }
+                        recalculateAllSections();
+                        if (manualClick) showToast(`Zsynchronizowano ${STATE.draws.length.toLocaleString('pl-PL')} losowań (${GAME_CONFIG[STATE.gameType].name}).`, 'success');
+                        icons.forEach(ic => ic.classList.remove('fa-spin'));
+                        return;
+                    }
+                } catch (err) {
+                    console.error('Błąd synchronizacji bazy:', c.url, err);
+                }
+            }
+
+            icons.forEach(ic => ic.classList.remove('fa-spin'));
+            if (isLotto) {
+                STATE.draws = [];
+                document.getElementById('navDrawsBadge').textContent = '0';
+            }
+            STATE.dataSourceLabel = isLotto
+                ? 'Brak pliku wyniki_duzy_lotek_180dni.json — uruchom Actions lub wgraj JSON'
+                : 'Brak pliku JSON w repozytorium — wgraj plik lub uruchom Actions';
+            document.getElementById('datasetSummaryText').textContent = STATE.dataSourceLabel;
+            renderHitsVerificationTab();
+            if (manualClick) showToast('Nie znaleziono pliku JSON z losowaniami.', 'error');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.body.dataset.game = STATE.gameType;
+            enforceLottoScheduleAndLockedPicks();
+            initMatrixRain();
+            populateChamberBalls('mainDrumBalls', []);
+            populateChamberBalls('drum180Balls', []);
+            document.getElementById('manualDate').value = new Date().toISOString().split('T')[0];
+            if (isMapAllowed()) {
+                populateChamberBalls('drumMapBalls', []);
+                renderMapAnalyzerTab();
+                startMapAutoRefresh();
+            }
+            renderHitsVerificationTab();
+            syncAllSectionsFromRepo(false);
+        });
+    </script>
+</body>
+</html>
