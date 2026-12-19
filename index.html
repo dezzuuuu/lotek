@@ -3217,19 +3217,39 @@
         }
 
         function switchTab(tabName) {
-            if (!isMapAllowed() && tabName === 'mapy') {
-                tabName = 'dashboard';
+    if (!isMapAllowed() && tabName === 'mapy') {
+        tabName = 'dashboard';
+    }
+    ['dashboard', 'models180', 'mapy', 'hits', 'data'].forEach(t => {
+        const sec = document.getElementById(`view-${t}`);
+        if (sec) {
+            sec.classList.add('hidden');
+            sec.classList.remove('tab-view-animate');
+        }
+        const btn = document.getElementById(`tab-${t}`);
+        if (btn) {
+            btn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-matrixMuted hover:text-matrixText hover:bg-matrixCard flex items-center gap-2 transition whitespace-nowrap';
+            if (t === 'mapy' && !isMapAllowed()) {
+                btn.classList.add('hidden'); // <-- TO JEST KLUCZOWE
             }
-            ['dashboard', 'models180', 'mapy', 'hits', 'data'].forEach(t => {
-                const sec = document.getElementById(`view-${t}`);
-                if (sec) {
-                    sec.classList.add('hidden');
-                    sec.classList.remove('tab-view-animate');
-                }
-                const btn = document.getElementById(`tab-${t}`);
-                if (btn) {
-                    btn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-matrixMuted hover:text-matrixText hover:bg-matrixCard flex items-center gap-2 transition whitespace-nowrap';
-                }
+        }
+    });
+
+    const activeSec = document.getElementById(`view-${tabName}`);
+    if (activeSec) {
+        activeSec.classList.remove('hidden');
+        void activeSec.offsetWidth;
+        activeSec.classList.add('tab-view-animate');
+    }
+
+    const activeBtn = document.getElementById(`tab-${tabName}`);
+    if (activeBtn) {
+        activeBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-phosphor text-voidBg flex items-center gap-2 transition whitespace-nowrap';
+    }
+
+    if (tabName === 'mapy' && isMapAllowed()) renderMapAnalyzerTab();
+    if (tabName === 'hits') renderHitsVerificationTab();
+}
             });
 
             const activeSec = document.getElementById(`view-${tabName}`);
