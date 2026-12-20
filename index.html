@@ -1073,7 +1073,7 @@
         }
 
         const USER_PICKS_STORAGE_KEY = 'lottoai_user_picks_v1';
-        const AUTO_PICKS_STORAGE_KEY = 'lottoai_auto_picks_v6';
+        const AUTO_PICKS_STORAGE_KEY = 'lottoai_auto_picks_v7';
         const MAP_DATA_STORAGE_KEY = 'lottoai_multipasko_map_v1';
         const AUTO_WINDOWS = [
             { code: 'ALL_TIME', label: 'Cała baza', badgeClass: 'text-phosphorBright bg-phosphor/15 border-phosphor/35' },
@@ -2678,7 +2678,17 @@
                     numbers: [...m.top6].sort((a, b) => a - b)
                 });
             });
-
+            if (typeof computeLabPicksForDraws === 'function') {
+                const labBtSteps = Number(document.getElementById('labBacktestSelect')?.value || 50);
+                const labRes = computeLabPicksForDraws(scoped, cfg, labBtSteps);
+                if (labRes) {
+                    rows.push(
+                        { id: `${windowCode}__lab_adaptive`, windowCode, windowLabel, tabName: 'Testowe (LAB)', modelName: 'Adaptacyjny Z-Score', numbers: labRes.adaptiveTop6 },
+                        { id: `${windowCode}__lab_momentum`, windowCode, windowLabel, tabName: 'Testowe (LAB)', modelName: 'EMA Momentum', numbers: labRes.momentumTop6 },
+                        { id: `${windowCode}__lab_cooc`, windowCode, windowLabel, tabName: 'Testowe (LAB)', modelName: 'Co-occurrence', numbers: labRes.coocTop6 }
+                    );
+                }
+            }
             const reserveRows = [
                 { id: `${windowCode}__reserve_studio_7_12`, windowCode, windowLabel, tabName: 'Studio & Maszyna', modelName: 'Pozycje #7–#12 (poza Złotą 6)', numbers: studioReserve7_12 },
                 { id: `${windowCode}__reserve_rada2_7_12`, windowCode, windowLabel, tabName: 'Rada Modeli II', modelName: 'Pozycje #7–#12 (poza Złotą 6)', numbers: rada2Reserve7_12 }
@@ -3348,11 +3358,11 @@
                 `Próba: ${periodDraws.length.toLocaleString('pl-PL')} losowań (${periodDraws[periodDraws.length - 1].date} → ${periodDraws[0].date})`;
 
             captureUpcomingAutoPicks(false);
-
             updateDashboardUI(results, cfg.maxNum, periodDraws.length);
             renderModels180Tab(periodDraws);
             renderHitsVerificationTab();
             renderHistoryList();
+            if (typeof runExperimentalLab === 'function') runExperimentalLab();
         }
 
         function renderHistoryList() {
@@ -3798,7 +3808,47 @@
             }
             return out;
         }
+        function computeLabPicksForDraws(baseDraws, cfg, btSteps = 50) {
+            if (!Array.isArray(baseDraws) || baseDraws.length < btSteps + 40) return null;
 
+            const weightProfiles = [
+                { name: 'Balanced Z-Score', w: [0.34, 0.33, 0.33] },
+                { name: 'Momentum Focus', w: [0.55, 0.15, 0.30] },
+                { name: 'Hazard Reversion', w: [0.15, 0.55, 0.30] },
+                { name: 'Markov Co-occur', w: [0.20, 0.20, 0.60] }
+            ];
+
+            const profileHits = weightProfiles.map(() => 0);
+
+            for (let t = 0; t < btSteps; t++) {
+                const targetDraw = new Set(baseDraws[t].numbers);
+                const trainSlice = baseDraws.slice(t + 1, t + 1 + 220);
+                const feat = computeLabFeatures(trainSlice, cfg.maxNum, cfg.drawSize);
+                weightProfiles.forEach((p, idx) => {
+                    const combined = scoreCombine(feat, p.w[0], p.w[1], p.w[2], cfg.maxNum);
+                    const top6 = pickShapeBalancedTop6(combined, cfg.maxNum);
+                    for (const num of top6) if (targetDraw.has(num)) profileHits[idx]++;
+                });
+            }
+
+            let bestIdx = 0;
+            for (let i = 1; i < profileHits.length; i++) {
+                if (profileHits[i] > profileHits[bestIdx]) bestIdx = i;
+            }
+
+            const bestProfile = weightProfiles[bestIdx];
+            const currentFeat = computeLabFeatures(baseDraws.slice(0, btSteps), cfg.maxNum, cfg.drawSize);
+            const adaptiveScores = scoreCombine(currentFeat, bestProfile.w[0], bestProfile.w[1], bestProfile.w[2], cfg.maxNum);
+
+            return {
+                bestProfile,
+                bestHits: profileHits[bestIdx],
+                bestAvg: profileHits[bestIdx] / btSteps,
+                adaptiveTop6: pickShapeBalancedTop6(adaptiveScores, cfg.maxNum),
+                momentumTop6: pickShapeBalancedTop6(currentFeat.zMom, cfg.maxNum),
+                coocTop6: pickShapeBalancedTop6(currentFeat.zCooc, cfg.maxNum)
+            };
+        }
         function runExperimentalLab() {
             const grid = document.getElementById('labResultsGrid');
             const summaryBar = document.getElementById('labSummaryBar');
@@ -3849,7 +3899,7 @@
             const expectedRandom = (6 * cfg.drawSize) / cfg.maxNum;
             const delta = bestAvg - expectedRandom;
 
-            const currentFeat = computeLabFeatures(baseDraws.slice(0, 220), cfg.maxNum, cfg.drawSize);
+            const currentFeat = computeLabFeatures(baseDraws.slice(0, btSteps), cfg.maxNum, cfg.drawSize);
             const adaptiveScores = scoreCombine(currentFeat, bestProfile.w[0], bestProfile.w[1], bestProfile.w[2], cfg.maxNum);
 
             const adaptiveTop6 = pickShapeBalancedTop6(adaptiveScores, cfg.maxNum);
@@ -3874,7 +3924,7 @@
                 </div>
                 <div class="matrix-panel rounded-2xl p-3.5">
                     <div class="text-[11px] font-mono text-matrixMuted">Okno treningowe</div>
-                    <div class="text-xl font-display font-bold text-matrixText">220 los.</div>
+                    <div class="text-xl font-display font-bold text-matrixText">${btSteps} los.</div>
                     <div class="text-[10px] font-mono text-matrixMuted mt-1">Walk-forward bez leakage</div>
                 </div>
             `;
@@ -3893,7 +3943,7 @@
                     badge: 'text-phosphorBright border-phosphor/35 bg-phosphor/15'
                 },
                 {
-                    title: 'Co-occurrence (Lift 300 los.)',
+                    title: 'Co-occurrence (Lift ${btSteps} los.)',
                     desc: 'Liczby najczęściej występujące po układach zbliżonych do ostatniego losowania.',
                     nums: coocTop6,
                     badge: 'text-teal-300 border-cyberTeal/35 bg-cyberTeal/15'
