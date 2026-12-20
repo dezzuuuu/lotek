@@ -1073,7 +1073,7 @@
         }
 
         const USER_PICKS_STORAGE_KEY = 'lottoai_user_picks_v1';
-        const AUTO_PICKS_STORAGE_KEY = 'lottoai_auto_picks_v7';
+        const AUTO_PICKS_STORAGE_KEY = 'lottoai_auto_picks_v8';
         const MAP_DATA_STORAGE_KEY = 'lottoai_multipasko_map_v1';
         const AUTO_WINDOWS = [
             { code: 'ALL_TIME', label: 'Cała baza', badgeClass: 'text-phosphorBright bg-phosphor/15 border-phosphor/35' },
@@ -2679,15 +2679,16 @@
                 });
             });
             if (typeof computeLabPicksForDraws === 'function') {
-                const labBtSteps = Number(document.getElementById('labBacktestSelect')?.value || 50);
-                const labRes = computeLabPicksForDraws(scoped, cfg, labBtSteps);
-                if (labRes) {
+                [30, 50, 100].forEach(btSteps => {
+                    const labRes = computeLabPicksForDraws(scoped, cfg, btSteps);
+                    if (!labRes) return;
+                    const tabLabel = `Testowe (LAB ${btSteps} los.)`;
                     rows.push(
-                        { id: `${windowCode}__lab_adaptive`, windowCode, windowLabel, tabName: 'Testowe (LAB)', modelName: 'Adaptacyjny Z-Score', numbers: labRes.adaptiveTop6 },
-                        { id: `${windowCode}__lab_momentum`, windowCode, windowLabel, tabName: 'Testowe (LAB)', modelName: 'EMA Momentum', numbers: labRes.momentumTop6 },
-                        { id: `${windowCode}__lab_cooc`, windowCode, windowLabel, tabName: 'Testowe (LAB)', modelName: 'Co-occurrence', numbers: labRes.coocTop6 }
+                        { id: `${windowCode}__lab_${btSteps}_adaptive`, windowCode, windowLabel, tabName: tabLabel, modelName: `Adaptacyjny Z-Score (${btSteps})`, numbers: labRes.adaptiveTop6 },
+                        { id: `${windowCode}__lab_${btSteps}_momentum`, windowCode, windowLabel, tabName: tabLabel, modelName: `EMA Momentum (${btSteps})`, numbers: labRes.momentumTop6 },
+                        { id: `${windowCode}__lab_${btSteps}_cooc`, windowCode, windowLabel, tabName: tabLabel, modelName: `Co-occurrence (${btSteps})`, numbers: labRes.coocTop6 }
                     );
-                }
+                });
             }
             const reserveRows = [
                 { id: `${windowCode}__reserve_studio_7_12`, windowCode, windowLabel, tabName: 'Studio & Maszyna', modelName: 'Pozycje #7–#12 (poza Złotą 6)', numbers: studioReserve7_12 },
