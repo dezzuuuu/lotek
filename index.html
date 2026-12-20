@@ -783,6 +783,13 @@
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button onclick="exportBackupJson()" class="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 rounded-xl bg-matrixCard hover:bg-matrixRaised border border-matrixLine text-xs font-mono font-semibold text-teal-300 transition whitespace-nowrap">
+                            <i class="fa-solid fa-download mr-1"></i> Eksport backup
+                        </button>
+                        <label class="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 rounded-xl bg-matrixCard hover:bg-matrixRaised border border-matrixLine text-xs font-mono font-semibold text-phosphorBright cursor-pointer transition whitespace-nowrap text-center">
+                            <i class="fa-solid fa-upload mr-1"></i> Import backup
+                            <input type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden">
+                        </label>
                         <button onclick="refreshUpcomingAutoPicksNow()" class="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 rounded-xl bg-phosphor hover:bg-phosphorBright text-voidBg text-xs font-mono font-bold transition whitespace-nowrap">
                             <i class="fa-solid fa-rotate mr-1"></i> Przelicz najbliższe
                         </button>
@@ -837,6 +844,36 @@
                     <div class="text-[11px] sm:text-xs font-mono text-matrixMuted mb-1 truncate">Najlepszy wynik</div>
                     <div id="hitsBestDrawScore" class="text-xl sm:text-2xl font-display font-bold text-amberAlert">0 / 6</div>
                     <div id="hitsBestDrawDate" class="text-[10px] sm:text-[11px] font-mono text-matrixMuted mt-1 truncate">--</div>
+                </div>
+            </div>
+
+            <!-- NOWA TABELA RANKINGOWA SKUTECZNOŚCI PER MODEL -->
+            <div class="matrix-panel rounded-3xl p-3.5 sm:p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-display text-base sm:text-lg font-bold text-matrixText flex items-center gap-2 tracking-wide">
+                            <i class="fa-solid fa-trophy text-amberAlert shrink-0"></i>
+                            <span>RANKING SKUTECZNOŚCI MODELI</span>
+                        </h3>
+                        <p class="text-[11px] sm:text-xs font-mono text-matrixMuted">Porównanie średniej liczby trafień/6, skuteczności % oraz najlepszego wyniku dla każdego modelu i własnych typów.</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[640px]">
+                        <thead>
+                            <tr class="border-b border-matrixLine text-[11px] font-mono uppercase tracking-wider text-matrixMuted">
+                                <th class="py-2 px-3">Poz.</th>
+                                <th class="py-2 px-3">Model / Źródło</th>
+                                <th class="py-2 px-3">Okno</th>
+                                <th class="py-2 px-3">Zestawów</th>
+                                <th class="py-2 px-3">Trafione</th>
+                                <th class="py-2 px-3 text-phosphorBright">Średnia / 6</th>
+                                <th class="py-2 px-3 text-teal-300">Skuteczność</th>
+                                <th class="py-2 px-3 text-amberAlert">Max</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hitsModelRankingBody" class="divide-y divide-matrixLine/40 text-xs sm:text-sm font-mono"></tbody>
+                    </table>
                 </div>
             </div>
 
@@ -1308,6 +1345,61 @@
             try {
                 localStorage.setItem(MAP_DATA_STORAGE_KEY, JSON.stringify(rows));
             } catch (_) {}
+        }
+
+        /* ==================== EKSPORT / IMPORT BACKUPU LOCALSTORAGE ==================== */
+        function exportBackupJson() {
+            const payload = {
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                userPicks: STATE.userPicks,
+                autoPicks: STATE.autoPicks,
+                mapDraws: STATE.mapDraws
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateTag = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `lotto_matrix_backup_${dateTag}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('Wyeksportowano backup ustawień i typów (JSON).', 'success');
+        }
+
+        function importBackupJson(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(String(e.target?.result || '{}'));
+                    if (data.userPicks && typeof data.userPicks === 'object') {
+                        STATE.userPicks = { ...STATE.userPicks, ...data.userPicks };
+                        saveUserPicksToStorage();
+                    }
+                    if (data.autoPicks && typeof data.autoPicks === 'object') {
+                        STATE.autoPicks = { ...STATE.autoPicks, ...data.autoPicks };
+                        enforceLottoScheduleAndLockedPicks();
+                        saveAutoPicksToStorage();
+                    }
+                    if (Array.isArray(data.mapDraws) && data.mapDraws.length) {
+                        STATE.mapDraws = normalizeMapDrawArray(data.mapDraws);
+                        saveMapDrawsToStorage(STATE.mapDraws);
+                        if (isMapAllowed()) renderMapAnalyzerTab();
+                    }
+                    STATE.calcCache.clear();
+                    recalculateAllSections();
+                    showToast(`Wczytano backup z pliku ${file.name}.`, 'success');
+                } catch (err) {
+                    showToast('Błąd importu backupu: ' + err.message, 'error');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file, 'utf-8');
         }
 
         function extractRowsArrayFromJson(payload) {
@@ -2644,9 +2736,28 @@
             if (LOCKED_AUTO_PICKS[key]) {
                 const locked = LOCKED_AUTO_PICKS[key];
                 const existing = STATE.autoPicks[key];
+                let reserveRows = existing && Array.isArray(existing.reserveRows) ? existing.reserveRows : [];
+
+                // Uzupełnij brakujące rezerwy #7–#12 także dla zablokowanego wpisu
+                if (reserveRows.length === 0 && Array.isArray(publishedAll) && publishedAll.length >= 6) {
+                    const targetStamp = `${dateStr} ${timeStr}`;
+                    const priorDraws = publishedAll.filter(d => `${d.date} ${d.time}` < targetStamp);
+                    const sourceDraws = priorDraws.length >= 6 ? priorDraws : publishedAll;
+                    const built = buildAllWindowsForHistory(sourceDraws, STATE.gameType === 'LOTTO' ? '22:00' : 'ALL', cfg);
+                    if (built.reserveRows.length > 0) {
+                        reserveRows = built.reserveRows;
+                        STATE.autoPicks[key] = {
+                            ...locked,
+                            rows: locked.rows.map(r => ({ ...r, numbers: [...r.numbers] })),
+                            reserveRows
+                        };
+                        saveAutoPicksToStorage();
+                    }
+                }
+
                 return {
                     rows: locked.rows,
-                    reserveRows: existing && Array.isArray(existing.reserveRows) ? existing.reserveRows : []
+                    reserveRows
                 };
             }
 
@@ -2924,6 +3035,7 @@
             let totalMatched = 0;
             let bestScore = 0;
             let bestLabel = '--';
+            const modelStatsMap = new Map();
 
             const container = document.getElementById('hitsHistoryContainer');
             const reserveContainer = document.getElementById('hitsReserveHistoryContainer');
@@ -2955,6 +3067,12 @@
                             bestScore = h;
                             bestLabel = `${r.windowLabel} • ${r.modelName} (${dateStr} ${timeStr})`;
                         }
+                        const statKey = `${r.windowLabel}||${r.tabName} • ${r.modelName}`;
+                        const st = modelStatsMap.get(statKey) || { name: `${r.tabName} • ${r.modelName}`, windowLabel: r.windowLabel, count: 0, matched: 0, maxHit: 0 };
+                        st.count++;
+                        st.matched += h;
+                        if (h > st.maxHit) st.maxHit = h;
+                        modelStatsMap.set(statKey, st);
                     });
                 }
                 if (hasResult && hasManual) {
@@ -2965,6 +3083,12 @@
                         bestScore = h;
                         bestLabel = `Własny typ (${wd} ${dateStr} ${timeStr})`;
                     }
+                    const statKey = `Własne||Własny typ (Twoje 6 liczb)`;
+                    const st = modelStatsMap.get(statKey) || { name: 'Własny typ (Twoje 6 liczb)', windowLabel: 'Manual', count: 0, matched: 0, maxHit: 0 };
+                    st.count++;
+                    st.matched += h;
+                    if (h > st.maxHit) st.maxHit = h;
+                    modelStatsMap.set(statKey, st);
                 }
 
                 const drawCard = document.createElement('div');
@@ -3104,6 +3228,33 @@
 
             if (container) container.replaceChildren(historyFrag);
             if (reserveContainer) reserveContainer.replaceChildren(reserveFrag);
+
+            // Render tabeli rankingowej skuteczności per model
+            const rankingBody = document.getElementById('hitsModelRankingBody');
+            if (rankingBody) {
+                const rankingList = Array.from(modelStatsMap.values()).sort((a, b) => (b.matched / b.count) - (a.matched / a.count) || b.maxHit - a.maxHit);
+                if (!rankingList.length) {
+                    rankingBody.innerHTML = `<tr><td colspan="8" class="py-3 px-3 text-center text-matrixMuted">Brak zweryfikowanych zestawów w bazie dla wybranego filtra.</td></tr>`;
+                } else {
+                    rankingBody.innerHTML = rankingList.map((st, idx) => {
+                        const avg = st.matched / st.count;
+                        const ratePct = (st.matched / (st.count * 6)) * 100;
+                        const isTop = idx === 0;
+                        return `
+                            <tr class="${isTop ? 'bg-phosphor/10' : ''}">
+                                <td class="py-2 px-3 ${isTop ? 'text-amberAlert font-bold' : 'text-matrixMuted'}">#${idx + 1}</td>
+                                <td class="py-2 px-3 text-matrixText font-semibold">${st.name}</td>
+                                <td class="py-2 px-3 text-matrixMuted">${st.windowLabel}</td>
+                                <td class="py-2 px-3 text-matrixText">${st.count}</td>
+                                <td class="py-2 px-3 text-matrixText">${st.matched} / ${st.count * 6}</td>
+                                <td class="py-2 px-3 text-phosphorBright font-bold">${avg.toFixed(2)} / 6</td>
+                                <td class="py-2 px-3 text-teal-300 font-bold">${ratePct.toFixed(1)}%</td>
+                                <td class="py-2 px-3 text-amberAlert font-bold">${st.maxHit} / 6</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            }
 
             const avgHits = evaluatedRowsCount ? totalMatched / evaluatedRowsCount : 0;
             const pct = evaluatedRowsCount ? (totalMatched / (evaluatedRowsCount * 6)) * 100 : 0;
@@ -3462,6 +3613,7 @@
                     if (normalized.length) {
                         const prevSig = computeLatestPublishedSignature(STATE.draws);
                         const nextSig = computeLatestPublishedSignature(normalized);
+                        const prevCount = STATE.draws.length;
                         const dbChanged = prevSig !== nextSig;
                         STATE.calcCache.clear();
                         STATE.draws = normalized;
@@ -3475,7 +3627,12 @@
                             captureUpcomingAutoPicks(true);
                         }
                         recalculateAllSections();
-                        if (manualClick) showToast(`Zsynchronizowano ${STATE.draws.length.toLocaleString('pl-PL')} losowań (${GAME_CONFIG[STATE.gameType].name}).`, 'success');
+                        if (manualClick) {
+                            showToast(`Zsynchronizowano ${STATE.draws.length.toLocaleString('pl-PL')} losowań (${GAME_CONFIG[STATE.gameType].name}).`, 'success');
+                        } else if (prevCount > 0 && dbChanged) {
+                            const latest = normalized[0];
+                            showToast(`Wykryto nowe losowanie: ${latest.date} (${latest.time}) — przeliczono modele!`, 'info');
+                        }
                         icons.forEach(ic => ic.classList.remove('fa-spin'));
                         return;
                     }
