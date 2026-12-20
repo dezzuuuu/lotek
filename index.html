@@ -982,6 +982,33 @@
                 </div>
             </div>
         </section>
+        <!-- ==================== TAB 6: TESTOWE (LAB) ==================== -->
+        <section id="view-testowe" class="hidden space-y-6">
+            <div class="matrix-panel rounded-3xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-matrixText flex items-center gap-2 tracking-wide">
+                        <i class="fa-solid fa-flask text-amberAlert"></i>
+                        <span>LAB // ADAPTACYJNY ALGORYTM WALK-FORWARD</span>
+                    </h2>
+                    <p class="text-xs font-mono text-matrixMuted mt-1">
+                        Odrębny silnik uczący się wag na ostatnich losowaniach (EMA + Gap Hazard + Co-occurrence + Z-Score) z wbudowanym backtestem.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <select id="labBacktestSelect" onchange="runExperimentalLab()" class="bg-voidBg border border-matrixLine rounded-xl px-3 py-2 text-xs font-mono text-matrixText">
+                        <option value="30">Backtest: 30 losowań</option>
+                        <option value="50" selected>Backtest: 50 losowań</option>
+                        <option value="100">Backtest: 100 losowań</option>
+                    </select>
+                    <button onclick="runExperimentalLab()" class="px-4 py-2 rounded-xl bg-amberAlert hover:bg-amber-300 text-voidBg font-display font-bold text-xs uppercase tracking-wider transition">
+                        <i class="fa-solid fa-bolt mr-1"></i> Przelicz LAB
+                    </button>
+                </div>
+            </div>
+
+            <div id="labSummaryBar" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+            <div id="labResultsGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+        </section>
     </main>
     <!-- ==================== TAB 6: TESTOWE (LAB) ==================== -->
         <section id="view-testowe" class="hidden space-y-6">
