@@ -1017,8 +1017,25 @@
             { code: '180', label: '180 dni', badgeClass: 'text-teal-300 bg-cyberTeal/15 border-cyberTeal/35' }
         ];
 
-        // Wyłączone twarde blokady — wszystkie losowania przeliczają się wyłącznie z aktualnej bazy
-        const LOCKED_AUTO_PICKS = {};
+        // Zablokowany wpis z poprzedniego screena — pozostałe losowania przeliczają się na nowo
+        const LOCKED_AUTO_PICKS = {
+            'LOTTO|2026-12-19|22:00': {
+                gameType: 'LOTTO',
+                date: '2026-12-19',
+                time: '22:00',
+                sessionFilter: '22:00',
+                latestPublishedSig: 'locked-user-screenshot',
+                recordedAt: 'locked-user-screenshot',
+                rows: [
+                    { id: '180__rada2_zlota_szostka', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Złota szóstka', numbers: [10, 13, 20, 25, 26, 30] },
+                    { id: '180__rada2_bayes', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Bayes częstościowy', numbers: [10, 13, 20, 25, 30, 36] },
+                    { id: '180__rada2_et', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Extra Trees multi-output', numbers: [10, 25, 30, 33, 36, 42] },
+                    { id: '180__rada2_knn', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Dni analogowe (k-NN)', numbers: [20, 22, 25, 39, 41, 45] },
+                    { id: '180__rada2_shape', windowCode: '180', windowLabel: '180 dni', tabName: 'Rada Modeli II', modelName: 'Model kształtu', numbers: [2, 4, 6, 8, 10, 12] }
+                ],
+                reserveRows: []
+            }
+        };
 
         function cleanupLegacyAutoPicksStorage() {
             try {
