@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LOTTO_MATRIX // CYBER_STUDIO AI</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -1010,24 +1010,6 @@
             <div id="labResultsGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
         </section>
     </main>
-    <!-- ==================== TAB 6: TESTOWE (LAB) ==================== -->
-        <section id="view-testowe" class="hidden space-y-6">
-            <div class="matrix-panel rounded-3xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div>
-                    <h2 class="font-display text-xl sm:text-2xl font-bold text-matrixText flex items-center gap-2 tracking-wide">
-                        <i class="fa-solid fa-flask text-amberAlert"></i>
-                        <span>LABORATORIUM // MODELE EKSPERYMENTALNE</span>
-                    </h2>
-                    <p class="text-xs font-mono text-matrixMuted mt-1">
-                        Szybkie modele bez obciążania głównego silnika: EMA Momentum, Markow Fast oraz Optymalizacja Kształtu 6.
-                    </p>
-                </div>
-                <button onclick="runExperimentalLab()" class="px-4 py-2 rounded-xl bg-amberAlert hover:bg-amber-300 text-voidBg font-display font-bold text-xs uppercase tracking-wider transition shrink-0">
-                    <i class="fa-solid fa-bolt mr-1"></i> Przelicz LAB
-                </button>
-            </div>
-            <div id="labResultsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
-        </section>
     <!-- Footer -->
     <footer class="app-layer border-t border-matrixLine bg-matrixCard/90 mt-10 py-5 text-xs font-mono text-matrixMuted">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -3095,7 +3077,7 @@
             const reserveFrag = document.createDocumentFragment();
 
             const activeWindowSet = new Set(activeWindows.map(w => w.code));
-            sortedDrawKeys.slice(0, 25).forEach(key => {
+            sortedDrawKeys.slice(0, 10).forEach(key => {
                 const [, dateStr, timeStr] = key.split('|');
                 const wd = getPolishWeekday(dateStr);
                 const pubDraw = publishedMap.get(key);
@@ -3708,93 +3690,225 @@
             if (manualClick) showToast('Nie znaleziono pliku JSON z losowaniami.', 'error');
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
+            window.addEventListener('DOMContentLoaded', () => {
             cleanupLegacyAutoPicksStorage();
             STATE.calcCache.clear();
             document.body.dataset.game = STATE.gameType;
             enforceLottoScheduleAndLockedPicks();
-            initMatrixRain();
             populateChamberBalls('mainDrumBalls', []);
             populateChamberBalls('drum180Balls', []);
             document.getElementById('manualDate').value = new Date().toISOString().split('T')[0];
             if (isMapAllowed()) {
                 populateChamberBalls('drumMapBalls', []);
-                renderMapAnalyzerTab();
                 startMapAutoRefresh();
             }
-            renderHitsVerificationTab();
             syncAllSectionsFromRepo(false);
+            requestAnimationFrame(() => initMatrixRain());
         });
-        function computeEmaScores(draws, maxNum, alpha = 0.08) {
-            const scores = new Array(maxNum + 1).fill(0);
-            const chrono = [...draws].reverse();
-            for (const d of chrono) {
-                for (let n = 1; n <= maxNum; n++) scores[n] *= (1 - alpha);
-                for (const num of d.numbers) scores[num] += alpha;
+/* ==================== ODRĘBNY SILNIK LAB: ADAPTIVE WALK-FORWARD ==================== */
+        function zNormalize(arr, maxNum) {
+            let sum = 0;
+            for (let n = 1; n <= maxNum; n++) sum += arr[n];
+            const mean = sum / maxNum;
+            let varSum = 0;
+            for (let n = 1; n <= maxNum; n++) {
+                const d = arr[n] - mean;
+                varSum += d * d;
             }
-            return scores;
+            const std = Math.sqrt(varSum / maxNum) || 1;
+            const out = new Float32Array(maxNum + 1);
+            for (let n = 1; n <= maxNum; n++) out[n] = (arr[n] - mean) / std;
+            return out;
         }
 
-        function computeFastMarkovScores(draws, maxNum) {
-            const scores = new Array(maxNum + 1).fill(0);
-            if (draws.length < 2) return scores;
-            const lastSet = new Set(draws[0].numbers);
-            for (let i = 1; i < draws.length; i++) {
-                const overlap = draws[i].numbers.filter(n => lastSet.has(n)).length;
-                if (overlap === 0) continue;
-                const w = overlap / draws[0].numbers.length;
-                for (const nextNum of draws[i - 1].numbers) scores[nextNum] += w;
+        function computeLabFeatures(draws, maxNum, drawSize) {
+            const nDraws = draws.length;
+            const emaFast = new Float32Array(maxNum + 1);
+            const emaSlow = new Float32Array(maxNum + 1);
+            const gap = new Int32Array(maxNum + 1).fill(nDraws);
+
+            const aFast = 0.14;
+            const aSlow = 0.03;
+            for (let i = nDraws - 1; i >= 0; i--) {
+                for (let n = 1; n <= maxNum; n++) {
+                    emaFast[n] *= (1 - aFast);
+                    emaSlow[n] *= (1 - aSlow);
+                }
+                for (const num of draws[i].numbers) {
+                    emaFast[num] += aFast;
+                    emaSlow[num] += aSlow;
+                    if (gap[num] === nDraws) gap[num] = i;
+                }
             }
-            return scores;
+
+            const momentum = new Float32Array(maxNum + 1);
+            const hazard = new Float32Array(maxNum + 1);
+            const expectedGap = maxNum / drawSize;
+            for (let n = 1; n <= maxNum; n++) {
+                momentum[n] = emaFast[n] - emaSlow[n];
+                hazard[n] = Math.min(3.0, gap[n] / Math.max(1, expectedGap));
+            }
+
+            const cooc = new Float32Array(maxNum + 1);
+            if (nDraws > 1) {
+                const lastSet = new Set(draws[0].numbers);
+                const lookback = Math.min(nDraws, 300);
+                for (let i = 1; i < lookback; i++) {
+                    const overlap = draws[i].numbers.filter(x => lastSet.has(x)).length;
+                    if (overlap === 0) continue;
+                    const w = overlap / drawSize;
+                    for (const nextNum of draws[i - 1].numbers) cooc[nextNum] += w;
+                }
+            }
+
+            return {
+                zMom: zNormalize(momentum, maxNum),
+                zHaz: zNormalize(hazard, maxNum),
+                zCooc: zNormalize(cooc, maxNum)
+            };
         }
 
-        function selectShapeOptimized6(scoreArr, maxNum) {
+        function pickShapeBalancedTop6(scores, maxNum) {
             const ranked = [];
-            for (let n = 1; n <= maxNum; n++) ranked.push({ n, s: scoreArr[n] });
-            ranked.sort((a, b) => b.s - a.s);
+            for (let n = 1; n <= maxNum; n++) ranked.push({ n, s: scores[n] });
+            ranked.sort((a, b) => b.s - a.s || a.n - b.n);
+
             const picked = [];
             let evenCnt = 0;
+            const deciles = new Int32Array(Math.ceil(maxNum / 10));
+
             for (const item of ranked) {
                 if (picked.length === 6) break;
                 const isEven = item.n % 2 === 0;
+                const dec = Math.floor((item.n - 1) / 10);
                 if (isEven && evenCnt >= 4) continue;
                 if (!isEven && picked.length - evenCnt >= 4) continue;
+                if (deciles[dec] >= 2) continue;
                 picked.push(item.n);
                 if (isEven) evenCnt++;
+                deciles[dec]++;
             }
             return picked.sort((a, b) => a - b);
         }
 
+        function scoreCombine(feat, wMom, wHaz, wCooc, maxNum) {
+            const out = new Float32Array(maxNum + 1);
+            for (let n = 1; n <= maxNum; n++) {
+                out[n] = feat.zMom[n] * wMom + feat.zHaz[n] * wHaz + feat.zCooc[n] * wCooc;
+            }
+            return out;
+        }
+
         function runExperimentalLab() {
             const grid = document.getElementById('labResultsGrid');
-            if (!grid) return;
+            const summaryBar = document.getElementById('labSummaryBar');
+            if (!grid || !summaryBar) return;
+
             const cfg = GAME_CONFIG[STATE.gameType];
-            const published = STATE.draws.filter(d => d.status === 'published' && d.numbers?.length >= 6);
-            if (!published.length) {
-                grid.innerHTML = `<div class="col-span-full text-xs font-mono text-matrixMuted">Brak danych do analizy LAB.</div>`;
+            const btSteps = Number(document.getElementById('labBacktestSelect')?.value || 50);
+            const published = STATE.draws
+                .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6)
+                .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+
+            if (published.length < btSteps + 40) {
+                summaryBar.innerHTML = '';
+                grid.innerHTML = `<div class="col-span-full text-xs font-mono text-matrixMuted">Za mało danych do backtestu (${published.length} losowań).</div>`;
                 return;
             }
-            const scoped = filterDrawsByScope(published, STATE.scopeMode, STATE.sessionFilter);
-            const ema = computeEmaScores(scoped, cfg.maxNum, 0.08);
-            const markov = computeFastMarkovScores(scoped, cfg.maxNum);
-            const blend = new Array(cfg.maxNum + 1).fill(0);
-            for (let n = 1; n <= cfg.maxNum; n++) blend[n] = ema[n] * 0.55 + markov[n] * 0.45;
 
-            const models = [
-                { title: 'EMA Momentum', desc: 'Wykładniczo ważona świeżość liczb.', nums: selectShapeOptimized6(ema, cfg.maxNum), badge: 'text-phosphorBright border-phosphor/30' },
-                { title: 'Markow Fast', desc: 'Przejścia na bazie nakładania się losowań.', nums: selectShapeOptimized6(markov, cfg.maxNum), badge: 'text-teal-300 border-cyberTeal/30' },
-                { title: 'Blend + Kształt 6', desc: 'Miks EMA/Markow z limitem parzystości (max 4/2).', nums: selectShapeOptimized6(blend, cfg.maxNum), badge: 'text-amberAlert border-amber-400/30' }
+            const scoped = filterDrawsByScope(published, STATE.scopeMode, STATE.sessionFilter);
+            const baseDraws = scoped.length >= btSteps + 40 ? scoped : published;
+
+            const weightProfiles = [
+                { name: 'Balanced Z-Score', w: [0.34, 0.33, 0.33] },
+                { name: 'Momentum Focus', w: [0.55, 0.15, 0.30] },
+                { name: 'Hazard Reversion', w: [0.15, 0.55, 0.30] },
+                { name: 'Markov Co-occur', w: [0.20, 0.20, 0.60] }
             ];
 
-            grid.innerHTML = models.map(m => `
+            const profileHits = weightProfiles.map(() => 0);
+
+            for (let t = 0; t < btSteps; t++) {
+                const targetDraw = new Set(baseDraws[t].numbers);
+                const trainSlice = baseDraws.slice(t + 1, t + 1 + 220);
+                const feat = computeLabFeatures(trainSlice, cfg.maxNum, cfg.drawSize);
+                weightProfiles.forEach((p, idx) => {
+                    const combined = scoreCombine(feat, p.w[0], p.w[1], p.w[2], cfg.maxNum);
+                    const top6 = pickShapeBalancedTop6(combined, cfg.maxNum);
+                    for (const num of top6) if (targetDraw.has(num)) profileHits[idx]++;
+                });
+            }
+
+            let bestIdx = 0;
+            for (let i = 1; i < profileHits.length; i++) {
+                if (profileHits[i] > profileHits[bestIdx]) bestIdx = i;
+            }
+
+            const bestProfile = weightProfiles[bestIdx];
+            const bestAvg = profileHits[bestIdx] / btSteps;
+            const expectedRandom = (6 * cfg.drawSize) / cfg.maxNum;
+            const delta = bestAvg - expectedRandom;
+
+            const currentFeat = computeLabFeatures(baseDraws.slice(0, 220), cfg.maxNum, cfg.drawSize);
+            const adaptiveScores = scoreCombine(currentFeat, bestProfile.w[0], bestProfile.w[1], bestProfile.w[2], cfg.maxNum);
+
+            const adaptiveTop6 = pickShapeBalancedTop6(adaptiveScores, cfg.maxNum);
+            const momentumTop6 = pickShapeBalancedTop6(currentFeat.zMom, cfg.maxNum);
+            const coocTop6 = pickShapeBalancedTop6(currentFeat.zCooc, cfg.maxNum);
+
+            summaryBar.innerHTML = `
+                <div class="matrix-panel rounded-2xl p-3.5">
+                    <div class="text-[11px] font-mono text-matrixMuted">Zwycięski profil wag</div>
+                    <div class="text-sm sm:text-base font-display font-bold text-amberAlert mt-0.5">${bestProfile.name}</div>
+                    <div class="text-[10px] font-mono text-matrixMuted mt-1">Wagi: ${bestProfile.w.map(x => Math.round(x * 100) + '%').join(' / ')}</div>
+                </div>
+                <div class="matrix-panel rounded-2xl p-3.5">
+                    <div class="text-[11px] font-mono text-matrixMuted">Średnia w backteście (${btSteps})</div>
+                    <div class="text-xl font-display font-bold text-phosphorBright">${bestAvg.toFixed(2)} / 6</div>
+                    <div class="text-[10px] font-mono text-matrixMuted mt-1">Łącznie trafień: ${profileHits[bestIdx]}</div>
+                </div>
+                <div class="matrix-panel rounded-2xl p-3.5">
+                    <div class="text-[11px] font-mono text-matrixMuted">Wartość losowa (baza)</div>
+                    <div class="text-xl font-display font-bold text-teal-300">${expectedRandom.toFixed(2)} / 6</div>
+                    <div class="text-[10px] font-mono ${delta >= 0 ? 'text-phosphorBright' : 'text-red-300'} mt-1">Różnica: ${delta >= 0 ? '+' : ''}${delta.toFixed(2)}</div>
+                </div>
+                <div class="matrix-panel rounded-2xl p-3.5">
+                    <div class="text-[11px] font-mono text-matrixMuted">Okno treningowe</div>
+                    <div class="text-xl font-display font-bold text-matrixText">220 los.</div>
+                    <div class="text-[10px] font-mono text-matrixMuted mt-1">Walk-forward bez leakage</div>
+                </div>
+            `;
+
+            const cards = [
+                {
+                    title: `Adaptacyjny Z-Score (${bestProfile.name})`,
+                    desc: 'Zestaw z profilem wag, który uzyskał najwyższy wynik w backteście.',
+                    nums: adaptiveTop6,
+                    badge: 'text-amberAlert border-amber-400/40 bg-amber-500/15'
+                },
+                {
+                    title: 'EMA Momentum (Fast − Slow)',
+                    desc: 'Różnica między szybką (α=0.14) a wolną (α=0.03) średnią wykładniczą.',
+                    nums: momentumTop6,
+                    badge: 'text-phosphorBright border-phosphor/35 bg-phosphor/15'
+                },
+                {
+                    title: 'Co-occurrence (Lift 300 los.)',
+                    desc: 'Liczby najczęściej występujące po układach zbliżonych do ostatniego losowania.',
+                    nums: coocTop6,
+                    badge: 'text-teal-300 border-cyberTeal/35 bg-cyberTeal/15'
+                }
+            ];
+
+            grid.innerHTML = cards.map(c => `
                 <div class="matrix-panel rounded-2xl p-4 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="font-display font-bold text-matrixText">${m.title}</span>
-                        <span class="text-[10px] font-mono px-2 py-0.5 rounded border ${m.badge}">LAB</span>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-display font-bold text-matrixText text-sm sm:text-base">${c.title}</span>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded border ${c.badge} shrink-0">LAB</span>
                     </div>
-                    <p class="text-[11px] text-matrixMuted">${m.desc}</p>
+                    <p class="text-[11px] text-matrixMuted">${c.desc}</p>
                     <div class="flex flex-wrap gap-2">
-                        ${m.nums.map(n => `<span class="w-9 h-9 rounded-full lotto-sphere-gold flex items-center justify-center font-mono text-xs font-bold">${n}</span>`).join('')}
+                        ${c.nums.map(n => `<span class="w-9 h-9 rounded-full lotto-sphere-gold flex items-center justify-center font-mono text-xs font-bold">${n}</span>`).join('')}
                     </div>
                 </div>
             `).join('');
