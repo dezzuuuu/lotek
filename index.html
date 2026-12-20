@@ -1073,7 +1073,7 @@
         }
 
         const USER_PICKS_STORAGE_KEY = 'lottoai_user_picks_v1';
-        const AUTO_PICKS_STORAGE_KEY = 'lottoai_auto_picks_v8';
+        const AUTO_PICKS_STORAGE_KEY = 'lottoai_auto_picks_v9';
         const MAP_DATA_STORAGE_KEY = 'lottoai_multipasko_map_v1';
         const AUTO_WINDOWS = [
             { code: 'ALL_TIME', label: 'Cała baza', badgeClass: 'text-phosphorBright bg-phosphor/15 border-phosphor/35' },
@@ -3809,8 +3809,8 @@
             }
             return out;
         }
-        function computeLabPicksForDraws(baseDraws, cfg, btSteps = 50) {
-            if (!Array.isArray(baseDraws) || baseDraws.length < btSteps + 40) return null;
+function computeLabPicksForDraws(baseDraws, cfg, btSteps = 50) {
+            if (!Array.isArray(baseDraws) || baseDraws.length < 6) return null;
 
             const weightProfiles = [
                 { name: 'Balanced Z-Score', w: [0.34, 0.33, 0.33] },
@@ -3819,11 +3819,15 @@
                 { name: 'Markov Co-occur', w: [0.20, 0.20, 0.60] }
             ];
 
+            // Dynamiczne dopasowanie okna dla mniejszych baz (np. Lotto 31 losowań)
+            const effBt = Math.min(btSteps, Math.max(3, Math.floor(baseDraws.length * 0.45)));
+            const effTrain = Math.min(220, Math.max(5, baseDraws.length - effBt));
             const profileHits = weightProfiles.map(() => 0);
 
-            for (let t = 0; t < btSteps; t++) {
+            for (let t = 0; t < effBt; t++) {
                 const targetDraw = new Set(baseDraws[t].numbers);
-                const trainSlice = baseDraws.slice(t + 1, t + 1 + 220);
+                const trainSlice = baseDraws.slice(t + 1, t + 1 + effTrain);
+                if (trainSlice.length < 2) continue;
                 const feat = computeLabFeatures(trainSlice, cfg.maxNum, cfg.drawSize);
                 weightProfiles.forEach((p, idx) => {
                     const combined = scoreCombine(feat, p.w[0], p.w[1], p.w[2], cfg.maxNum);
@@ -3838,13 +3842,17 @@
             }
 
             const bestProfile = weightProfiles[bestIdx];
-            const currentFeat = computeLabFeatures(baseDraws.slice(0, btSteps), cfg.maxNum, cfg.drawSize);
+            const currentSlice = baseDraws.slice(0, Math.min(baseDraws.length, btSteps));
+            const currentFeat = computeLabFeatures(currentSlice, cfg.maxNum, cfg.drawSize);
             const adaptiveScores = scoreCombine(currentFeat, bestProfile.w[0], bestProfile.w[1], bestProfile.w[2], cfg.maxNum);
 
             return {
                 bestProfile,
                 bestHits: profileHits[bestIdx],
-                bestAvg: profileHits[bestIdx] / btSteps,
+                bestAvg: profileHits[bestIdx] / effBt,
+                effBt,
+                effTrain,
+                requestedBt: btSteps,
                 adaptiveTop6: pickShapeBalancedTop6(adaptiveScores, cfg.maxNum),
                 momentumTop6: pickShapeBalancedTop6(currentFeat.zMom, cfg.maxNum),
                 coocTop6: pickShapeBalancedTop6(currentFeat.zCooc, cfg.maxNum)
@@ -3861,62 +3869,29 @@
                 .filter(d => d.status === 'published' && Array.isArray(d.numbers) && d.numbers.length >= 6)
                 .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
 
-            if (published.length < btSteps + 40) {
+            const scoped = filterDrawsByScope(published, STATE.scopeMode, STATE.sessionFilter);
+            const baseDraws = scoped.length >= 6 ? scoped : published;
+
+            const labRes = computeLabPicksForDraws(baseDraws, cfg, btSteps);
+            if (!labRes) {
                 summaryBar.innerHTML = '';
-                grid.innerHTML = `<div class="col-span-full text-xs font-mono text-matrixMuted">Za mało danych do backtestu (${published.length} losowań).</div>`;
+                grid.innerHTML = `<div class="col-span-full text-xs font-mono text-matrixMuted">Za mało danych do backtestu (${baseDraws.length} losowań, min. 6).</div>`;
                 return;
             }
 
-            const scoped = filterDrawsByScope(published, STATE.scopeMode, STATE.sessionFilter);
-            const baseDraws = scoped.length >= btSteps + 40 ? scoped : published;
-
-            const weightProfiles = [
-                { name: 'Balanced Z-Score', w: [0.34, 0.33, 0.33] },
-                { name: 'Momentum Focus', w: [0.55, 0.15, 0.30] },
-                { name: 'Hazard Reversion', w: [0.15, 0.55, 0.30] },
-                { name: 'Markov Co-occur', w: [0.20, 0.20, 0.60] }
-            ];
-
-            const profileHits = weightProfiles.map(() => 0);
-
-            for (let t = 0; t < btSteps; t++) {
-                const targetDraw = new Set(baseDraws[t].numbers);
-                const trainSlice = baseDraws.slice(t + 1, t + 1 + 220);
-                const feat = computeLabFeatures(trainSlice, cfg.maxNum, cfg.drawSize);
-                weightProfiles.forEach((p, idx) => {
-                    const combined = scoreCombine(feat, p.w[0], p.w[1], p.w[2], cfg.maxNum);
-                    const top6 = pickShapeBalancedTop6(combined, cfg.maxNum);
-                    for (const num of top6) if (targetDraw.has(num)) profileHits[idx]++;
-                });
-            }
-
-            let bestIdx = 0;
-            for (let i = 1; i < profileHits.length; i++) {
-                if (profileHits[i] > profileHits[bestIdx]) bestIdx = i;
-            }
-
-            const bestProfile = weightProfiles[bestIdx];
-            const bestAvg = profileHits[bestIdx] / btSteps;
             const expectedRandom = (6 * cfg.drawSize) / cfg.maxNum;
-            const delta = bestAvg - expectedRandom;
-
-            const currentFeat = computeLabFeatures(baseDraws.slice(0, btSteps), cfg.maxNum, cfg.drawSize);
-            const adaptiveScores = scoreCombine(currentFeat, bestProfile.w[0], bestProfile.w[1], bestProfile.w[2], cfg.maxNum);
-
-            const adaptiveTop6 = pickShapeBalancedTop6(adaptiveScores, cfg.maxNum);
-            const momentumTop6 = pickShapeBalancedTop6(currentFeat.zMom, cfg.maxNum);
-            const coocTop6 = pickShapeBalancedTop6(currentFeat.zCooc, cfg.maxNum);
+            const delta = labRes.bestAvg - expectedRandom;
 
             summaryBar.innerHTML = `
                 <div class="matrix-panel rounded-2xl p-3.5">
                     <div class="text-[11px] font-mono text-matrixMuted">Zwycięski profil wag</div>
-                    <div class="text-sm sm:text-base font-display font-bold text-amberAlert mt-0.5">${bestProfile.name}</div>
-                    <div class="text-[10px] font-mono text-matrixMuted mt-1">Wagi: ${bestProfile.w.map(x => Math.round(x * 100) + '%').join(' / ')}</div>
+                    <div class="text-sm sm:text-base font-display font-bold text-amberAlert mt-0.5">${labRes.bestProfile.name}</div>
+                    <div class="text-[10px] font-mono text-matrixMuted mt-1">Wagi: ${labRes.bestProfile.w.map(x => Math.round(x * 100) + '%').join(' / ')}</div>
                 </div>
                 <div class="matrix-panel rounded-2xl p-3.5">
-                    <div class="text-[11px] font-mono text-matrixMuted">Średnia w backteście (${btSteps})</div>
-                    <div class="text-xl font-display font-bold text-phosphorBright">${bestAvg.toFixed(2)} / 6</div>
-                    <div class="text-[10px] font-mono text-matrixMuted mt-1">Łącznie trafień: ${profileHits[bestIdx]}</div>
+                    <div class="text-[11px] font-mono text-matrixMuted">Średnia w backteście (${labRes.effBt} z ${btSteps})</div>
+                    <div class="text-xl font-display font-bold text-phosphorBright">${labRes.bestAvg.toFixed(2)} / 6</div>
+                    <div class="text-[10px] font-mono text-matrixMuted mt-1">Łącznie trafień: ${labRes.bestHits}</div>
                 </div>
                 <div class="matrix-panel rounded-2xl p-3.5">
                     <div class="text-[11px] font-mono text-matrixMuted">Wartość losowa (baza)</div>
@@ -3925,28 +3900,28 @@
                 </div>
                 <div class="matrix-panel rounded-2xl p-3.5">
                     <div class="text-[11px] font-mono text-matrixMuted">Okno treningowe</div>
-                    <div class="text-xl font-display font-bold text-matrixText">${btSteps} los.</div>
-                    <div class="text-[10px] font-mono text-matrixMuted mt-1">Walk-forward bez leakage</div>
+                    <div class="text-xl font-display font-bold text-matrixText">${labRes.effTrain} los.</div>
+                    <div class="text-[10px] font-mono text-matrixMuted mt-1">Baza: ${baseDraws.length} los.</div>
                 </div>
             `;
 
             const cards = [
                 {
-                    title: `Adaptacyjny Z-Score (${bestProfile.name})`,
+                    title: `Adaptacyjny Z-Score (${labRes.bestProfile.name})`,
                     desc: 'Zestaw z profilem wag, który uzyskał najwyższy wynik w backteście.',
-                    nums: adaptiveTop6,
+                    nums: labRes.adaptiveTop6,
                     badge: 'text-amberAlert border-amber-400/40 bg-amber-500/15'
                 },
                 {
                     title: 'EMA Momentum (Fast − Slow)',
                     desc: 'Różnica między szybką (α=0.14) a wolną (α=0.03) średnią wykładniczą.',
-                    nums: momentumTop6,
+                    nums: labRes.momentumTop6,
                     badge: 'text-phosphorBright border-phosphor/35 bg-phosphor/15'
                 },
                 {
-                    title: 'Co-occurrence (Lift ${btSteps} los.)',
+                    title: `Co-occurrence (Lift ${Math.min(baseDraws.length, btSteps)} los.)`,
                     desc: 'Liczby najczęściej występujące po układach zbliżonych do ostatniego losowania.',
-                    nums: coocTop6,
+                    nums: labRes.coocTop6,
                     badge: 'text-teal-300 border-cyberTeal/35 bg-cyberTeal/15'
                 }
             ];
