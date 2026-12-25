@@ -37,8 +37,9 @@ def is_future_draw(iso_date: str, draw_time: str, now_pl: datetime) -> bool:
 
 
 def czy_duplikat_w_dniu(baza: dict, iso_date: str, nums: list[int]) -> bool:
+    target = set(nums)
     for v in baza.values():
-        if v["date"] == iso_date and v["numbers"] == nums:
+        if v["date"] == iso_date and set(v["numbers"]) == target:
             return True
     return False
 
@@ -59,18 +60,19 @@ def wczytaj_istniejaca_baze():
             and len(x["numbers"]) == 20
         ]
 
-        widziane_w_dniu: dict[str, list[list[int]]] = {}
+        widziane_w_dniu: dict[str, list[set[int]]] = {}
         oczyszczone = []
         for item in sorted(opublikowane, key=lambda x: (x.get("date", ""), x.get("time", ""))):
             d = item.get("date", "")
             nums = sorted(set(int(n) for n in item["numbers"] if 1 <= int(n) <= 80))
             if len(nums) != 20:
                 continue
+            nums_set = set(nums)
             poprzednie = widziane_w_dniu.setdefault(d, [])
-            if nums in poprzednie:
+            if nums_set in poprzednie:
                 print(f"Usunięto duplikat liczb w dniu {d} ({item.get('time')}): {nums}")
                 continue
-            poprzednie.append(nums)
+            poprzednie.append(nums_set)
             oczyszczone.append({
                 "date": d,
                 "time": item.get("time", "14:00"),
@@ -85,18 +87,33 @@ def wczytaj_istniejaca_baze():
 
 
 def clean_row_text(text: str) -> str:
+    # Usuń daty i godziny (w tym np. 14:07, 22:00)
     cleaned = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", " ", text)
     cleaned = re.sub(r"\b\d{2}[./-]\d{2}[./-]\d{4}\b", " ", cleaned)
-    cleaned = re.sub(r"\b\d{1,2}:\d{2}\b", " ", cleaned)
+    cleaned = re.sub(r"\b\d{1,2}:\d{2}(?::\d{2})?\b", " ", cleaned)
     cleaned = re.sub(r"\b(?:nr|numer|losowanie)\s*#?\s*\d+\b", " ", cleaned, flags=re.IGNORECASE)
-    # Usuń duże liczby (np. numery losowań typu 17190) i fragmenty typu "Plus: 12"
     cleaned = re.sub(r"\bplus\s*:?\s*\d{1,2}\b", " ", cleaned, flags=re.IGNORECASE)
+    # Usuń liczby 3-cyfrowe i większe (np. numery losowań)
     cleaned = re.sub(r"\b\d{3,}\b", " ", cleaned)
     return cleaned
 
 
 def extract_20_numbers(text: str) -> list[int]:
+    """Wyciąga dokładnie 20 unikalnych liczb 1..80 z czystego bloku jednego losowania."""
     cleaned = clean_row_text(text)
+
+    # Najpierw szukaj typowego ciągu 20 liczb rozdzielonych przecinkami (np. 02,03,09,...)
+    comma_blocks = re.findall(r"(?:\b\d{1,2}\b\s*,\s*){19}\b\d{1,2}\b", cleaned)
+    if comma_blocks:
+        nums = []
+        for tok in re.findall(r"\b\d{1,2}\b", comma_blocks[0]):
+            val = int(tok)
+            if 1 <= val <= 80 and val not in nums:
+                nums.append(val)
+        if len(nums) == 20:
+            return sorted(nums)
+
+    # Fallback: zbieraj kolejne liczby 1..80
     nums = []
     for tok in re.findall(r"\b\d{1,2}\b", cleaned):
         val = int(tok)
@@ -107,73 +124,61 @@ def extract_20_numbers(text: str) -> list[int]:
     return sorted(nums) if len(nums) == 20 else []
 
 
-def split_two_draws_from_text(text: str) -> tuple[list[int], list[int]] | None:
-    """Dzieli tekst zawierający dwa losowania w jednym wierszu, zachowując wspólne liczby."""
+def extract_all_20_draws_from_text(text: str) -> list[list[int]]:
+    """Wyciąga wszystkie niezależne zestawy 20 liczb z jednego bloku HTML/tekstu."""
     cleaned = clean_row_text(text)
+
+    # 1. Priorytet: ciągi rozdzielone przecinkami (tak formatuje je Multipasko)
+    comma_blocks = re.findall(r"(?:\b\d{1,2}\b\s*,\s*){19}\b\d{1,2}\b", cleaned)
+    draws = []
+    if comma_blocks:
+        for block in comma_blocks:
+            nums = []
+            for tok in re.findall(r"\b\d{1,2}\b", block):
+                val = int(tok)
+                if 1 <= val <= 80 and val not in nums:
+                    nums.append(val)
+            if len(nums) == 20:
+                s = sorted(nums)
+                if s not in draws:
+                    draws.append(s)
+        if draws:
+            return draws
+
+    # 2. Fallback: sekwencyjne dzielenie po 20 unikalnych liczb
     tokens = [int(t) for t in re.findall(r"\b\d{1,2}\b", cleaned) if 1 <= int(t) <= 80]
-    if len(tokens) < 40:
-        return None
-
-    first_draw = []
     idx = 0
-    while idx < len(tokens) and len(first_draw) < 20:
-        val = tokens[idx]
-        if val not in first_draw:
-            first_draw.append(val)
-        idx += 1
+    while idx < len(tokens):
+        current = []
+        while idx < len(tokens) and len(current) < 20:
+            val = tokens[idx]
+            if val not in current:
+                current.append(val)
+            idx += 1
+        if len(current) == 20:
+            s = sorted(current)
+            if s not in draws:
+                draws.append(s)
+    return draws
 
-    if len(first_draw) != 20:
+
+def normalize_date(raw_date: str) -> str:
+    if re.match(r"^\d{2}[./-]\d{2}[./-]\d{4}$", raw_date):
+        parts = re.split(r"[./-]", raw_date)
+        return f"{parts[2]}-{parts[1]}-{parts[0]}"
+    return raw_date
+
+
+def map_time(raw_time: str | None) -> str | None:
+    if not raw_time:
         return None
-
-    # Drugie losowanie zbiera unikalne liczby NIEZALEŻNIE od pierwszego
-    second_draw = []
-    while idx < len(tokens) and len(second_draw) < 20:
-        val = tokens[idx]
-        if val not in second_draw:
-            second_draw.append(val)
-        idx += 1
-
-    if len(second_draw) != 20:
-        return None
-
-    s1, s2 = sorted(first_draw), sorted(second_draw)
-    if s1 == s2:
-        return None
-    return s1, s2
-
-
-def parsuj_tekst_awaryjnie(html_text: str, dzis_str: str, teraz_godz: int):
-    clean_text = re.sub(r"<[^>]+>", " ", html_text)
-    clean_text = re.sub(r"&nbsp;|&#160;", " ", clean_text)
-    clean_text = re.sub(r"\s+", " ", clean_text)
-
-    date_pattern = re.compile(r"\b(\d{2}\.\d{2}\.\d{4}|\d{4}-\d{2}-\d{2})\b")
-    matches = list(date_pattern.finditer(clean_text))
-    surowe = []
-
-    for idx, m in enumerate(matches):
-        raw_date = m.group(1)
-        start_pos = max(0, m.start() - 35)
-        end_pos = matches[idx + 1].start() if idx + 1 < len(matches) else len(clean_text)
-        block = clean_text[start_pos:end_pos]
-
-        if "." in raw_date:
-            dd, mm, yyyy = raw_date.split(".")
-            iso_date = f"{yyyy}-{mm}-{dd}"
-        else:
-            iso_date = raw_date
-
-        godz_match = re.search(r"\b(14:00|22:00)\b", block)
-        nums = extract_20_numbers(block)
-        if len(nums) == 20:
-            surowe.append({
-                "date": iso_date,
-                "time": godz_match.group(1) if godz_match else None,
-                "status": "published",
-                "numbers": nums,
-            })
-
-    return scal_wpisy_dnia(surowe, dzis_str, teraz_godz)
+    hh = int(raw_time.split(":")[0])
+    # Na Multipasko losowania mogą mieć realną godzinę publikacji np. 14:07 lub 22:05
+    if 13 <= hh <= 16:
+        return "14:00"
+    if 21 <= hh <= 23:
+        return "22:00"
+    return None
 
 
 def scal_wpisy_dnia(surowe_wpisy: list[dict], dzis_str: str, teraz_godz: int) -> list[dict]:
@@ -187,41 +192,56 @@ def scal_wpisy_dnia(surowe_wpisy: list[dict], dzis_str: str, teraz_godz: int) ->
     for d in sorted(pogrupowane.keys(), reverse=True):
         wpisy_dnia = pogrupowane[d]
         wybrane_po_godz: dict[str, dict] = {}
+        uzyte_zestawy: list[set[int]] = []
 
-        # 1. Najpierw wpisy z jawną godziną 14:00 / 22:00
+        # 1. Najpierw wpisy z rozpoznaną godziną 14:00 / 22:00
         for w in wpisy_dnia:
             g = w["time"]
             if g not in ("14:00", "22:00"):
                 continue
-            if g in wybrane_po_godz:
+            nums_set = set(w["numbers"])
+            if g in wybrane_po_godz or nums_set in uzyte_zestawy:
                 continue
-            if any(existing["numbers"] == w["numbers"] for existing in wybrane_po_godz.values()):
+            wybrane_po_godz[g] = {
+                "date": d,
+                "time": g,
+                "status": "published",
+                "numbers": w["numbers"],
+            }
+            uzyte_zestawy.append(nums_set)
+
+        # 2. Potem wpisy bez jawnej godziny (ułożone od najnowszego: górny to 22:00, dolny to 14:00)
+        bez_godziny = []
+        for w in wpisy_dnia:
+            if w["time"] in ("14:00", "22:00"):
                 continue
-            wybrane_po_godz[g] = w
+            nums_set = set(w["numbers"])
+            if nums_set in uzyte_zestawy:
+                continue
+            if any(set(x["numbers"]) == nums_set for x in bez_godziny):
+                continue
+            bez_godziny.append(w)
 
-        # 2. Potem wpisy bez jawnej godziny — na Multipasko są ułożone od najnowszego:
-        #    górny wpis dnia to 22:00, dolny to 14:00
-        bez_godziny = [
-            w for w in wpisy_dnia
-            if w["time"] not in ("14:00", "22:00")
-            and not any(existing["numbers"] == w["numbers"] for existing in wybrane_po_godz.values())
-        ]
-
-        unikalne_bez_godz = []
         for w in bez_godziny:
-            if not any(u["numbers"] == w["numbers"] for u in unikalne_bez_godz):
-                unikalne_bez_godz.append(w)
-
-        for w in unikalne_bez_godz:
             if len(wybrane_po_godz) >= 2:
                 break
-
-            if len(unikalne_bez_godz) == 1 and not wybrane_po_godz and d == dzis_str and teraz_godz < 22:
-                wybrane_po_godz["14:00"] = {**w, "time": "14:00"}
+            nums_set = set(w["numbers"])
+            if len(bez_godziny) == 1 and not wybrane_po_godz and d == dzis_str and teraz_godz < 22:
+                slot = "14:00"
             elif "22:00" not in wybrane_po_godz:
-                wybrane_po_godz["22:00"] = {**w, "time": "22:00"}
+                slot = "22:00"
             elif "14:00" not in wybrane_po_godz:
-                wybrane_po_godz["14:00"] = {**w, "time": "14:00"}
+                slot = "14:00"
+            else:
+                break
+
+            wybrane_po_godz[slot] = {
+                "date": d,
+                "time": slot,
+                "status": "published",
+                "numbers": w["numbers"],
+            }
+            uzyte_zestawy.append(nums_set)
 
         for g in ("22:00", "14:00"):
             if g in wybrane_po_godz:
@@ -230,57 +250,103 @@ def scal_wpisy_dnia(surowe_wpisy: list[dict], dzis_str: str, teraz_godz: int) ->
     return wyniki
 
 
+def parsuj_tekst_awaryjnie(html_text: str, dzis_str: str, teraz_godz: int):
+    clean_text = re.sub(r"<[^>]+>", " ", html_text)
+    clean_text = re.sub(r"&nbsp;|&#160;", " ", clean_text)
+    clean_text = re.sub(r"\s+", " ", clean_text)
+
+    date_pattern = re.compile(r"\b(\d{2}[./-]\d{2}[./-]\d{4}|\d{4}-\d{2}-\d{2})\b")
+    matches = list(date_pattern.finditer(clean_text))
+    surowe = []
+
+    for idx, m in enumerate(matches):
+        iso_date = normalize_date(m.group(1))
+        start_pos = m.start()
+        end_pos = matches[idx + 1].start() if idx + 1 < len(matches) else len(clean_text)
+        block = clean_text[start_pos:end_pos]
+
+        time_match = re.search(r"\b(\d{1,2}:\d{2})\b", block)
+        mapped_time = map_time(time_match.group(1)) if time_match else None
+
+        draws = extract_all_20_draws_from_text(block)
+        for d_nums in draws:
+            surowe.append({
+                "date": iso_date,
+                "time": mapped_time if len(draws) == 1 else None,
+                "status": "published",
+                "numbers": d_nums,
+            })
+
+    return scal_wpisy_dnia(surowe, dzis_str, teraz_godz)
+
+
 def parsuj_strone(html_text, dzis_str, teraz_godz):
     soup = BeautifulSoup(html_text, "html.parser")
     surowe_wpisy = []
     ostatnia_znana_data = None
+    ostatnia_znana_godz = None
 
-    for tr in soup.select("table tr, .wyniki tr, .losowanie"):
+    # Wybieraj WYŁĄCZNIE wiersze tabeli, żeby nie parsować podwójnie zagnieżdżonych divów/klas
+    rows = soup.select("table tr")
+    if not rows:
+        rows = soup.select(".wyniki tr, .losowanie")
+
+    for tr in rows:
+        # Pomiń wiersze nagłówkowe lub kontenery zawierające inne zagnieżdżone tabele
+        if tr.find("table"):
+            continue
+
         text = " ".join(tr.get_text(" ", strip=True).split())
         if not text:
             continue
 
         data_match = re.search(r"\b(\d{4}-\d{2}-\d{2}|\d{2}[./-]\d{2}[./-]\d{4})\b", text)
         if data_match:
-            raw_date = data_match.group(1)
-            if re.match(r"\d{2}[./-]\d{2}[./-]\d{4}", raw_date):
-                parts = re.split(r"[./-]", raw_date)
-                ostatnia_znana_data = f"{parts[2]}-{parts[1]}-{parts[0]}"
-            else:
-                ostatnia_znana_data = raw_date
+            ostatnia_znana_data = normalize_date(data_match.group(1))
+            time_match = re.search(r"\b(\d{1,2}:\d{2})\b", text)
+            ostatnia_znana_godz = map_time(time_match.group(1)) if time_match else None
 
         if not ostatnia_znana_data:
             continue
 
-        godz_matches = re.findall(r"\b(14:00|22:00)\b", text)
-        unikalne_godz = list(dict.fromkeys(godz_matches))
+        godz_matches = re.findall(r"\b(\d{1,2}:\d{2})\b", text)
+        mapped_times = []
+        for gm in godz_matches:
+            mt = map_time(gm)
+            if mt and mt not in mapped_times:
+                mapped_times.append(mt)
 
-        if len(unikalne_godz) == 2:
-            split_res = split_two_draws_from_text(text)
-            if split_res:
-                first_nums, second_nums = split_res
+        draws = extract_all_20_draws_from_text(text)
+        if not draws:
+            continue
+
+        if len(draws) >= 2 and len(mapped_times) >= 2:
+            for d_nums, d_time in zip(draws[:2], mapped_times[:2]):
                 surowe_wpisy.append({
                     "date": ostatnia_znana_data,
-                    "time": unikalne_godz[0],
+                    "time": d_time,
                     "status": "published",
-                    "numbers": first_nums,
+                    "numbers": d_nums,
                 })
-                surowe_wpisy.append({
-                    "date": ostatnia_znana_data,
-                    "time": unikalne_godz[1],
-                    "status": "published",
-                    "numbers": second_nums,
-                })
-                continue
-
-        nums = extract_20_numbers(text)
-        if len(nums) == 20:
+        elif len(draws) == 1:
+            t = mapped_times[0] if mapped_times else ostatnia_znana_godz
             surowe_wpisy.append({
                 "date": ostatnia_znana_data,
-                "time": unikalne_godz[0] if len(unikalne_godz) == 1 else None,
+                "time": t,
                 "status": "published",
-                "numbers": nums,
+                "numbers": draws[0],
             })
+            # Po przypisaniu do wiersza wyzeruj godzinę z poprzedniego wiersza
+            ostatnia_znana_godz = None
+        else:
+            for d_nums in draws:
+                surowe_wpisy.append({
+                    "date": ostatnia_znana_data,
+                    "time": None,
+                    "status": "published",
+                    "numbers": d_nums,
+                })
+            ostatnia_znana_godz = None
 
     if not surowe_wpisy:
         return parsuj_tekst_awaryjnie(html_text, dzis_str, teraz_godz)
