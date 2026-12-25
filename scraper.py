@@ -192,20 +192,26 @@ def scal_wpisy_dnia(surowe_wpisy: list[dict], dzis_str: str, teraz_godz: int) ->
                 continue
             wybrane_po_godz[g] = w
 
-        # 2. Potem wpisy bez jawnej godziny — wyłącznie z unikalnym zestawem 20 liczb
-        for w in wpisy_dnia:
-            if w["time"] in ("14:00", "22:00"):
-                continue
+        # 2. Potem wpisy bez jawnej godziny — na Multipasko są ułożone od najnowszego:
+        #    górny wpis dnia to 22:00, dolny to 14:00
+        bez_godziny = [
+            w for w in wpisy_dnia
+            if w["time"] not in ("14:00", "22:00")
+            and not any(existing["numbers"] == w["numbers"] for existing in wybrane_po_godz.values())
+        ]
+
+        unikalne_bez_godz = []
+        for w in bez_godziny:
+            if not any(u["numbers"] == w["numbers"] for u in unikalne_bez_godz):
+                unikalne_bez_godz.append(w)
+
+        for w in unikalne_bez_godz:
             if len(wybrane_po_godz) >= 2:
                 break
-            if any(existing["numbers"] == w["numbers"] for existing in wybrane_po_godz.values()):
-                continue
 
-            if "22:00" not in wybrane_po_godz and (
-                "14:00" in wybrane_po_godz
-                or (d == dzis_str and teraz_godz >= 22)
-                or (d != dzis_str and d < "2012-06-11")
-            ):
+            if len(unikalne_bez_godz) == 1 and not wybrane_po_godz and d == dzis_str and teraz_godz < 22:
+                wybrane_po_godz["14:00"] = {**w, "time": "14:00"}
+            elif "22:00" not in wybrane_po_godz:
                 wybrane_po_godz["22:00"] = {**w, "time": "22:00"}
             elif "14:00" not in wybrane_po_godz:
                 wybrane_po_godz["14:00"] = {**w, "time": "14:00"}
