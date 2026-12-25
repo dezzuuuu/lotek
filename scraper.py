@@ -36,6 +36,13 @@ def is_future_draw(iso_date: str, draw_time: str, now_pl: datetime) -> bool:
         return False
 
 
+def czy_duplikat_w_dniu(baza: dict, iso_date: str, nums: list[int]) -> bool:
+    for v in baza.values():
+        if v["date"] == iso_date and v["numbers"] == nums:
+            return True
+    return False
+
+
 def wczytaj_istniejaca_baze():
     if not os.path.exists(DATA_FILE):
         return []
@@ -358,9 +365,13 @@ def pobierz_wyniki_14_22():
                 if len(item.get("numbers", [])) != 20:
                     continue
                 klucz = f"{item['date']}_{item['time']}"
-                if klucz not in unikalne:
-                    unikalne[klucz] = item
-                    nowe_main += 1
+                if klucz in unikalne:
+                    continue
+                if czy_duplikat_w_dniu(unikalne, item["date"], item["numbers"]):
+                    print(f"Pominięto duplikat liczb w dniu {item['date']} ({item['time']}): {item['numbers']}")
+                    continue
+                unikalne[klucz] = item
+                nowe_main += 1
             print(f"Strona główna: {len(wpisy_main)} wpisów, +{nowe_main} nowych.")
             archive_urls = wyciagnij_urle_archiwum(resp_main.text)
     except Exception as e:
@@ -382,9 +393,13 @@ def pobierz_wyniki_14_22():
                     if len(item.get("numbers", [])) != 20:
                         continue
                     klucz = f"{item['date']}_{item['time']}"
-                    if klucz not in unikalne:
-                        unikalne[klucz] = item
-                        nowe_arch += 1
+                    if klucz in unikalne:
+                        continue
+                    if czy_duplikat_w_dniu(unikalne, item["date"], item["numbers"]):
+                        print(f"Pominięto duplikat liczb w dniu {item['date']} ({item['time']}): {item['numbers']}")
+                        continue
+                    unikalne[klucz] = item
+                    nowe_arch += 1
 
                 print(f"Archiwum #{idx} ({arch_url}): {len(wpisy_arch)} wpisów, +{nowe_arch} nowych (łącznie: {len(unikalne)}).")
 
