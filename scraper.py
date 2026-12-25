@@ -49,18 +49,15 @@ def wczytaj_istniejaca_baze():
             x for x in dane
             if x.get("status") == "published"
             and isinstance(x.get("numbers"), list)
-            and len(x["numbers"]) >= 6
+            and len(x["numbers"]) == 20
         ]
 
-        # Usuń z bazy wpisy z identycznym zestawem liczb w tym samym dniu
-        # (np. błędnie skopiowane 14:00 -> 22:00)
         widziane_w_dniu: dict[str, list[list[int]]] = {}
         oczyszczone = []
-        # Sortujemy od najwcześniejszej godziny, aby zachować oryginalne losowanie (np. 14:00)
         for item in sorted(opublikowane, key=lambda x: (x.get("date", ""), x.get("time", ""))):
             d = item.get("date", "")
-            nums = sorted(set(int(n) for n in item["numbers"] if 1 <= int(n) <= 80))[:20]
-            if len(nums) < 6:
+            nums = sorted(set(int(n) for n in item["numbers"] if 1 <= int(n) <= 80))
+            if len(nums) != 20:
                 continue
             poprzednie = widziane_w_dniu.setdefault(d, [])
             if nums in poprzednie:
@@ -80,12 +77,19 @@ def wczytaj_istniejaca_baze():
     return []
 
 
-def extract_20_numbers(text: str) -> list[int]:
+def clean_row_text(text: str) -> str:
     cleaned = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", " ", text)
     cleaned = re.sub(r"\b\d{2}[./-]\d{2}[./-]\d{4}\b", " ", cleaned)
     cleaned = re.sub(r"\b\d{1,2}:\d{2}\b", " ", cleaned)
     cleaned = re.sub(r"\b(?:nr|numer|losowanie)\s*#?\s*\d+\b", " ", cleaned, flags=re.IGNORECASE)
+    # Usuń duże liczby (np. numery losowań typu 17190) i fragmenty typu "Plus: 12"
+    cleaned = re.sub(r"\bplus\s*:?\s*\d{1,2}\b", " ", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\b\d{3,}\b", " ", cleaned)
+    return cleaned
 
+
+def extract_20_numbers(text: str) -> list[int]:
+    cleaned = clean_row_text(text)
     nums = []
     for tok in re.findall(r"\b\d{1,2}\b", cleaned):
         val = int(tok)
@@ -94,6 +98,41 @@ def extract_20_numbers(text: str) -> list[int]:
         if len(nums) == 20:
             break
     return sorted(nums) if len(nums) == 20 else []
+
+
+def split_two_draws_from_text(text: str) -> tuple[list[int], list[int]] | None:
+    """Dzieli tekst zawierający dwa losowania w jednym wierszu, zachowując wspólne liczby."""
+    cleaned = clean_row_text(text)
+    tokens = [int(t) for t in re.findall(r"\b\d{1,2}\b", cleaned) if 1 <= int(t) <= 80]
+    if len(tokens) < 40:
+        return None
+
+    first_draw = []
+    idx = 0
+    while idx < len(tokens) and len(first_draw) < 20:
+        val = tokens[idx]
+        if val not in first_draw:
+            first_draw.append(val)
+        idx += 1
+
+    if len(first_draw) != 20:
+        return None
+
+    # Drugie losowanie zbiera unikalne liczby NIEZALEŻNIE od pierwszego
+    second_draw = []
+    while idx < len(tokens) and len(second_draw) < 20:
+        val = tokens[idx]
+        if val not in second_draw:
+            second_draw.append(val)
+        idx += 1
+
+    if len(second_draw) != 20:
+        return None
+
+    s1, s2 = sorted(first_draw), sorted(second_draw)
+    if s1 == s2:
+        return None
+    return s1, s2
 
 
 def parsuj_tekst_awaryjnie(html_text: str, dzis_str: str, teraz_godz: int):
@@ -133,6 +172,8 @@ def parsuj_tekst_awaryjnie(html_text: str, dzis_str: str, teraz_godz: int):
 def scal_wpisy_dnia(surowe_wpisy: list[dict], dzis_str: str, teraz_godz: int) -> list[dict]:
     pogrupowane: dict[str, list[dict]] = {}
     for wpis in surowe_wpisy:
+        if len(wpis.get("numbers", [])) != 20:
+            continue
         pogrupowane.setdefault(wpis["date"], []).append(wpis)
 
     wyniki = []
@@ -140,7 +181,7 @@ def scal_wpisy_dnia(surowe_wpisy: list[dict], dzis_str: str, teraz_godz: int) ->
         wpisy_dnia = pogrupowane[d]
         wybrane_po_godz: dict[str, dict] = {}
 
-        # 1. Najpierw wpisy z jawną godziną 14:00 / 22:00 (nigdy nie duplikujemy liczb w tym samym dniu)
+        # 1. Najpierw wpisy z jawną godziną 14:00 / 22:00
         for w in wpisy_dnia:
             g = w["time"]
             if g not in ("14:00", "22:00"):
@@ -151,7 +192,7 @@ def scal_wpisy_dnia(surowe_wpisy: list[dict], dzis_str: str, teraz_godz: int) ->
                 continue
             wybrane_po_godz[g] = w
 
-        # 2. Potem wpisy bez jawnej godziny — wyłącznie gdy mają unikalny zestaw liczb
+        # 2. Potem wpisy bez jawnej godziny — wyłącznie z unikalnym zestawem 20 liczb
         for w in wpisy_dnia:
             if w["time"] in ("14:00", "22:00"):
                 continue
@@ -202,34 +243,22 @@ def parsuj_strone(html_text, dzis_str, teraz_godz):
         unikalne_godz = list(dict.fromkeys(godz_matches))
 
         if len(unikalne_godz) == 2:
-            cleaned = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", " ", text)
-            cleaned = re.sub(r"\b\d{2}[./-]\d{2}[./-]\d{4}\b", " ", cleaned)
-            cleaned = re.sub(r"\b\d{1,2}:\d{2}\b", " ", cleaned)
-            all_nums = []
-            for tok in re.findall(r"\b\d{1,2}\b", cleaned):
-                val = int(tok)
-                if 1 <= val <= 80 and val not in all_nums:
-                    all_nums.append(val)
-                if len(all_nums) == 40:
-                    break
-
-            if len(all_nums) == 40:
-                first_nums = sorted(all_nums[:20])
-                second_nums = sorted(all_nums[20:40])
-                if first_nums != second_nums:
-                    surowe_wpisy.append({
-                        "date": ostatnia_znana_data,
-                        "time": unikalne_godz[0],
-                        "status": "published",
-                        "numbers": first_nums,
-                    })
-                    surowe_wpisy.append({
-                        "date": ostatnia_znana_data,
-                        "time": unikalne_godz[1],
-                        "status": "published",
-                        "numbers": second_nums,
-                    })
-                    continue
+            split_res = split_two_draws_from_text(text)
+            if split_res:
+                first_nums, second_nums = split_res
+                surowe_wpisy.append({
+                    "date": ostatnia_znana_data,
+                    "time": unikalne_godz[0],
+                    "status": "published",
+                    "numbers": first_nums,
+                })
+                surowe_wpisy.append({
+                    "date": ostatnia_znana_data,
+                    "time": unikalne_godz[1],
+                    "status": "published",
+                    "numbers": second_nums,
+                })
+                continue
 
         nums = extract_20_numbers(text)
         if len(nums) == 20:
@@ -320,6 +349,8 @@ def pobierz_wyniki_14_22():
             for item in wpisy_main:
                 if is_future_draw(item["date"], item["time"], teraz_pl):
                     continue
+                if len(item.get("numbers", [])) != 20:
+                    continue
                 klucz = f"{item['date']}_{item['time']}"
                 if klucz not in unikalne:
                     unikalne[klucz] = item
@@ -341,6 +372,8 @@ def pobierz_wyniki_14_22():
                 nowe_arch = 0
                 for item in wpisy_arch:
                     if is_future_draw(item["date"], item["time"], teraz_pl):
+                        continue
+                    if len(item.get("numbers", [])) != 20:
                         continue
                     klucz = f"{item['date']}_{item['time']}"
                     if klucz not in unikalne:
