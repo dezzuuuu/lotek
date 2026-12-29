@@ -166,10 +166,7 @@ def parse_page(html: str, cutoff_date):
         except ValueError:
             continue
 
-        if oldest_seen is None or dt < oldest_seen:
-            oldest_seen = dt
-
-        if dt < cutoff_date or dt.weekday() not in ALLOWED_WEEKDAYS:
+        if dt.weekday() not in ALLOWED_WEEKDAYS:
             continue
 
         nums = gold_nums[:6] if len(gold_nums) >= 6 else []
@@ -185,12 +182,15 @@ def parse_page(html: str, cutoff_date):
             nums = cand
 
         if len(nums) == 6:
-            found.append({
-                "date": dt.isoformat(),
-                "time": "22:00",
-                "status": "published",
-                "numbers": sorted(nums),
-            })
+            if oldest_seen is None or dt < oldest_seen:
+                oldest_seen = dt
+            if dt >= cutoff_date:
+                found.append({
+                    "date": dt.isoformat(),
+                    "time": "22:00",
+                    "status": "published",
+                    "numbers": sorted(nums),
+                })
 
     return found, oldest_seen, parser.trs[:1]
 
@@ -219,12 +219,13 @@ def main():
         before = len(merged)
         for d in draws:
             merged[d["date"]] = d
-        print(f"Strona główna: +{len(merged) - before} nowych (najstarsza data: {oldest_seen}).")
+        print(f"Strona główna: +{len(merged) - before} nowych (najstarsza poprawna data: {oldest_seen}).")
 
-        # Pobierz kolejne strony archiwum, jeśli nie sięgnęliśmy jeszcze 180 dni wstecz
-        if oldest_seen is None or oldest_seen > cutoff_date:
+        min_in_merged = min(merged.keys()) if merged else None
+        if min_in_merged is None or min_in_merged > cutoff_iso:
             archive_urls = extract_archive_urls(html_main)
             print(f"Znaleziono {len(archive_urls)} linków archiwum.")
+            print(f"DEBUG archive_urls: {archive_urls}")
             for idx, arch_url in enumerate(archive_urls, start=1):
                 time.sleep(random.uniform(0.5, 1.2))
                 html_arch = fetch_html(arch_url)
@@ -239,7 +240,7 @@ def main():
                     f"Archiwum #{idx} ({arch_url}): +{len(merged) - before_a} nowych "
                     f"(łącznie: {len(merged)}, najstarsza na stronie: {oldest_a})"
                 )
-                if oldest_a and oldest_a <= cutoff_date:
+                if min(merged.keys(), default="9999-99-99") <= cutoff_iso:
                     break
 
     result = sorted(merged.values(), key=lambda x: x["date"], reverse=True)
