@@ -49,14 +49,20 @@ jobs:
             python pobierz_lotto_180.py
           fi
 
+      - name: Aktualizuj wspólną historię trafień (historia_trafien.json)
+        run: |
+          if [ -f aktualizuj_historie.py ]; then
+            python aktualizuj_historie.py
+          fi
+
       - name: Zapisz i wypchnij zaktualizowane bazy JSON
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f wyniki_lotto_30dni.json wyniki_duzy_lotek_180dni.json 2>/dev/null || true
+          git add -f wyniki_lotto_30dni.json wyniki_duzy_lotek_180dni.json historia_trafien.json 2>/dev/null || true
           git status --short
           if ! git diff --staged --quiet; then
-            git commit -m "Auto-aktualizacja: Multi Multi i Lotto (180 dni)"
+            git commit -m "Auto-aktualizacja: Multi Multi, Lotto i historia trafień (180 dni)"
             git pull --rebase origin HEAD || true
             git push origin HEAD
           fi
