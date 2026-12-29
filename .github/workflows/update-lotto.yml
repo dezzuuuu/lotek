@@ -1,35 +1,19 @@
-name: Aktualizacja wyników Lotto
+name: Aktualizacja Multi Multi i Lotto (180 dni)
 
 on:
   schedule:
-    # === SESJA 14:00 (LATO: CEST = UTC+2 -> 12:02-12:35 UTC) ===
-    - cron: "2 12 * * *"
-    - cron: "7 12 * * *"
-    - cron: "12 12 * * *"
-    - cron: "18 12 * * *"
-    - cron: "25 12 * * *"
+    # === Multi Multi 14:00 ===
+    # Lato (CEST = UTC+2 -> 12:15, 12:35 UTC) i Zima (CET = UTC+1 -> 13:15, 13:35 UTC)
+    - cron: "15 12 * * *"
     - cron: "35 12 * * *"
-    # === SESJA 14:00 (ZIMA: CET = UTC+1 -> 13:02-13:35 UTC) ===
-    - cron: "2 13 * * *"
-    - cron: "7 13 * * *"
-    - cron: "12 13 * * *"
-    - cron: "18 13 * * *"
-    - cron: "25 13 * * *"
+    - cron: "15 13 * * *"
     - cron: "35 13 * * *"
 
-    # === SESJA 22:00 (LATO: CEST = UTC+2 -> 20:02-20:35 UTC) ===
-    - cron: "2 20 * * *"
-    - cron: "7 20 * * *"
-    - cron: "12 20 * * *"
-    - cron: "18 20 * * *"
-    - cron: "25 20 * * *"
+    # === Multi Multi 22:00 + Lotto (Wt/Czw/Sob 22:00) ===
+    # Lato (CEST = UTC+2 -> 20:15, 20:35 UTC) i Zima (CET = UTC+1 -> 21:15, 21:35 UTC)
+    - cron: "15 20 * * *"
     - cron: "35 20 * * *"
-    # === SESJA 22:00 (ZIMA: CET = UTC+1 -> 21:02-21:35 UTC) ===
-    - cron: "2 21 * * *"
-    - cron: "7 21 * * *"
-    - cron: "12 21 * * *"
-    - cron: "18 21 * * *"
-    - cron: "25 21 * * *"
+    - cron: "15 21 * * *"
     - cron: "35 21 * * *"
   workflow_dispatch:
 
@@ -45,7 +29,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Zainstaluj Pythona i zależności
+      - name: Ustaw Pythona 3.11
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -53,32 +37,26 @@ jobs:
       - name: Zainstaluj biblioteki
         run: pip install requests beautifulsoup4
 
-      - name: Uruchom scraper (ostatnie 30 dni)
+      - name: Aktualizuj Multi Multi (180 dni -> wyniki_lotto_30dni.json)
         run: |
           if [ -f scraper.py ]; then
             python scraper.py
           fi
 
-      - name: Zbuduj i zaktualizuj pełną bazę z 173 stron archiwum + nowe wyniki
+      - name: Aktualizuj Lotto 6/49 (180 dni -> wyniki_duzy_lotek_180dni.json)
         run: |
-          if [ -f pobierz_pelna_baze.py ]; then
-            python pobierz_pelna_baze.py
+          if [ -f pobierz_lotto_180.py ]; then
+            python pobierz_lotto_180.py
           fi
 
-      - name: Pobierz i zaktualizuj mapę Multipasko
-        run: |
-          if [ -f pobierz_mape.py ]; then
-            python pobierz_mape.py
-          fi
-
-      - name: Wyślij zaktualizowane pliki JSON na GitHuba
+      - name: Zapisz i wypchnij zaktualizowane bazy JSON
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f wyniki_lotto_30dni.json wyniki_lotto_pelna_baza.json mapa_multipasko.json 2>/dev/null || true
+          git add -f wyniki_lotto_30dni.json wyniki_duzy_lotek_180dni.json 2>/dev/null || true
           git status --short
           if ! git diff --staged --quiet; then
-            git commit -m "Auto-aktualizacja wyników losowań (pełna baza + 30 dni + mapa)"
+            git commit -m "Auto-aktualizacja: Multi Multi i Lotto (180 dni)"
             git pull --rebase origin HEAD || true
             git push origin HEAD
           fi
