@@ -327,7 +327,7 @@
       <div class="card-title">
         <span>Ranking skuteczności (zamrożone typy)</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn" id="btnLockNow">Zamroź typy na najbliższe losowanie</button>
+          <button class="btn" id="btnLockNow">Przelicz oczekujące</button>
           <button class="btn" id="btnExport">Eksport JSON</button>
           <button class="btn" id="btnImportTrigger">Import JSON</button>
           <input type="file" id="importFile" accept=".json" style="display:none;" />
@@ -335,7 +335,7 @@
       </div>
       <div class="rank-grid" id="rankingGrid"></div>
       <div class="note">
-        Każdy typ wygenerowany na nadchodzące losowanie jest trwale zapisywany (<code>lockedOnDay: true</code>) i nie zmienia się po aktualizacji bazy — po publikacji wyniku następuje wyłącznie sprawdzenie i podświetlenie trafień.
+        Typy dla losowań z opublikowanym wynikiem pozostają trwale zamrożone (<code>lockedOnDay: true</code>). Oczekujące typy aktualizują się automatycznie przy zmianie liczby losowań w oknie lub po kliknięciu <strong>Przelicz oczekujące</strong>.
       </div>
     </div>
 
@@ -505,7 +505,6 @@
       out.push({ date, time, status, numbers: nums });
     }
     out.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
-    // Przytnij do 180 dni
     const cutoff = getPolandNow().jsDate;
     cutoff.setDate(cutoff.getDate() - 180);
     const cutoffStr = formatDateISO(cutoff);
@@ -517,6 +516,12 @@
     cutoff.setDate(cutoff.getDate() - windowDays);
     const cutoffStr = formatDateISO(cutoff);
     return (state.data[gameId] || []).filter(d => d.status === "published" && d.date >= cutoffStr);
+  }
+
+  function hasPublishedResult(gameId, date, time) {
+    return (state.data[gameId] || []).some(
+      d => d.status === "published" && d.date === date && d.time === time
+    );
   }
 
   function getNextTargetDraw(gameId) {
@@ -698,7 +703,7 @@
       sShape[n] = -0.35 * zFreq + 0.65 * hazard + parity;
     }
 
-    // 7. Extra Trees Multi-Output (deterministyczny ensemble na 3 cechach)
+    // 7. Extra Trees Multi-Output (deterministyczny ensemble na cechach)
     const sTrees = new Array(maxN + 1).fill(0);
     const rng = mulberry32(hashStr(`${gameCfg.id}_${windowDays}_${targetKey}_trees`));
     const zEma = zNormalize(sEma, maxN);
@@ -715,7 +720,7 @@
       }
     }
 
-    // 8. Sieć neuronowa MLP (lekki trening z momentum i cosine decay)
+    // 8. Sieć neuronowa MLP (trening z momentum i cosine decay)
     const zPai = zNormalize(sPairs, maxN);
     const zKnn = zNormalize(sKnn, maxN);
     let weights = [0.22, 0.20, 0.18, 0.16, 0.12, 0.12];
@@ -797,17 +802,42 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
   }
 
-  function lockPredictionsForTarget(forceNotice = false) {
+  function lockPredictionsForTarget(forceNotice = false, overwritePending = false) {
     if (!state.currentPredictions || !state.nextTarget) return;
     const frozen = loadFrozen();
     const gameId = state.game;
     const win = state.windowDays;
     const { date, time } = state.nextTarget;
-    let added = 0;
+    const currentDrawCount = getFilteredPublished(gameId, win).length;
+    const isAlreadyDrawn = hasPublishedResult(gameId, date, time);
 
-    const addOne = (modelId, modelName, numbers) => {
+    let added = 0;
+    let updated = 0;
+
+    const upsertOne = (modelId, modelName, numbers) => {
       const key = `${gameId}|${win}|${date}|${time}|${modelId}`;
-      if (frozen.some(x => x.key === key)) return;
+      const idx = frozen.findIndex(x => x.key === key);
+
+      if (idx !== -1) {
+        const existing = frozen[idx];
+        // Nigdy nie nadpisuj typów dla losowania, które ma już wynik w bazie
+        if (isAlreadyDrawn) return;
+
+        // Nadpisz oczekujący wpis, jeśli wymuszono przeliczenie lub zmieniła się liczba losowań w oknie
+        const baseChanged = existing.drawCount !== currentDrawCount;
+        const numsChanged = JSON.stringify(existing.numbers) !== JSON.stringify(numbers);
+        if ((overwritePending || baseChanged) && numsChanged) {
+          frozen[idx] = {
+            ...existing,
+            numbers,
+            drawCount: currentDrawCount,
+            updatedAt: new Date().toISOString()
+          };
+          updated++;
+        }
+        return;
+      }
+
       frozen.push({
         key,
         game: gameId,
@@ -817,22 +847,23 @@
         modelId,
         modelName,
         numbers,
+        drawCount: currentDrawCount,
         lockedOnDay: true,
         createdAt: new Date().toISOString()
       });
       added++;
     };
 
-    addOne("consensus", "Złota 6 (Konsensus)", state.currentPredictions.consensusTop6);
+    upsertOne("consensus", "Złota 6 (Konsensus)", state.currentPredictions.consensusTop6);
     for (const m of MODEL_DEFS) {
-      addOne(m.id, m.name, state.currentPredictions.models[m.id].top6);
+      upsertOne(m.id, m.name, state.currentPredictions.models[m.id].top6);
     }
 
-    if (added > 0) saveFrozen(frozen);
+    if (added > 0 || updated > 0) saveFrozen(frozen);
     if (forceNotice) {
-      alert(added > 0
-        ? `Zamrożono ${added} wpisów na losowanie ${date} ${time}.`
-        : `Typy na losowanie ${date} ${time} (${win} dni) są już zamrożone.`);
+      alert(
+        `Losowanie ${date} ${time} (${win}d, ${currentDrawCount} los.): dodano ${added}, zaktualizowano ${updated}.`
+      );
     }
   }
 
@@ -854,8 +885,7 @@
     }
     state.lastFetch = new Date();
     renderAll();
-    // Automatyczne zamrożenie typów na najbliższe losowanie dla aktywnego widoku
-    lockPredictionsForTarget(false);
+    lockPredictionsForTarget(false, false);
     renderHits();
   }
 
@@ -998,7 +1028,7 @@
       btn.classList.add("active");
       state.game = btn.dataset.game;
       renderAll();
-      lockPredictionsForTarget(false);
+      lockPredictionsForTarget(false, false);
       renderHits();
     });
   });
@@ -1009,7 +1039,7 @@
       btn.classList.add("active");
       state.windowDays = parseInt(btn.dataset.window, 10);
       renderAll();
-      lockPredictionsForTarget(false);
+      lockPredictionsForTarget(false, false);
       renderHits();
     });
   });
@@ -1026,7 +1056,7 @@
 
   document.getElementById("btnRefresh").addEventListener("click", loadAllData);
   document.getElementById("btnLockNow").addEventListener("click", () => {
-    lockPredictionsForTarget(true);
+    lockPredictionsForTarget(true, true);
     renderHits();
   });
 
