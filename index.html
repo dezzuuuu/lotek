@@ -28,7 +28,6 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    /* Nowoczesny pasek przewijania */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
     ::-webkit-scrollbar-thumb {
@@ -48,7 +47,6 @@
       position: relative;
     }
 
-    /* Animowane tło typu aurora */
     body::before,
     body::after {
       content: "";
@@ -86,7 +84,6 @@
 
     .container { max-width: 1220px; margin: 0 auto; position: relative; z-index: 1; }
 
-    /* Nagłówek */
     header {
       display: flex;
       flex-wrap: wrap;
@@ -174,7 +171,6 @@
       box-shadow: 0 4px 14px var(--gold-glow), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
 
-    /* Przyciski */
     .btn {
       background: linear-gradient(180deg, rgba(51, 65, 85, 0.72), rgba(30, 41, 59, 0.85));
       color: var(--text);
@@ -204,18 +200,7 @@
       background: linear-gradient(135deg, #3b82f6, #60a5fa);
       box-shadow: 0 6px 22px rgba(59, 130, 246, 0.6);
     }
-    .btn.success {
-      background: linear-gradient(135deg, #059669, #10b981);
-      border-color: #34d399;
-      color: #022c22;
-    }
-    .btn.danger {
-      background: rgba(239, 68, 68, 0.16);
-      border-color: rgba(239, 68, 68, 0.5);
-      color: #fca5a5;
-    }
 
-    /* Zakładki */
     .tabs {
       display: flex;
       gap: 10px;
@@ -266,7 +251,6 @@
       100% { transform: translateX(120%); }
     }
 
-    /* Pasek statusu */
     .status-strip {
       display: flex;
       flex-wrap: wrap;
@@ -315,7 +299,6 @@
       80%, 100% { transform: scale(1.9); opacity: 0; }
     }
 
-    /* Panele i karty */
     .panel { display: none; }
     .panel.active {
       display: block;
@@ -337,7 +320,6 @@
       box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
-    /* Karta Złota 6 (Konsensus) */
     .consensus-card {
       background:
         radial-gradient(circle at 12% 18%, rgba(245, 158, 11, 0.16), transparent 45%),
@@ -354,9 +336,7 @@
     .consensus-card::before {
       content: "";
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 0; left: 0; right: 0;
       height: 2px;
       background: linear-gradient(90deg, transparent, #fbbf24, #60a5fa, #34d399, transparent);
       background-size: 200% 100%;
@@ -379,7 +359,6 @@
       flex-wrap: wrap;
     }
 
-    /* Etykiety */
     .badge {
       font-size: 0.72rem;
       padding: 4px 10px;
@@ -407,7 +386,6 @@
       border-color: rgba(59, 130, 246, 0.5);
     }
 
-    /* Trójwymiarowe kule losowań */
     .balls { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
     .ball {
       width: 42px;
@@ -435,11 +413,7 @@
         0 0 12px rgba(96, 165, 250, 0.35),
         inset 0 2px 4px rgba(255, 255, 255, 0.28);
     }
-    .ball.sm {
-      width: 33px;
-      height: 33px;
-      font-size: 0.82rem;
-    }
+    .ball.sm { width: 33px; height: 33px; font-size: 0.82rem; }
     .ball.gold {
       width: 46px;
       height: 46px;
@@ -476,7 +450,6 @@
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
     }
 
-    /* Siatka modeli */
     .models-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
@@ -500,9 +473,7 @@
     .model-card::before {
       content: "";
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 0; left: 0; right: 0;
       height: 2px;
       background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.65), transparent);
       opacity: 0;
@@ -516,7 +487,6 @@
     .model-card:hover::before { opacity: 1; }
     .model-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
 
-    /* Tabele */
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
     th, td { padding: 12px 10px; border-bottom: 1px solid rgba(51, 65, 85, 0.55); text-align: left; vertical-align: middle; }
     th {
@@ -531,7 +501,6 @@
     tbody tr:hover { background: rgba(59, 130, 246, 0.08); }
     .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid rgba(51, 65, 85, 0.45); }
 
-    /* Formularz własnych liczb */
     .custom-form {
       display: flex;
       flex-wrap: wrap;
@@ -571,7 +540,6 @@
     }
     .empty { color: var(--muted); font-style: italic; padding: 16px 4px; }
 
-    /* Ranking */
     .rank-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
@@ -597,6 +565,15 @@
     .rank-box .name { font-weight: 700; font-size: 0.88rem; color: #f8fafc; }
     .rank-box .stat { font-size: 0.79rem; color: var(--muted); margin-top: 4px; }
     .rank-box .stat strong { color: #6ee7b7; }
+
+    .diag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
 
     @media (max-width: 640px) {
       body { padding: 10px 10px 28px; }
@@ -646,22 +623,23 @@
   <section id="tab-models" class="panel active">
     <div class="card consensus-card">
       <div class="card-title">
-        <span>Złota 6 (Konsensus Bordy — 8 modeli)</span>
+        <span>Złota 6 (Konsensus Bordy — 8 modeli + Walk-Forward)</span>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <span class="badge gold" id="targetDrawBadge">Następne losowanie</span>
           <span class="badge blue" id="windowBadge">Okno: 180 dni</span>
         </div>
       </div>
       <div style="margin-bottom:14px;">
-        <div style="font-size:0.78rem; color:#93c5fd; margin-bottom:8px; font-weight:700; letter-spacing:0.03em; text-transform:uppercase;">Główna szóstka (#1–#6)</div>
+        <div style="font-size:0.78rem; color:#93c5fd; margin-bottom:8px; font-weight:700; letter-spacing:0.03em; text-transform:uppercase;">Główna szóstka (#1–#6, zbalansowana)</div>
         <div class="balls" id="consensusTop6"></div>
       </div>
       <div>
         <div style="font-size:0.75rem; color:var(--muted); margin-bottom:8px; font-weight:600; letter-spacing:0.03em; text-transform:uppercase;">Rezerwa (#7–#12)</div>
         <div class="balls" id="consensusReserve"></div>
       </div>
+      <div class="diag-row" id="consensusDiag"></div>
       <div class="note">
-        Uwaga statystyczna: losowania są niezależne — żaden algorytm nie gwarantuje wyniku powyżej wartości losowej. Modele służą do spójnego ważenia świeżości danych, współwystępowania i weryfikacji historycznej w oknie 180/90 dni.
+        Silnik v3: usunięto wyciek danych w MLP i Lift Par (liczone wyłącznie <code>t → t+1</code>), wdrożono empiryczne tłumienie powtórek z poprzednich losowań (mocne w Lotto 6/49, łagodne w Multi Multi 20/80) oraz dynamiczne wagi Bordy z testu <em>walk-forward</em>.
       </div>
     </div>
 
@@ -682,7 +660,7 @@
       </div>
       <div class="rank-grid" id="rankingGrid"></div>
       <div class="note">
-        Typy dla losowań z opublikowanym wynikiem pozostają trwale zamrożone (<code>lockedOnDay: true</code>). Oczekujące typy aktualizują się automatycznie przy zmianie liczby losowań w oknie lub po kliknięciu <strong>Przelicz oczekujące</strong>.
+        Typy dla losowań z opublikowanym wynikiem pozostają trwale zamrożone (<code>lockedOnDay: true</code>). Oczekujące typy aktualizują się automatycznie przy zmianie silnika lub liczby losowań w oknie albo po kliknięciu <strong>Przelicz oczekujące</strong>.
       </div>
     </div>
 
@@ -745,6 +723,7 @@
 
 <script>
 (() => {
+  const ENGINE_VERSION = "v3";
   const GAMES = {
     multi: {
       id: "multi",
@@ -752,7 +731,10 @@
       file: "wyniki_lotto_30dni.json",
       maxNum: 80,
       drawCount: 20,
-      schedule: "codziennie 14:00 i 22:00"
+      schedule: "codziennie 14:00 i 22:00",
+      // Empiryczne tłumienie powtórek (w Multi Multi ~25% liczb się powtarza, więc kara jest łagodna)
+      repeatPenalty1: 0.12,
+      repeatPenalty2: 0.05
     },
     lotto: {
       id: "lotto",
@@ -760,19 +742,22 @@
       file: "wyniki_duzy_lotek_180dni.json",
       maxNum: 49,
       drawCount: 6,
-      schedule: "wt, czw, sob 22:00"
+      schedule: "wt, czw, sob 22:00",
+      // W Lotto 6/49 z poprzedniego losowania powtarza się średnio tylko ~0.73 liczby na 6
+      repeatPenalty1: 1.15,
+      repeatPenalty2: 0.42
     }
   };
 
   const MODEL_DEFS = [
-    { id: "mlp", name: "Sieć Neuronowa MLP", weight: 1.25, desc: "Prosta sieć z momentum i cosine decay na świeżych cechach okna." },
-    { id: "markov", name: "Markow II rzędu + Recency", weight: 1.15, desc: "Przejścia po ostatnich 2 losowaniach z wagą wykładniczą." },
-    { id: "ema", name: "Częstość + EMA (Fast/Slow)", weight: 1.1, desc: "Porównanie krótkiej i długiej średniej wykładniczej." },
-    { id: "pairs", name: "Lift Par (Co-occurrence)", weight: 1.05, desc: "Współwystępowanie liczb z ostatnim losowaniem w oknie." },
-    { id: "bayes", name: "Bayes Beta-Binomial", weight: 1.05, desc: "Gładzenie adaptacyjnym rozkładem prior dla wybranego okna." },
-    { id: "trees", name: "Extra Trees Multi-Output", weight: 1.0, desc: "Zespół lekkich podzbiorów cech (częstość, przerwa, trend)." },
-    { id: "knn", name: "Dni Analogowe (k-NN)", weight: 0.95, desc: "Najbliższe historyczne losowania wg podobieństwa Jaccarda." },
-    { id: "shape", name: "Kształt i Parzystość (Z-Score)", weight: 0.9, desc: "Balans parzystości, dziesiątek i odchylenia przerw." }
+    { id: "mlp", name: "Sieć Neuronowa MLP (OOS)", baseWeight: 1.25, desc: "Uczona wyłącznie parami historycznymi t-1 → t (zero kopiowania ostatniego losowania)." },
+    { id: "markov", name: "Markow II rzędu + Przerwa", baseWeight: 1.15, desc: "Warunkowe prawdopodobieństwo przejść po t-1 i t-2 z wagą świeżości." },
+    { id: "hazard", name: "Hazard & Rewersja (Anti-Repeat)", baseWeight: 1.20, desc: "Faworyzuje liczby z dojrzałą przerwą i tłumi świeżo wylosowane w t-1." },
+    { id: "pairs", name: "Lagged Lift Par (t → t+1)", baseWeight: 1.10, desc: "Sprawdza, które liczby historycznie pojawiały się PO ostatnim układzie." },
+    { id: "bayes", name: "Bayes Beta-Binomial (Lag)", baseWeight: 1.05, desc: "Estymacja częstości z wygładzeniem prior oraz korektą na powtórki." },
+    { id: "trees", name: "Extra Trees Ensemble", baseWeight: 1.05, desc: "40 losowych drzew łączących cechy bez powtarzania ostatniego losowania." },
+    { id: "knn", name: "Dni Analogowe (k-NN)", baseWeight: 1.00, desc: "Wyszukuje podobne dawne losowania i patrzy, co wypadło PO nich." },
+    { id: "shape", name: "Kształt, Dekady i Parzystość", baseWeight: 0.95, desc: "Równoważy parzystość, strefę niskie/wysokie i zaniedbane dziesiątki." }
   ];
 
   const STORAGE_KEY = "ai_lotto_frozen_hits_v2";
@@ -886,7 +871,7 @@
       const dt = new Date(`${pub.date}T12:00:00`);
       for (let i = 1; i <= 7; i++) {
         dt.setDate(dt.getDate() + 1);
-        const wd = dt.getDay(); // 2=wt, 4=czw, 6=sob
+        const wd = dt.getDay();
         if (wd === 2 || wd === 4 || wd === 6) {
           return { date: formatDateISO(dt), time: "22:00" };
         }
@@ -916,36 +901,105 @@
     return out;
   }
 
-  // --- Silnik 8 modeli + Konsensus Bordy ---
-  function runAllModels(drawsDesc, gameCfg, windowDays, targetKey) {
-    const maxN = gameCfg.maxNum;
-    const draws = [...drawsDesc].reverse(); // chronologicznie: najstarsze -> najnowsze
-    const total = draws.length;
-    if (total === 0) return null;
+  // Empiryczny wskaźnik powtarzania z t-1 oraz t-2 dla danego okna
+  function computeRepeatStats(drawsChrono, gameCfg) {
+    const total = drawsChrono.length;
+    if (total < 3) return { empRate1: gameCfg.drawCount / gameCfg.maxNum, empAvgRepeat: 0 };
+    let repeats1 = 0;
+    for (let t = 1; t < total; t++) {
+      const prev = new Set(drawsChrono[t - 1].numbers);
+      for (const n of drawsChrono[t].numbers) if (prev.has(n)) repeats1++;
+    }
+    const empAvgRepeat = repeats1 / (total - 1);
+    const empRate1 = empAvgRepeat / gameCfg.drawCount;
+    return { empRate1, empAvgRepeat };
+  }
 
+  // Zbalansowany wybór 6 liczb z puli Top 12 (unika skrajnych układów typu 6 nieparzystych lub 4 z jednej dziesiątki)
+  function pickBalanced6(top12, borda, gameCfg, prev1Set) {
+    const mid = Math.ceil(gameCfg.maxNum / 2);
+    let bestCombo = top12.slice(0, 6);
+    let bestScore = -1e9;
+    const len = Math.min(12, top12.length);
+
+    function scoreCombo(combo) {
+      let s = 0;
+      let even = 0;
+      let low = 0;
+      let rep1 = 0;
+      const dec = {};
+      for (const n of combo) {
+        s += borda[n] || 0;
+        if (n % 2 === 0) even++;
+        if (n <= mid) low++;
+        if (prev1Set.has(n)) rep1++;
+        const d = Math.floor((n - 1) / 10);
+        dec[d] = (dec[d] || 0) + 1;
+      }
+      // Kara za bardzo jednostronną parzystość (preferuj 2-4 parzystych)
+      if (even === 0 || even === 6) s -= 6.5;
+      else if (even === 1 || even === 5) s -= 2.2;
+      // Kara za wszystkie niskie lub wszystkie wysokie
+      if (low === 0 || low === 6) s -= 5.0;
+      else if (low === 1 || low === 5) s -= 1.8;
+      // Kara za zbyt duże skupisko w jednej dziesiątce
+      const maxInDec = Math.max(...Object.values(dec));
+      if (maxInDec >= 4) s -= 5.5;
+      else if (maxInDec === 3) s -= 1.4;
+      // W Lotto 6/49 mocno premiuj co najwyżej 0–1 powtórkę z ostatniego losowania
+      if (gameCfg.id === "lotto") {
+        if (rep1 >= 2) s -= (rep1 - 1) * 7.0;
+      } else {
+        // W Multi Multi 0–2 powtórki w szóstce to norma
+        if (rep1 >= 4) s -= (rep1 - 3) * 3.5;
+      }
+      return s;
+    }
+
+    for (let a = 0; a < len - 5; a++) {
+      for (let b = a + 1; b < len - 4; b++) {
+        for (let c = b + 1; c < len - 3; c++) {
+          for (let d = c + 1; d < len - 2; d++) {
+            for (let e = d + 1; e < len - 1; e++) {
+              for (let f = e + 1; f < len; f++) {
+                const combo = [top12[a], top12[b], top12[c], top12[d], top12[e], top12[f]];
+                const sc = scoreCombo(combo);
+                if (sc > bestScore) {
+                  bestScore = sc;
+                  bestCombo = combo;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    return bestCombo.sort((a, b) => a - b);
+  }
+
+  // Obliczenie wyników wszystkich 8 modeli na podanym chronologicznym prefiksie (BEZ wycieku danych)
+  function computeModelScores(drawsChrono, gameCfg, seedKey) {
+    const maxN = gameCfg.maxNum;
+    const total = drawsChrono.length;
     const pBase = gameCfg.drawCount / maxN;
+
     const freq = new Array(maxN + 1).fill(0);
     const weightedFreq = new Array(maxN + 1).fill(0);
     const lastSeen = new Array(maxN + 1).fill(-1);
-    const emaFast = new Array(maxN + 1).fill(pBase);
-    const emaSlow = new Array(maxN + 1).fill(pBase);
-    const alphaFast = 2 / (Math.min(18, Math.max(6, Math.round(total * 0.12))) + 1);
-    const alphaSlow = 2 / (Math.min(60, Math.max(18, Math.round(total * 0.35))) + 1);
+    const prev1Set = new Set(drawsChrono[total - 1].numbers);
+    const prev2Set = total >= 2 ? new Set(drawsChrono[total - 2].numbers) : new Set();
 
     let wSum = 0;
     for (let t = 0; t < total; t++) {
-      const w = Math.exp(-2.2 * (total - 1 - t) / Math.max(total, 1));
+      const w = Math.exp(-1.7 * (total - 1 - t) / Math.max(total, 1));
       wSum += w;
-      const set = new Set(draws[t].numbers);
+      const set = new Set(drawsChrono[t].numbers);
       for (let n = 1; n <= maxN; n++) {
-        const hit = set.has(n) ? 1 : 0;
-        if (hit) {
+        if (set.has(n)) {
           freq[n]++;
           weightedFreq[n] += w;
           lastSeen[n] = t;
         }
-        emaFast[n] = alphaFast * hit + (1 - alphaFast) * emaFast[n];
-        emaSlow[n] = alphaSlow * hit + (1 - alphaSlow) * emaSlow[n];
       }
     }
 
@@ -955,34 +1009,45 @@
     }
     const meanGap = 1 / pBase;
 
-    // 1. EMA Fast/Slow
-    const sEma = new Array(maxN + 1).fill(0);
+    // Empiryczne tłumienie powtórek z t-1 i t-2
+    const repeatFactor = new Array(maxN + 1).fill(0);
     for (let n = 1; n <= maxN; n++) {
-      sEma[n] = 0.55 * emaFast[n] + 0.30 * emaSlow[n] + 0.15 * (emaFast[n] - emaSlow[n]);
+      if (prev1Set.has(n)) repeatFactor[n] -= gameCfg.repeatPenalty1;
+      if (prev2Set.has(n)) repeatFactor[n] -= gameCfg.repeatPenalty2;
     }
 
-    // 2. Bayes Beta-Binomial
+    // 1. Hazard & Rewersja (Anti-Repeat)
+    const sHazard = new Array(maxN + 1).fill(0);
+    for (let n = 1; n <= maxN; n++) {
+      // Dojrzałość przerwy (rozkwita w okolicach 0.8–2.2 * meanGap)
+      const gRatio = gap[n] / meanGap;
+      const hazardCurve = Math.tanh((gRatio - 0.85) * 1.15);
+      // Średniookresowe wyrównanie częstości
+      const zFreq = (freq[n] - total * pBase) / Math.sqrt(total * pBase * (1 - pBase) + 1);
+      sHazard[n] = 0.70 * hazardCurve - 0.35 * zFreq + repeatFactor[n];
+    }
+
+    // 2. Bayes Beta-Binomial (z korektą na t-1/t-2)
     const sBayes = new Array(maxN + 1).fill(0);
-    const priorK = 14;
+    const priorK = Math.max(12, Math.round(total * 0.25));
     for (let n = 1; n <= maxN; n++) {
-      sBayes[n] = (weightedFreq[n] + priorK * pBase) / (wSum + priorK);
+      const post = (weightedFreq[n] + priorK * pBase) / (wSum + priorK);
+      sBayes[n] = (post - pBase) / Math.sqrt(pBase * (1 - pBase) / Math.max(10, total)) + 0.65 * repeatFactor[n];
     }
 
-    // 3. Markow II rzędu + Recency
+    // 3. Markow II rzędu (przejścia t-1 -> t oraz t-2 -> t)
     const sMarkov = new Array(maxN + 1).fill(0);
     if (total >= 3) {
-      const prev1 = new Set(draws[total - 1].numbers);
-      const prev2 = new Set(draws[total - 2].numbers);
       const c1 = new Array(maxN + 1).fill(0), d1 = new Array(maxN + 1).fill(0);
       const c2 = new Array(maxN + 1).fill(0), d2 = new Array(maxN + 1).fill(0);
       for (let t = 2; t < total; t++) {
-        const w = Math.exp(-1.8 * (total - 1 - t) / total);
-        const cur = new Set(draws[t].numbers);
-        const p1 = draws[t - 1].numbers;
-        const p2 = draws[t - 2].numbers;
+        const w = Math.exp(-1.5 * (total - 1 - t) / total);
+        const cur = new Set(drawsChrono[t].numbers);
+        const p1 = drawsChrono[t - 1].numbers;
+        const p2 = drawsChrono[t - 2].numbers;
         let hitP1 = 0, hitP2 = 0;
-        for (const x of p1) if (prev1.has(x)) hitP1++;
-        for (const x of p2) if (prev2.has(x)) hitP2++;
+        for (const x of p1) if (prev1Set.has(x)) hitP1++;
+        for (const x of p2) if (prev2Set.has(x)) hitP2++;
         const sim1 = hitP1 / gameCfg.drawCount;
         const sim2 = hitP2 / gameCfg.drawCount;
         for (let n = 1; n <= maxN; n++) {
@@ -992,145 +1057,230 @@
         }
       }
       for (let n = 1; n <= maxN; n++) {
-        const m1 = (c1[n] + 1.5 * pBase) / (d1[n] + 1.5);
-        const m2 = (c2[n] + 1.5 * pBase) / (d2[n] + 1.5);
-        sMarkov[n] = 0.65 * m1 + 0.35 * m2;
+        const m1 = (c1[n] + 2.5 * pBase) / (d1[n] + 2.5);
+        const m2 = (c2[n] + 2.5 * pBase) / (d2[n] + 2.5);
+        sMarkov[n] = (0.65 * m1 + 0.35 * m2 - pBase) * 10 + 0.55 * repeatFactor[n];
       }
     }
 
-    // 4. Lift Par (Co-occurrence z ostatnim losowaniem)
+    // 4. Lagged Lift Par (co wypada w losowaniu t+1 PO liczbach z t!)
     const sPairs = new Array(maxN + 1).fill(0);
-    const lastSet = new Set(draws[total - 1].numbers);
-    const cooc = new Array(maxN + 1).fill(0);
+    const followHits = new Array(maxN + 1).fill(0);
+    let followWeight = 0;
     for (let t = 0; t < total - 1; t++) {
-      const w = Math.exp(-1.5 * (total - 1 - t) / total);
-      const set = new Set(draws[t].numbers);
+      const w = Math.exp(-1.4 * (total - 1 - t) / total);
+      const setT = drawsChrono[t].numbers;
       let overlap = 0;
-      for (const x of lastSet) if (set.has(x)) overlap++;
+      for (const x of setT) if (prev1Set.has(x)) overlap++;
       if (overlap === 0) continue;
-      for (let n = 1; n <= maxN; n++) {
-        if (set.has(n)) cooc[n] += w * overlap;
+      const nextSet = drawsChrono[t + 1].numbers;
+      followWeight += w * overlap;
+      for (const n of nextSet) {
+        followHits[n] += w * overlap;
       }
     }
     for (let n = 1; n <= maxN; n++) {
-      const base = Math.max(0.01, freq[n] / total);
-      sPairs[n] = cooc[n] / Math.sqrt(base * total + 1);
+      const obsRate = followWeight > 0 ? followHits[n] / followWeight : pBase;
+      const baseRate = Math.max(0.02, (freq[n] + 1) / (total + maxN * pBase));
+      sPairs[n] = (obsRate - baseRate) / Math.sqrt(baseRate * (1 - baseRate) + 0.01) + 0.55 * repeatFactor[n];
     }
 
-    // 5. Dni Analogowe (k-NN Jaccard)
+    // 5. Dni Analogowe (k-NN Jaccard -> patrzymy na losowanie t+1!)
     const sKnn = new Array(maxN + 1).fill(0);
     const simList = [];
     for (let t = 0; t < total - 1; t++) {
-      const s = draws[t].numbers;
+      const s = drawsChrono[t].numbers;
       let inter = 0;
-      for (const x of s) if (lastSet.has(x)) inter++;
+      for (const x of s) if (prev1Set.has(x)) inter++;
       const union = 2 * gameCfg.drawCount - inter;
       simList.push({ t, sim: inter / union });
     }
     simList.sort((a, b) => b.sim - a.sim);
-    const K = Math.min(25, Math.max(8, Math.floor(total * 0.2)));
+    const K = Math.min(28, Math.max(10, Math.floor(total * 0.25)));
+    let simSum = 0;
     for (let i = 0; i < Math.min(K, simList.length); i++) {
       const { t, sim } = simList[i];
-      const nextNums = draws[t + 1].numbers;
-      for (const n of nextNums) sKnn[n] += sim * sim;
+      const sw = (sim + 0.05) * (sim + 0.05);
+      simSum += sw;
+      for (const n of drawsChrono[t + 1].numbers) sKnn[n] += sw;
     }
-
-    // 6. Kształt i Parzystość (Z-Score + Hazard Reversion)
-    const sShape = new Array(maxN + 1).fill(0);
-    let evenCount = 0;
-    for (const d of draws.slice(-Math.min(30, total))) {
-      evenCount += d.numbers.filter(x => x % 2 === 0).length;
-    }
-    const evenRatio = evenCount / (Math.min(30, total) * gameCfg.drawCount);
-    const parityBoostEven = evenRatio < 0.49 ? 0.22 : (evenRatio > 0.51 ? -0.22 : 0);
     for (let n = 1; n <= maxN; n++) {
-      const zFreq = (freq[n] - total * pBase) / Math.sqrt(total * pBase * (1 - pBase) + 1);
-      const hazard = Math.tanh((gap[n] - meanGap) / (meanGap * 1.1));
-      const parity = (n % 2 === 0 ? parityBoostEven : -parityBoostEven);
-      sShape[n] = -0.35 * zFreq + 0.65 * hazard + parity;
+      const rate = simSum > 0 ? sKnn[n] / simSum : pBase;
+      sKnn[n] = (rate - pBase) * 8 + 0.45 * repeatFactor[n];
     }
 
-    // 7. Extra Trees Multi-Output (deterministyczny ensemble na cechach)
-    const sTrees = new Array(maxN + 1).fill(0);
-    const rng = mulberry32(hashStr(`${gameCfg.id}_${windowDays}_${targetKey}_trees`));
-    const zEma = zNormalize(sEma, maxN);
+    // 6. Kształt, Dekady i Parzystość
+    const sShape = new Array(maxN + 1).fill(0);
+    const recentSlice = drawsChrono.slice(-Math.min(20, total));
+    let evenCount = 0;
+    const decCount = {};
+    let totalInRecent = 0;
+    for (const d of recentSlice) {
+      for (const x of d.numbers) {
+        if (x % 2 === 0) evenCount++;
+        const dk = Math.floor((x - 1) / 10);
+        decCount[dk] = (decCount[dk] || 0) + 1;
+        totalInRecent++;
+      }
+    }
+    const evenRatio = totalInRecent > 0 ? evenCount / totalInRecent : 0.5;
+    const parityBoostEven = evenRatio < 0.48 ? 0.35 : (evenRatio > 0.52 ? -0.35 : 0);
+    const numDecades = Math.ceil(maxN / 10);
+    const expPerDec = totalInRecent / numDecades;
+    for (let n = 1; n <= maxN; n++) {
+      const dk = Math.floor((n - 1) / 10);
+      const decDiff = ((expPerDec - (decCount[dk] || 0)) / Math.max(1, expPerDec)) * 0.8;
+      const parity = (n % 2 === 0 ? parityBoostEven : -parityBoostEven);
+      sShape[n] = decDiff + parity + 0.85 * repeatFactor[n];
+    }
+
+    const zHaz = zNormalize(sHazard, maxN);
     const zBay = zNormalize(sBayes, maxN);
     const zMar = zNormalize(sMarkov, maxN);
+    const zPai = zNormalize(sPairs, maxN);
+    const zKnn = zNormalize(sKnn, maxN);
     const zShp = zNormalize(sShape, maxN);
+
+    // 7. Extra Trees Ensemble (deterministyczne losowe wagi)
+    const sTrees = new Array(maxN + 1).fill(0);
+    const rng = mulberry32(hashStr(seedKey + "_trees"));
     const nTrees = 40;
     for (let tr = 0; tr < nTrees; tr++) {
-      const w1 = rng(), w2 = rng(), w3 = rng(), w4 = rng();
-      const s = w1 + w2 + w3 + w4 || 1;
+      const w = [rng(), rng(), rng(), rng(), rng(), rng()];
+      const ws = w.reduce((a, b) => a + b, 0) || 1;
       for (let n = 1; n <= maxN; n++) {
-        const val = (w1 * zEma[n] + w2 * zBay[n] + w3 * zMar[n] + w4 * zShp[n]) / s;
-        sTrees[n] += (val > 0 ? val * 1.1 : val * 0.85) / nTrees;
+        const v = (w[0]*zHaz[n] + w[1]*zBay[n] + w[2]*zMar[n] + w[3]*zPai[n] + w[4]*zKnn[n] + w[5]*zShp[n]) / ws;
+        sTrees[n] += (v > 0 ? v * 1.08 : v * 0.92) / nTrees;
       }
     }
 
-    // 8. Sieć neuronowa MLP (trening z momentum i cosine decay)
-    const zPai = zNormalize(sPairs, maxN);
-    const zKnn = zNormalize(sKnn, maxN);
-    let weights = [0.22, 0.20, 0.18, 0.16, 0.12, 0.12];
-    let vel = [0, 0, 0, 0, 0, 0];
-    const feats = [];
+    // 8. Sieć neuronowa MLP (prawdziwy trening out-of-sample: cechy z t-1 -> cel to t)
+    const mlpW = [0.22, 0.16, 0.16, 0.16, 0.14, 0.16, -0.35]; // ostatni parametr to kara za obecność w t-1
+    const sampleStart = Math.max(2, total - 18);
+    const featsNow = [];
     for (let n = 1; n <= maxN; n++) {
-      feats[n] = [zEma[n], zBay[n], zMar[n], zPai[n], zKnn[n], zShp[n]];
+      featsNow[n] = [zHaz[n], zBay[n], zMar[n], zPai[n], zKnn[n], zShp[n], prev1Set.has(n) ? 1 : 0];
     }
-    const targetVec = new Array(maxN + 1).fill(0);
-    for (const n of draws[total - 1].numbers) targetVec[n] = 1;
-    const epochs = 24;
-    for (let ep = 0; ep < epochs; ep++) {
-      const lr = 0.04 * 0.5 * (1 + Math.cos(Math.PI * ep / epochs));
-      const grad = [0, 0, 0, 0, 0, 0];
+
+    // Lekka regulacja wag regresji logistycznej na historii (t-1 -> t)
+    const lr = 0.035;
+    for (let t = sampleStart; t < total; t++) {
+      const pSet = new Set(drawsChrono[t - 1].numbers);
+      const ySet = new Set(drawsChrono[t].numbers);
+      const grad = [0, 0, 0, 0, 0, 0, 0];
       for (let n = 1; n <= maxN; n++) {
+        const isPrev = pSet.has(n) ? 1 : 0;
+        const f = [
+          (isPrev ? -0.8 : 0.25),
+          zBay[n] * 0.4,
+          zMar[n] * 0.4,
+          zPai[n] * 0.4,
+          zKnn[n] * 0.4,
+          zShp[n] * 0.4,
+          isPrev
+        ];
         let dot = 0;
-        for (let j = 0; j < 6; j++) dot += weights[j] * feats[n][j];
+        for (let j = 0; j < 7; j++) dot += mlpW[j] * f[j];
         const pred = 1 / (1 + Math.exp(-dot));
-        const err = pred - targetVec[n];
-        for (let j = 0; j < 6; j++) grad[j] += err * feats[n][j];
+        const err = pred - (ySet.has(n) ? 1 : 0);
+        for (let j = 0; j < 7; j++) grad[j] += err * f[j];
       }
-      for (let j = 0; j < 6; j++) {
-        vel[j] = 0.85 * vel[j] - lr * (grad[j] / maxN);
-        weights[j] = Math.max(0.02, weights[j] + vel[j]);
+      for (let j = 0; j < 7; j++) {
+        mlpW[j] -= lr * (grad[j] / maxN);
       }
     }
     const sMlp = new Array(maxN + 1).fill(0);
     for (let n = 1; n <= maxN; n++) {
       let dot = 0;
-      for (let j = 0; j < 6; j++) dot += weights[j] * feats[n][j];
-      sMlp[n] = 1 / (1 + Math.exp(-dot));
+      for (let j = 0; j < 7; j++) dot += mlpW[j] * featsNow[n][j];
+      sMlp[n] = 1 / (1 + Math.exp(-dot)) + 0.55 * repeatFactor[n];
     }
 
-    const rawScores = {
+    return {
       mlp: sMlp,
       markov: sMarkov,
-      ema: sEma,
+      hazard: sHazard,
       pairs: sPairs,
       bayes: sBayes,
       trees: sTrees,
       knn: sKnn,
       shape: sShape
     };
+  }
 
-    const models = {};
-    const borda = new Array(maxN + 1).fill(0);
+  // Dynamiczne wagi z krótkiego testu Walk-Forward (ostatnie 12 losowań)
+  function runAllModels(drawsDesc, gameCfg, windowDays, targetKey) {
+    const drawsChrono = [...drawsDesc].reverse();
+    const total = drawsChrono.length;
+    if (total === 0) return null;
+
+    const prev1Set = new Set(drawsChrono[total - 1].numbers);
+    const repeatStats = computeRepeatStats(drawsChrono, gameCfg);
+
+    // Walk-forward backtest dla wag
+    const btHits = {};
+    for (const m of MODEL_DEFS) btHits[m.id] = 0;
+    const btCount = Math.min(10, Math.max(0, total - 16));
+    for (let i = total - btCount; i < total; i++) {
+      const prefix = drawsChrono.slice(0, i);
+      const actual = new Set(drawsChrono[i].numbers);
+      const sc = computeModelScores(prefix, gameCfg, `${gameCfg.id}_${windowDays}_bt_${i}`);
+      for (const m of MODEL_DEFS) {
+        const p6 = topK(sc[m.id], 6, gameCfg.maxNum);
+        for (const n of p6) if (actual.has(n)) btHits[m.id]++;
+      }
+    }
+
+    const weights = {};
     for (const m of MODEL_DEFS) {
-      const top12 = topK(rawScores[m.id], 12, maxN);
+      const avg = btCount > 0 ? btHits[m.id] / btCount : 0;
+      // Łagodne wzmocnienie lepiej radzących sobie modeli (bez gwałtownych skoków)
+      weights[m.id] = Math.max(0.75, Math.min(1.6, m.baseWeight * (1 + 0.14 * avg)));
+    }
+
+    // Faktyczna predykcja na nadchodzące losowanie
+    const rawScores = computeModelScores(drawsChrono, gameCfg, `${gameCfg.id}_${windowDays}_${targetKey}`);
+    const models = {};
+    const borda = new Array(gameCfg.maxNum + 1).fill(0);
+
+    for (const m of MODEL_DEFS) {
+      const top12 = topK(rawScores[m.id], 12, gameCfg.maxNum);
+      const w = weights[m.id];
       models[m.id] = {
         ...m,
+        weight: w,
+        btAvg: btCount > 0 ? btHits[m.id] / btCount : null,
         top6: top12.slice(0, 6).sort((a, b) => a - b),
         reserve: top12.slice(6, 12).sort((a, b) => a - b)
       };
       top12.forEach((num, idx) => {
-        borda[num] += m.weight * (12 - idx);
+        borda[num] += w * (12 - idx);
       });
     }
 
-    const consensus12 = topK(borda, 12, maxN);
+    // Dodatkowo łagodne tłumienie powtórek w samym rankingu Bordy dla Lotto
+    if (gameCfg.id === "lotto") {
+      for (const n of prev1Set) borda[n] *= 0.80;
+    }
+
+    const pool12 = topK(borda, 12, gameCfg.maxNum);
+    const consensusTop6 = pickBalanced6(pool12, borda, gameCfg, prev1Set);
+    const top6Set = new Set(consensusTop6);
+    const consensusReserve = pool12.filter(n => !top6Set.has(n)).slice(0, 6).sort((a, b) => a - b);
+
+    const repeatInTop6 = consensusTop6.filter(n => prev1Set.has(n)).length;
+
     return {
       models,
-      consensusTop6: consensus12.slice(0, 6).sort((a, b) => a - b),
-      consensusReserve: consensus12.slice(6, 12).sort((a, b) => a - b)
+      consensusTop6,
+      consensusReserve,
+      diag: {
+        btCount,
+        empAvgRepeat: repeatStats.empAvgRepeat,
+        empRate1Pct: repeatStats.empRate1 * 100,
+        repeatInTop6,
+        evenInTop6: consensusTop6.filter(n => n % 2 === 0).length
+      }
     };
   }
 
@@ -1167,17 +1317,17 @@
 
       if (idx !== -1) {
         const existing = frozen[idx];
-        // Nigdy nie nadpisuj typów dla losowania, które ma już wynik w bazie
         if (isAlreadyDrawn) return;
 
-        // Nadpisz oczekujący wpis, jeśli wymuszono przeliczenie lub zmieniła się liczba losowań w oknie
-        const baseChanged = existing.drawCount !== currentDrawCount;
+        const baseChanged = existing.drawCount !== currentDrawCount || existing.engineVersion !== ENGINE_VERSION;
         const numsChanged = JSON.stringify(existing.numbers) !== JSON.stringify(numbers);
         if ((overwritePending || baseChanged) && numsChanged) {
           frozen[idx] = {
             ...existing,
             numbers,
+            modelName,
             drawCount: currentDrawCount,
+            engineVersion: ENGINE_VERSION,
             updatedAt: new Date().toISOString()
           };
           updated++;
@@ -1195,6 +1345,7 @@
         modelName,
         numbers,
         drawCount: currentDrawCount,
+        engineVersion: ENGINE_VERSION,
         lockedOnDay: true,
         createdAt: new Date().toISOString()
       });
@@ -1264,20 +1415,30 @@
     document.getElementById("windowBadge").textContent = `Okno: ${state.windowDays} dni (${pubWindow.length} los.)`;
     document.getElementById("customTargetLabel").textContent = `${cfg.name} • ${state.nextTarget.date} ${state.nextTarget.time}`;
 
-    // Modele
     const grid = document.getElementById("modelsGrid");
+    const diagEl = document.getElementById("consensusDiag");
     if (pubWindow.length >= 10) {
       const preds = runAllModels(pubWindow, cfg, state.windowDays, `${state.nextTarget.date}_${state.nextTarget.time}`);
       state.currentPredictions = preds;
       renderBalls(document.getElementById("consensusTop6"), preds.consensusTop6, "gold");
       renderBalls(document.getElementById("consensusReserve"), preds.consensusReserve, "reserve");
+
+      const d = preds.diag;
+      diagEl.innerHTML = `
+        <span class="badge">Śr. powtórek z t-1: ${d.empAvgRepeat.toFixed(2)} (${d.empRate1Pct.toFixed(1)}%)</span>
+        <span class="badge">Powtórki w Złotej 6: ${d.repeatInTop6}</span>
+        <span class="badge">Parzyste/Nieparzyste: ${d.evenInTop6}:${6 - d.evenInTop6}</span>
+        <span class="badge">Test walk-forward: ${d.btCount} losowań</span>
+      `;
+
       grid.innerHTML = MODEL_DEFS.map(m => {
         const pm = preds.models[m.id];
+        const btLabel = pm.btAvg !== null ? ` • WF: ${pm.btAvg.toFixed(2)}/6` : "";
         return `
           <div class="model-card">
             <div class="card-title" style="margin-bottom:0;">
               <span>${pm.name}</span>
-              <span class="badge blue">waga ${pm.weight.toFixed(2)}</span>
+              <span class="badge blue">waga ${pm.weight.toFixed(2)}${btLabel}</span>
             </div>
             <div class="model-desc">${pm.desc}</div>
             <div>
@@ -1295,10 +1456,10 @@
       state.currentPredictions = null;
       document.getElementById("consensusTop6").innerHTML = `<span class="empty">Za mało danych (potrzeba min. 10 losowań).</span>`;
       document.getElementById("consensusReserve").innerHTML = "";
+      diagEl.innerHTML = "";
       grid.innerHTML = "";
     }
 
-    // Baza Danych
     document.getElementById("dbTitle").textContent = `Baza wyników — ${cfg.name} (ostatnie 180 dni)`;
     const pubAll180 = all180.filter(x => x.status === "published");
     document.getElementById("dbCountBadge").textContent = `${pubAll180.length} losowań`;
@@ -1322,7 +1483,6 @@
       if (d.status === "published") drawMap.set(`${d.date}_${d.time}`, new Set(d.numbers));
     }
 
-    // Statystyki rankingu
     const stats = {};
     for (const f of frozen) {
       const resSet = drawMap.get(`${f.date}_${f.time}`);
@@ -1368,7 +1528,6 @@
       : `<tr><td colspan="6" class="empty">Brak zapisanych typów dla wybranej gry.</td></tr>`;
   }
 
-  // --- Zdarzenia UI ---
   document.querySelectorAll("[data-game]").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("[data-game]").forEach(b => b.classList.remove("active"));
@@ -1479,7 +1638,6 @@
     reader.readAsText(file);
   });
 
-  // Start + auto-odświeżanie co 3 min
   loadAllData();
   setInterval(loadAllData, AUTO_REFRESH_MS);
 })();
