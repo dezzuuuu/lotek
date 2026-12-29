@@ -2,19 +2,17 @@ name: Aktualizacja Multi Multi i Lotto (180 dni)
 
 on:
   schedule:
-    # === Multi Multi 14:00 ===
-    # Lato (CEST = UTC+2 -> 12:15, 12:35 UTC) i Zima (CET = UTC+1 -> 13:15, 13:35 UTC)
-    - cron: "15 12 * * *"
-    - cron: "35 12 * * *"
-    - cron: "15 13 * * *"
-    - cron: "35 13 * * *"
+    # === Multi Multi 14:00–15:00 czasu PL ===
+    # Lato (CEST = UTC+2): 12:15, 12:30, 12:45, 13:00 UTC
+    # Zima (CET = UTC+1): 13:15, 13:30, 13:45, 14:00 UTC
+    - cron: "15,30,45 12,13 * * *"
+    - cron: "0 13,14 * * *"
 
-    # === Multi Multi 22:00 + Lotto (Wt/Czw/Sob 22:00) ===
-    # Lato (CEST = UTC+2 -> 20:15, 20:35 UTC) i Zima (CET = UTC+1 -> 21:15, 21:35 UTC)
-    - cron: "15 20 * * *"
-    - cron: "35 20 * * *"
-    - cron: "15 21 * * *"
-    - cron: "35 21 * * *"
+    # === Multi Multi 22:00–23:00 + Lotto (Wt/Czw/Sob) ===
+    # Lato (CEST = UTC+2): 20:15, 20:30, 20:45, 21:00 UTC
+    # Zima (CET = UTC+1): 21:15, 21:30, 21:45, 22:00 UTC
+    - cron: "15,30,45 20,21 * * *"
+    - cron: "0 21,22 * * *"
   workflow_dispatch:
 
 permissions:
