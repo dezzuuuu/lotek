@@ -6,15 +6,15 @@ import time
 from datetime import datetime, timedelta
 from html.parser import HTMLParser
 from urllib.error import HTTPError, URLError
+from urllib.parse import urljoin
 from urllib.request import Request, urlopen
 
-BASE_URLS = [
-    "https://www.multipasko.pl/wyniki-lotto/duzy-lotek/",
-    "https://www.multipasko.pl/wyniki-lotto/",
-]
+BASE_URL = "https://www.multipasko.pl/wyniki-lotto/duzy-lotek/"
 OUTPUT_FILE = "wyniki_duzy_lotek_180dni.json"
 ALLOWED_WEEKDAYS = {1, 3, 5}  # 1=wtorek, 3=czwartek, 5=sobota
 DATE_RE = re.compile(r"\b(\d{2}[.\-/]\d{2}[.\-/]\d{4})\b")
+HREF_RE = re.compile(r'href=["\']([^"\']+)["\']', re.IGNORECASE)
+MAX_ARCHIVE_PAGES = 8
 
 
 class RowParser(HTMLParser):
@@ -40,7 +40,10 @@ class RowParser(HTMLParser):
         if not self._in_tr:
             return
         attrs_str = " ".join(f"{k}={v or ''}" for k, v in attrs).lower()
-        is_gold = any(k in attrs_str for k in ("gold", "yellow", "amber", "faf082", "ffd700", "facc15", "ball", "kula"))
+        is_gold = any(
+            k in attrs_str
+            for k in ("gold", "yellow", "amber", "faf082", "ffd700", "facc15", "ball", "kula")
+        )
         if self._in_gold:
             self._gold_depth += 1
         elif is_gold and t in ("span", "div", "li", "td", "b", "strong"):
@@ -79,7 +82,10 @@ class RowParser(HTMLParser):
 
 def fetch_html(url: str, retries: int = 3) -> str:
     headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        ),
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "pl-PL,pl;q=0.9",
         "Referer": "https://www.multipasko.pl/",
@@ -101,11 +107,54 @@ def fetch_html(url: str, retries: int = 3) -> str:
     return ""
 
 
-def parse_page(html: str):
+def extract_archive_urls(html: str) -> list[str]:
+    seen = set()
+    id_urls = []
+    other_urls = []
+
+    for href in HREF_RE.findall(html):
+        href = href.strip()
+        if "/wyniki-lotto/duzy-lotek/" not in href:
+            continue
+        full_url = urljoin(BASE_URL, href)
+        if full_url == BASE_URL:
+            continue
+        m = re.search(r"/wyniki-lotto/duzy-lotek/(?:[^/]+/)?(\d+)/?$", full_url)
+        if m:
+            id_urls.append((int(m.group(1)), full_url))
+        elif re.search(r"(?:strona|page|archiwum|\d{4})", href, re.IGNORECASE):
+            other_urls.append(full_url)
+
+    id_urls.sort(key=lambda x: x[0], reverse=True)
+    result = []
+    for _, u in id_urls:
+        if u not in seen:
+            seen.add(u)
+            result.append(u)
+
+    if id_urls:
+        max_id = id_urls[0][0]
+        for step in range(1, MAX_ARCHIVE_PAGES + 1):
+            cand_id = max_id - (step * 50)
+            if cand_id > 0:
+                cand_url = f"{BASE_URL}niesortowane/{cand_id}/"
+                if cand_url not in seen:
+                    seen.add(cand_url)
+                    result.append(cand_url)
+
+    for u in other_urls:
+        if u not in seen:
+            seen.add(u)
+            result.append(u)
+
+    return result[:MAX_ARCHIVE_PAGES]
+
+
+def parse_page(html: str, cutoff_date):
     parser = RowParser()
     parser.feed(html)
-    cutoff = (datetime.now() - timedelta(days=180)).date()
     found = []
+    oldest_seen = None
 
     for raw_text, gold_nums in parser.trs:
         m = DATE_RE.search(raw_text)
@@ -116,12 +165,15 @@ def parse_page(html: str):
             dt = datetime.strptime(d_norm, "%d.%m.%Y").date()
         except ValueError:
             continue
-        if dt < cutoff or dt.weekday() not in ALLOWED_WEEKDAYS:
+
+        if oldest_seen is None or dt < oldest_seen:
+            oldest_seen = dt
+
+        if dt < cutoff_date or dt.weekday() not in ALLOWED_WEEKDAYS:
             continue
 
         nums = gold_nums[:6] if len(gold_nums) >= 6 else []
         if len(nums) < 6:
-            # Fallback: weź pierwsze 6 liczb 1..49 po dacie (bez roku)
             tail = raw_text[m.end():]
             cand = []
             for tok in re.findall(r"\b\d{1,2}\b", tail):
@@ -140,48 +192,67 @@ def parse_page(html: str):
                 "numbers": sorted(nums),
             })
 
-    return found, parser.trs[:2]
+    return found, oldest_seen, parser.trs[:1]
 
 
 def main():
+    cutoff_date = (datetime.now() - timedelta(days=180)).date()
+    cutoff_iso = cutoff_date.isoformat()
+
     merged = {}
     if os.path.exists(OUTPUT_FILE):
         try:
             with open(OUTPUT_FILE, "r", encoding="utf-8") as f:
                 for row in json.load(f):
-                    if isinstance(row, dict) and row.get("date"):
+                    if isinstance(row, dict) and row.get("date") and row["date"] >= cutoff_iso:
                         merged[row["date"]] = row
         except Exception:
             pass
 
-    cutoff = (datetime.now() - timedelta(days=180)).date().isoformat()
-    merged = {k: v for k, v in merged.items() if k >= cutoff}
+    print(f"Start: w bazie jest {len(merged)} losowań (cutoff >= {cutoff_iso}).")
 
-    total_parsed = 0
-    for base in BASE_URLS:
-        for page in (1, 2, 3, 4, 5):
-            url = base if page == 1 else f"{base}?page={page}"
-            html = fetch_html(url)
-            if not html:
-                break
-            draws, sample_trs = parse_page(html)
-            if page == 1 and sample_trs:
-                print(f"DEBUG {base} sample TR:", sample_trs[0][0][:180], "| gold:", sample_trs[0][1])
-            if not draws:
-                break
-            before = len(merged)
-            for d in draws:
-                merged[d["date"]] = d
-                total_parsed += 1
-            if len(merged) == before and page > 1:
-                break
-        if total_parsed > 0:
-            break
+    html_main = fetch_html(BASE_URL)
+    if html_main:
+        draws, oldest_seen, sample = parse_page(html_main, cutoff_date)
+        if sample:
+            print("DEBUG sample TR:", sample[0][0][:160], "| gold:", sample[0][1])
+        before = len(merged)
+        for d in draws:
+            merged[d["date"]] = d
+        print(f"Strona główna: +{len(merged) - before} nowych (najstarsza data: {oldest_seen}).")
+
+        # Pobierz kolejne strony archiwum, jeśli nie sięgnęliśmy jeszcze 180 dni wstecz
+        if oldest_seen is None or oldest_seen > cutoff_date:
+            archive_urls = extract_archive_urls(html_main)
+            print(f"Znaleziono {len(archive_urls)} linków archiwum.")
+            for idx, arch_url in enumerate(archive_urls, start=1):
+                time.sleep(random.uniform(0.5, 1.2))
+                html_arch = fetch_html(arch_url)
+                if not html_arch:
+                    print(f"Archiwum #{idx} ({arch_url}): brak odpowiedzi")
+                    continue
+                draws_a, oldest_a, _ = parse_page(html_arch, cutoff_date)
+                before_a = len(merged)
+                for d in draws_a:
+                    merged[d["date"]] = d
+                print(
+                    f"Archiwum #{idx} ({arch_url}): +{len(merged) - before_a} nowych "
+                    f"(łącznie: {len(merged)}, najstarsza na stronie: {oldest_a})"
+                )
+                if oldest_a and oldest_a <= cutoff_date:
+                    break
 
     result = sorted(merged.values(), key=lambda x: x["date"], reverse=True)
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
-    print(f"Zapisano {len(result)} losowań do {OUTPUT_FILE}.")
+
+    if result:
+        print(
+            f"Zapisano {len(result)} losowań do {OUTPUT_FILE} "
+            f"(zakres: {result[-1]['date']} -> {result[0]['date']})."
+        )
+    else:
+        print(f"Uwaga: zapisano 0 losowań do {OUTPUT_FILE}.")
 
 
 if __name__ == "__main__":
