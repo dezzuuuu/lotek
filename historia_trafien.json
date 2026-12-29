@@ -8,17 +8,18 @@
     "modelId": "consensus",
     "modelName": "Złota 6 (Konsensus)",
     "numbers": [
-      2,
       19,
-      30,
+      26,
       31,
-      78,
-      79
+      52,
+      73,
+      78
     ],
     "drawCount": 361,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T17:30:18.567975+01:00"
+    "createdAt": "2026-12-29T17:30:18.567975+01:00",
+    "updatedAt": "2026-12-29T17:37:44.562853+01:00"
   },
   {
     "key": "multi|90|2026-12-29|22:00|consensus",
@@ -29,17 +30,18 @@
     "modelId": "consensus",
     "modelName": "Złota 6 (Konsensus)",
     "numbers": [
+      19,
+      31,
       35,
       43,
-      59,
-      73,
-      77,
-      78
+      78,
+      79
     ],
     "drawCount": 181,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T17:30:18.569472+01:00"
+    "createdAt": "2026-12-29T17:30:18.569472+01:00",
+    "updatedAt": "2026-12-29T17:37:44.648294+01:00"
   },
   {
     "key": "lotto|180|2026-12-29|22:00|consensus",
@@ -50,17 +52,18 @@
     "modelId": "consensus",
     "modelName": "Złota 6 (Konsensus)",
     "numbers": [
-      2,
+      4,
       13,
       20,
-      32,
-      35,
-      36
+      28,
+      36,
+      37
     ],
     "drawCount": 77,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T17:30:18.570199+01:00"
+    "createdAt": "2026-12-29T17:30:18.570199+01:00",
+    "updatedAt": "2026-12-29T17:37:44.685337+01:00"
   },
   {
     "key": "lotto|90|2026-12-29|22:00|consensus",
@@ -71,17 +74,186 @@
     "modelId": "consensus",
     "modelName": "Złota 6 (Konsensus)",
     "numbers": [
+      4,
       13,
       20,
-      30,
       34,
       36,
-      38
+      37
     ],
     "drawCount": 38,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T17:30:18.570515+01:00"
+    "createdAt": "2026-12-29T17:30:18.570515+01:00",
+    "updatedAt": "2026-12-29T17:37:44.717020+01:00"
+  },
+  {
+    "key": "multi|180|2026-12-29|22:00|mlp",
+    "game": "multi",
+    "windowDays": 180,
+    "date": "2026-12-29",
+    "time": "22:00",
+    "modelId": "mlp",
+    "modelName": "Sieć Neuronowa MLP (OOS)",
+    "numbers": [
+      19,
+      26,
+      31,
+      35,
+      73,
+      78
+    ],
+    "drawCount": 361,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2026-12-29T17:37:44.562874+01:00"
+  },
+  {
+    "key": "multi|90|2026-12-29|22:00|mlp",
+    "game": "multi",
+    "windowDays": 90,
+    "date": "2026-12-29",
+    "time": "22:00",
+    "modelId": "mlp",
+    "modelName": "Sieć Neuronowa MLP (OOS)",
+    "numbers": [
+      19,
+      31,
+      35,
+      49,
+      73,
+      78
+    ],
+    "drawCount": 181,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2026-12-29T17:37:44.648314+01:00"
+  },
+  {
+    "key": "lotto|180|2026-12-29|22:00|mlp",
+    "game": "lotto",
+    "windowDays": 180,
+    "date": "2026-12-29",
+    "time": "22:00",
+    "modelId": "mlp",
+    "modelName": "Sieć Neuronowa MLP (OOS)",
+    "numbers": [
+      4,
+      20,
+      28,
+      36,
+      37,
+      46
+    ],
+    "drawCount": 77,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2026-12-29T17:37:44.685349+01:00"
+  },
+  {
+    "key": "lotto|90|2026-12-29|22:00|mlp",
+    "game": "lotto",
+    "windowDays": 90,
+    "date": "2026-12-29",
+    "time": "22:00",
+    "modelId": "mlp",
+    "modelName": "Sieć Neuronowa MLP (OOS)",
+    "numbers": [
+      4,
+      13,
+      20,
+      26,
+      36,
+      37
+    ],
+    "drawCount": 38,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2026-12-29T17:37:44.717038+01:00"
+  },
+  {
+    "key": "multi|180|2026-12-29|22:00|markov",
+    "game": "multi",
+    "windowDays": 180,
+    "date": "2026-12-29",
+    "time": "22:00",
+    "modelId": "markov",
+    "modelName": "Markow II rzędu + Przerwa",
+    "numbers": [
+      7,
+      19,
+      26,
+      31,
+      78,
+      79
+    ],
+    "drawCount": 361,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2026-12-29T17:37:44.562888+01:00"
+  },
+  {
+    "key": "multi|90|2026-12-29|22:00|markov",
+    "game": "multi",
+    "windowDays": 90,
+    "date": "2026-12-29",
+    "time": "22:00",
+    "modelId": "markov",
+    "modelName": "Markow II rzędu + Przerwa",
+    "numbers": [
+      7,
+      19,
+      23,
+      35,
+      78,
+      79
+    ],
+    "drawCount": 181,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2026-12-29T17:37:44.648319+01:00"
+  },
+  {
+    "key": "lotto|180|2026-12-29|22:00|markov",
+    "game": "lotto",
+    "windowDays": 180,
+    "date": "2026-12-29",
+    "time": "22:00",
+    "modelId": "markov",
+    "modelName": "Markow II rzędu + Przerwa",
+    "numbers": [
+      13,
+      20,
+      25,
+      36,
+      37,
+      41
+    ],
+    "drawCount": 77,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2026-12-29T17:37:44.685353+01:00"
+  },
+  {
+    "key": "lotto|90|2026-12-29|22:00|markov",
+    "game": "lotto",
+    "windowDays": 90,
+    "date": "2026-12-29",
+    "time": "22:00",
+    "modelId": "markov",
+    "modelName": "Markow II rzędu + Przerwa",
+    "numbers": [
+      13,
+      20,
+      25,
+      26,
+      36,
+      41
+    ],
+    "drawCount": 38,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2026-12-29T17:37:44.717041+01:00"
   },
   {
     "key": "multi|180|2026-12-29|22:00|pairs",
@@ -168,6 +340,90 @@
     "createdAt": "2026-12-29T17:30:18.570527+01:00"
   },
   {
+    "key": "multi|180|2026-12-29|22:00|shape",
+    "game": "multi",
+    "windowDays": 180,
+    "date": "2026-12-29",
+    "time": "22:00",
+    "modelId": "shape",
+    "modelName": "Kształt, Dekady i Parzystość",
+    "numbers": [
+      51,
+      52,
+      56,
+      57,
+      58,
+      59
+    ],
+    "drawCount": 361,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2026-12-29T17:37:44.562906+01:00"
+  },
+  {
+    "key": "multi|90|2026-12-29|22:00|shape",
+    "game": "multi",
+    "windowDays": 90,
+    "date": "2026-12-29",
+    "time": "22:00",
+    "modelId": "shape",
+    "modelName": "Kształt, Dekady i Parzystość",
+    "numbers": [
+      51,
+      52,
+      56,
+      57,
+      58,
+      59
+    ],
+    "drawCount": 181,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2026-12-29T17:37:44.648331+01:00"
+  },
+  {
+    "key": "lotto|180|2026-12-29|22:00|shape",
+    "game": "lotto",
+    "windowDays": 180,
+    "date": "2026-12-29",
+    "time": "22:00",
+    "modelId": "shape",
+    "modelName": "Kształt, Dekady i Parzystość",
+    "numbers": [
+      2,
+      4,
+      6,
+      8,
+      32,
+      34
+    ],
+    "drawCount": 77,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2026-12-29T17:37:44.685365+01:00"
+  },
+  {
+    "key": "lotto|90|2026-12-29|22:00|shape",
+    "game": "lotto",
+    "windowDays": 90,
+    "date": "2026-12-29",
+    "time": "22:00",
+    "modelId": "shape",
+    "modelName": "Kształt, Dekady i Parzystość",
+    "numbers": [
+      2,
+      4,
+      6,
+      8,
+      32,
+      34
+    ],
+    "drawCount": 38,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2026-12-29T17:37:44.717059+01:00"
+  },
+  {
     "key": "multi|180|2026-12-29|22:00|hazard",
     "game": "multi",
     "windowDays": 180,
@@ -250,6 +506,174 @@
     "engineVersion": "v3",
     "lockedOnDay": true,
     "createdAt": "2026-12-29T17:30:18.570519+01:00"
+  },
+  {
+    "key": "multi|180|2026-12-29|22:00|trees",
+    "game": "multi",
+    "windowDays": 180,
+    "date": "2026-12-29",
+    "time": "22:00",
+    "modelId": "trees",
+    "modelName": "Extra Trees Ensemble",
+    "numbers": [
+      19,
+      26,
+      31,
+      35,
+      73,
+      78
+    ],
+    "drawCount": 361,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2026-12-29T17:37:44.562895+01:00"
+  },
+  {
+    "key": "multi|90|2026-12-29|22:00|trees",
+    "game": "multi",
+    "windowDays": 90,
+    "date": "2026-12-29",
+    "time": "22:00",
+    "modelId": "trees",
+    "modelName": "Extra Trees Ensemble",
+    "numbers": [
+      19,
+      31,
+      35,
+      49,
+      78,
+      79
+    ],
+    "drawCount": 181,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2026-12-29T17:37:44.648325+01:00"
+  },
+  {
+    "key": "lotto|180|2026-12-29|22:00|trees",
+    "game": "lotto",
+    "windowDays": 180,
+    "date": "2026-12-29",
+    "time": "22:00",
+    "modelId": "trees",
+    "modelName": "Extra Trees Ensemble",
+    "numbers": [
+      4,
+      20,
+      28,
+      30,
+      36,
+      37
+    ],
+    "drawCount": 77,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2026-12-29T17:37:44.685360+01:00"
+  },
+  {
+    "key": "lotto|90|2026-12-29|22:00|trees",
+    "game": "lotto",
+    "windowDays": 90,
+    "date": "2026-12-29",
+    "time": "22:00",
+    "modelId": "trees",
+    "modelName": "Extra Trees Ensemble",
+    "numbers": [
+      4,
+      20,
+      26,
+      34,
+      36,
+      37
+    ],
+    "drawCount": 38,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2026-12-29T17:37:44.717047+01:00"
+  },
+  {
+    "key": "multi|180|2026-12-29|22:00|knn",
+    "game": "multi",
+    "windowDays": 180,
+    "date": "2026-12-29",
+    "time": "22:00",
+    "modelId": "knn",
+    "modelName": "Dni Analogowe (k-NN)",
+    "numbers": [
+      10,
+      18,
+      31,
+      59,
+      73,
+      80
+    ],
+    "drawCount": 361,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2026-12-29T17:37:44.562902+01:00"
+  },
+  {
+    "key": "multi|90|2026-12-29|22:00|knn",
+    "game": "multi",
+    "windowDays": 90,
+    "date": "2026-12-29",
+    "time": "22:00",
+    "modelId": "knn",
+    "modelName": "Dni Analogowe (k-NN)",
+    "numbers": [
+      23,
+      31,
+      49,
+      62,
+      78,
+      79
+    ],
+    "drawCount": 181,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2026-12-29T17:37:44.648327+01:00"
+  },
+  {
+    "key": "lotto|180|2026-12-29|22:00|knn",
+    "game": "lotto",
+    "windowDays": 180,
+    "date": "2026-12-29",
+    "time": "22:00",
+    "modelId": "knn",
+    "modelName": "Dni Analogowe (k-NN)",
+    "numbers": [
+      1,
+      18,
+      28,
+      33,
+      34,
+      36
+    ],
+    "drawCount": 77,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2026-12-29T17:37:44.685362+01:00"
+  },
+  {
+    "key": "lotto|90|2026-12-29|22:00|knn",
+    "game": "lotto",
+    "windowDays": 90,
+    "date": "2026-12-29",
+    "time": "22:00",
+    "modelId": "knn",
+    "modelName": "Dni Analogowe (k-NN)",
+    "numbers": [
+      1,
+      4,
+      20,
+      33,
+      34,
+      36
+    ],
+    "drawCount": 38,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2026-12-29T17:37:44.717049+01:00"
   },
   {
     "key": "multi|180|2026-12-29|22:00|bayes",
