@@ -10,7 +10,8 @@ from bs4 import BeautifulSoup
 BASE_URL = "https://www.multipasko.pl/wyniki-lotto/multi-lotek/"
 DATA_FILE = "wyniki_lotto_30dni.json"
 MAX_ARCHIVE_PAGES = 6
-MAX_DRAWS = 360
+MAX_DAYS = 180
+MAX_DRAWS = 365
 TARGET_BACKFILL_DRAWS = 320
 
 
@@ -44,7 +45,7 @@ def czy_duplikat_w_dniu(baza: dict, iso_date: str, nums: list[int]) -> bool:
     return False
 
 
-def wczytaj_istniejaca_baze():
+def wczytaj_istniejaca_baze(cutoff_date_str: str):
     if not os.path.exists(DATA_FILE):
         return []
     try:
@@ -58,6 +59,7 @@ def wczytaj_istniejaca_baze():
             if x.get("status") == "published"
             and isinstance(x.get("numbers"), list)
             and len(x["numbers"]) == 20
+            and x.get("date", "") >= cutoff_date_str
         ]
 
         widziane_w_dniu: dict[str, list[set[int]]] = {}
@@ -87,48 +89,18 @@ def wczytaj_istniejaca_baze():
 
 
 def clean_row_text(text: str) -> str:
-    # Usuń daty i godziny (w tym np. 14:07, 22:00)
     cleaned = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", " ", text)
     cleaned = re.sub(r"\b\d{2}[./-]\d{2}[./-]\d{4}\b", " ", cleaned)
     cleaned = re.sub(r"\b\d{1,2}:\d{2}(?::\d{2})?\b", " ", cleaned)
     cleaned = re.sub(r"\b(?:nr|numer|losowanie)\s*#?\s*\d+\b", " ", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\bplus\s*:?\s*\d{1,2}\b", " ", cleaned, flags=re.IGNORECASE)
-    # Usuń liczby 3-cyfrowe i większe (np. numery losowań)
     cleaned = re.sub(r"\b\d{3,}\b", " ", cleaned)
     return cleaned
 
 
-def extract_20_numbers(text: str) -> list[int]:
-    """Wyciąga dokładnie 20 unikalnych liczb 1..80 z czystego bloku jednego losowania."""
-    cleaned = clean_row_text(text)
-
-    # Najpierw szukaj typowego ciągu 20 liczb rozdzielonych przecinkami (np. 02,03,09,...)
-    comma_blocks = re.findall(r"(?:\b\d{1,2}\b\s*,\s*){19}\b\d{1,2}\b", cleaned)
-    if comma_blocks:
-        nums = []
-        for tok in re.findall(r"\b\d{1,2}\b", comma_blocks[0]):
-            val = int(tok)
-            if 1 <= val <= 80 and val not in nums:
-                nums.append(val)
-        if len(nums) == 20:
-            return sorted(nums)
-
-    # Fallback: zbieraj kolejne liczby 1..80
-    nums = []
-    for tok in re.findall(r"\b\d{1,2}\b", cleaned):
-        val = int(tok)
-        if 1 <= val <= 80 and val not in nums:
-            nums.append(val)
-        if len(nums) == 20:
-            break
-    return sorted(nums) if len(nums) == 20 else []
-
-
 def extract_all_20_draws_from_text(text: str) -> list[list[int]]:
-    """Wyciąga wszystkie niezależne zestawy 20 liczb z jednego bloku HTML/tekstu."""
     cleaned = clean_row_text(text)
 
-    # 1. Priorytet: ciągi rozdzielone przecinkami (tak formatuje je Multipasko)
     comma_blocks = re.findall(r"(?:\b\d{1,2}\b\s*,\s*){19}\b\d{1,2}\b", cleaned)
     draws = []
     if comma_blocks:
@@ -145,7 +117,6 @@ def extract_all_20_draws_from_text(text: str) -> list[list[int]]:
         if draws:
             return draws
 
-    # 2. Fallback: sekwencyjne dzielenie po 20 unikalnych liczb
     tokens = [int(t) for t in re.findall(r"\b\d{1,2}\b", cleaned) if 1 <= int(t) <= 80]
     idx = 0
     while idx < len(tokens):
@@ -173,7 +144,6 @@ def map_time(raw_time: str | None) -> str | None:
     if not raw_time:
         return None
     hh = int(raw_time.split(":")[0])
-    # Na Multipasko losowania mogą mieć realną godzinę publikacji np. 14:07 lub 22:05
     if 13 <= hh <= 16:
         return "14:00"
     if 21 <= hh <= 23:
@@ -194,7 +164,6 @@ def scal_wpisy_dnia(surowe_wpisy: list[dict], dzis_str: str, teraz_godz: int) ->
         wybrane_po_godz: dict[str, dict] = {}
         uzyte_zestawy: list[set[int]] = []
 
-        # 1. Najpierw wpisy z rozpoznaną godziną 14:00 / 22:00
         for w in wpisy_dnia:
             g = w["time"]
             if g not in ("14:00", "22:00"):
@@ -210,7 +179,6 @@ def scal_wpisy_dnia(surowe_wpisy: list[dict], dzis_str: str, teraz_godz: int) ->
             }
             uzyte_zestawy.append(nums_set)
 
-        # 2. Potem wpisy bez jawnej godziny (ułożone od najnowszego: górny to 22:00, dolny to 14:00)
         bez_godziny = []
         for w in wpisy_dnia:
             if w["time"] in ("14:00", "22:00"):
@@ -286,13 +254,11 @@ def parsuj_strone(html_text, dzis_str, teraz_godz):
     ostatnia_znana_data = None
     ostatnia_znana_godz = None
 
-    # Wybieraj WYŁĄCZNIE wiersze tabeli, żeby nie parsować podwójnie zagnieżdżonych divów/klas
     rows = soup.select("table tr")
     if not rows:
         rows = soup.select(".wyniki tr, .losowanie")
 
     for tr in rows:
-        # Pomiń wiersze nagłówkowe lub kontenery zawierające inne zagnieżdżone tabele
         if tr.find("table"):
             continue
 
@@ -336,7 +302,6 @@ def parsuj_strone(html_text, dzis_str, teraz_godz):
                 "status": "published",
                 "numbers": draws[0],
             })
-            # Po przypisaniu do wiersza wyzeruj godzinę z poprzedniego wiersza
             ostatnia_znana_godz = None
         else:
             for d_nums in draws:
@@ -392,6 +357,7 @@ def wyciagnij_urle_archiwum(html_text):
 def pobierz_wyniki_14_22():
     teraz_pl = get_poland_now()
     dzis_str = teraz_pl.strftime("%Y-%m-%d")
+    cutoff_date_str = (teraz_pl - timedelta(days=MAX_DAYS)).strftime("%Y-%m-%d")
 
     headers = {
         "User-Agent": (
@@ -404,7 +370,7 @@ def pobierz_wyniki_14_22():
         "Referer": "https://www.multipasko.pl/",
     }
 
-    istniejace = wczytaj_istniejaca_baze()
+    istniejace = wczytaj_istniejaca_baze(cutoff_date_str)
     unikalne = {}
     for item in istniejace:
         if is_future_draw(item["date"], item["time"], teraz_pl):
@@ -417,7 +383,7 @@ def pobierz_wyniki_14_22():
             "numbers": sorted(set(item["numbers"]))[:20]
         }
 
-    print(f"Start: w bazie jest {len(unikalne)} opublikowanych losowań.")
+    print(f"Start: w bazie (ostatnie {MAX_DAYS} dni) jest {len(unikalne)} opublikowanych losowań.")
 
     archive_urls = []
     try:
@@ -426,7 +392,7 @@ def pobierz_wyniki_14_22():
             wpisy_main = parsuj_strone(resp_main.text, dzis_str, teraz_pl.hour)
             nowe_main = 0
             for item in wpisy_main:
-                if is_future_draw(item["date"], item["time"], teraz_pl):
+                if item["date"] < cutoff_date_str or is_future_draw(item["date"], item["time"], teraz_pl):
                     continue
                 if len(item.get("numbers", [])) != 20:
                     continue
@@ -454,7 +420,7 @@ def pobierz_wyniki_14_22():
                 wpisy_arch = parsuj_strone(resp_arch.text, dzis_str, teraz_pl.hour)
                 nowe_arch = 0
                 for item in wpisy_arch:
-                    if is_future_draw(item["date"], item["time"], teraz_pl):
+                    if item["date"] < cutoff_date_str or is_future_draw(item["date"], item["time"], teraz_pl):
                         continue
                     if len(item.get("numbers", [])) != 20:
                         continue
@@ -462,7 +428,6 @@ def pobierz_wyniki_14_22():
                     if klucz in unikalne:
                         continue
                     if czy_duplikat_w_dniu(unikalne, item["date"], item["numbers"]):
-                        print(f"Pominięto duplikat liczb w dniu {item['date']} ({item['time']}): {item['numbers']}")
                         continue
                     unikalne[klucz] = item
                     nowe_arch += 1
@@ -475,7 +440,7 @@ def pobierz_wyniki_14_22():
             except Exception as e:
                 print(f"Błąd pobierania archiwum {arch_url}: {e}")
 
-    finalne = list(unikalne.values())
+    finalne = [v for v in unikalne.values() if v["date"] >= cutoff_date_str]
     finalne.sort(key=lambda x: (x["date"], x["time"]), reverse=True)
     finalne = finalne[:MAX_DRAWS]
 
