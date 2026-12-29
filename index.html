@@ -660,7 +660,7 @@
       </div>
       <div class="rank-grid" id="rankingGrid"></div>
       <div class="note">
-        Typy dla losowań z opublikowanym wynikiem pozostają trwale zamrożone (<code>lockedOnDay: true</code>). Oczekujące typy aktualizują się automatycznie przy zmianie silnika lub liczby losowań w oknie albo po kliknięciu <strong>Przelicz oczekujące</strong>.
+        Wspólna historia dla wszystkich urządzeń jest pobierana z <code>historia_trafien.json</code> (aktualizowanego przez GitHub Actions). Własne typy oraz lokalnie zapisane wpisy przechowuje <code>localStorage</code> przeglądarki.
       </div>
     </div>
 
@@ -768,6 +768,7 @@
     windowDays: 180,
     tab: "models",
     data: { multi: [], lotto: [] },
+    sharedHistory: [],
     lastFetch: null,
     currentPredictions: null,
     nextTarget: null
@@ -1019,10 +1020,8 @@
     // 1. Hazard & Rewersja (Anti-Repeat)
     const sHazard = new Array(maxN + 1).fill(0);
     for (let n = 1; n <= maxN; n++) {
-      // Dojrzałość przerwy (rozkwita w okolicach 0.8–2.2 * meanGap)
       const gRatio = gap[n] / meanGap;
       const hazardCurve = Math.tanh((gRatio - 0.85) * 1.15);
-      // Średniookresowe wyrównanie częstości
       const zFreq = (freq[n] - total * pBase) / Math.sqrt(total * pBase * (1 - pBase) + 1);
       sHazard[n] = 0.70 * hazardCurve - 0.35 * zFreq + repeatFactor[n];
     }
@@ -1155,14 +1154,13 @@
     }
 
     // 8. Sieć neuronowa MLP (prawdziwy trening out-of-sample: cechy z t-1 -> cel to t)
-    const mlpW = [0.22, 0.16, 0.16, 0.16, 0.14, 0.16, -0.35]; // ostatni parametr to kara za obecność w t-1
+    const mlpW = [0.22, 0.16, 0.16, 0.16, 0.14, 0.16, -0.35];
     const sampleStart = Math.max(2, total - 18);
     const featsNow = [];
     for (let n = 1; n <= maxN; n++) {
       featsNow[n] = [zHaz[n], zBay[n], zMar[n], zPai[n], zKnn[n], zShp[n], prev1Set.has(n) ? 1 : 0];
     }
 
-    // Lekka regulacja wag regresji logistycznej na historii (t-1 -> t)
     const lr = 0.035;
     for (let t = sampleStart; t < total; t++) {
       const pSet = new Set(drawsChrono[t - 1].numbers);
@@ -1208,7 +1206,7 @@
     };
   }
 
-  // Dynamiczne wagi z krótkiego testu Walk-Forward (ostatnie 12 losowań)
+  // Dynamiczne wagi z krótkiego testu Walk-Forward (ostatnie 10 losowań)
   function runAllModels(drawsDesc, gameCfg, windowDays, targetKey) {
     const drawsChrono = [...drawsDesc].reverse();
     const total = drawsChrono.length;
@@ -1217,7 +1215,6 @@
     const prev1Set = new Set(drawsChrono[total - 1].numbers);
     const repeatStats = computeRepeatStats(drawsChrono, gameCfg);
 
-    // Walk-forward backtest dla wag
     const btHits = {};
     for (const m of MODEL_DEFS) btHits[m.id] = 0;
     const btCount = Math.min(10, Math.max(0, total - 16));
@@ -1234,11 +1231,9 @@
     const weights = {};
     for (const m of MODEL_DEFS) {
       const avg = btCount > 0 ? btHits[m.id] / btCount : 0;
-      // Łagodne wzmocnienie lepiej radzących sobie modeli (bez gwałtownych skoków)
       weights[m.id] = Math.max(0.75, Math.min(1.6, m.baseWeight * (1 + 0.14 * avg)));
     }
 
-    // Faktyczna predykcja na nadchodzące losowanie
     const rawScores = computeModelScores(drawsChrono, gameCfg, `${gameCfg.id}_${windowDays}_${targetKey}`);
     const models = {};
     const borda = new Array(gameCfg.maxNum + 1).fill(0);
@@ -1258,7 +1253,6 @@
       });
     }
 
-    // Dodatkowo łagodne tłumienie powtórek w samym rankingu Bordy dla Lotto
     if (gameCfg.id === "lotto") {
       for (const n of prev1Set) borda[n] *= 0.80;
     }
@@ -1284,7 +1278,7 @@
     };
   }
 
-  // --- LocalStorage: zamrożone typy ---
+  // --- LocalStorage + scalanie ze wspólną historią ---
   function loadFrozen() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -1297,6 +1291,19 @@
 
   function saveFrozen(arr) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+  }
+
+  function getMergedHistory() {
+    const mergedMap = new Map();
+    for (const item of state.sharedHistory) {
+      if (item && item.key) mergedMap.set(item.key, item);
+    }
+    for (const item of loadFrozen()) {
+      if (item && item.key && !mergedMap.has(item.key)) {
+        mergedMap.set(item.key, item);
+      }
+    }
+    return [...mergedMap.values()];
   }
 
   function lockPredictionsForTarget(forceNotice = false, overwritePending = false) {
@@ -1365,7 +1372,7 @@
     }
   }
 
-  // --- Pobieranie baz ---
+  // --- Pobieranie baz i wspólnej historii ---
   async function loadAllData() {
     const statusEl = document.getElementById("statusText");
     statusEl.textContent = "Odświeżanie baz...";
@@ -1380,6 +1387,15 @@
       } catch (e) {
         console.warn(`Nie udało się pobrać ${cfg.file}:`, e);
       }
+    }
+    try {
+      const hRes = await fetch(`historia_trafien.json?t=${ts}`, { cache: "no-store" });
+      if (hRes.ok) {
+        const hJson = await hRes.json();
+        state.sharedHistory = Array.isArray(hJson) ? hJson : [];
+      }
+    } catch (e) {
+      console.warn("Brak pliku historia_trafien.json:", e);
     }
     state.lastFetch = new Date();
     renderAll();
@@ -1477,7 +1493,7 @@
   }
 
   function renderHits() {
-    const frozen = loadFrozen().filter(x => x.game === state.game);
+    const frozen = getMergedHistory().filter(x => x.game === state.game);
     const drawMap = new Map();
     for (const d of (state.data[state.game] || [])) {
       if (d.status === "published") drawMap.set(`${d.date}_${d.time}`, new Set(d.numbers));
@@ -1599,7 +1615,7 @@
   });
 
   document.getElementById("btnExport").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(loadFrozen(), null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(getMergedHistory(), null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `trafienia_backup_${formatDateISO(new Date())}.json`;
