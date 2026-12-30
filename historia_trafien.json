@@ -8,17 +8,18 @@
     "modelId": "consensus",
     "modelName": "Złota 6 (Konsensus)",
     "numbers": [
-      12,
       13,
+      20,
       25,
-      26,
-      28,
-      41
+      27,
+      41,
+      43
     ],
-    "drawCount": 78,
+    "drawCount": 77,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.236792+01:00"
+    "createdAt": "2026-12-29T22:25:48.236792+01:00",
+    "updatedAt": "2026-12-30T02:19:43.040656+01:00"
   },
   {
     "key": "lotto|90|2026-12-31|22:00|consensus",
@@ -29,17 +30,18 @@
     "modelId": "consensus",
     "modelName": "Złota 6 (Konsensus)",
     "numbers": [
-      10,
-      12,
       13,
+      20,
       25,
-      26,
-      41
+      27,
+      41,
+      43
     ],
     "drawCount": 39,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.256761+01:00"
+    "createdAt": "2026-12-29T22:25:48.256761+01:00",
+    "updatedAt": "2026-12-30T02:19:43.064880+01:00"
   },
   {
     "key": "lotto|180|2026-12-31|22:00|mlp",
@@ -50,17 +52,18 @@
     "modelId": "mlp",
     "modelName": "Sieć Neuronowa MLP (OOS)",
     "numbers": [
-      12,
+      13,
       20,
       25,
-      26,
-      28,
-      41
+      27,
+      41,
+      43
     ],
-    "drawCount": 78,
+    "drawCount": 77,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.236808+01:00"
+    "createdAt": "2026-12-29T22:25:48.236808+01:00",
+    "updatedAt": "2026-12-30T02:19:43.040662+01:00"
   },
   {
     "key": "lotto|90|2026-12-31|22:00|mlp",
@@ -71,17 +74,18 @@
     "modelId": "mlp",
     "modelName": "Sieć Neuronowa MLP (OOS)",
     "numbers": [
-      12,
       13,
+      20,
       25,
-      26,
-      28,
-      41
+      27,
+      41,
+      43
     ],
     "drawCount": 39,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.256766+01:00"
+    "createdAt": "2026-12-29T22:25:48.256766+01:00",
+    "updatedAt": "2026-12-30T02:19:43.064889+01:00"
   },
   {
     "key": "lotto|180|2026-12-31|22:00|markov",
@@ -95,14 +99,15 @@
       13,
       20,
       25,
-      26,
-      28,
-      41
+      27,
+      41,
+      43
     ],
-    "drawCount": 78,
+    "drawCount": 77,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.236811+01:00"
+    "createdAt": "2026-12-29T22:25:48.236811+01:00",
+    "updatedAt": "2026-12-30T02:19:43.040665+01:00"
   },
   {
     "key": "lotto|90|2026-12-31|22:00|markov",
@@ -113,17 +118,18 @@
     "modelId": "markov",
     "modelName": "Markow II rzędu + Przerwa",
     "numbers": [
-      10,
       13,
       20,
       25,
-      26,
-      41
+      27,
+      41,
+      42
     ],
     "drawCount": 39,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.256768+01:00"
+    "createdAt": "2026-12-29T22:25:48.256768+01:00",
+    "updatedAt": "2026-12-30T02:19:43.064891+01:00"
   },
   {
     "key": "lotto|180|2026-12-31|22:00|pairs",
@@ -134,17 +140,18 @@
     "modelId": "pairs",
     "modelName": "Lagged Lift Par (t → t+1)",
     "numbers": [
-      12,
+      11,
       13,
       15,
       25,
-      26,
-      41
+      41,
+      43
     ],
-    "drawCount": 78,
+    "drawCount": 77,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.236814+01:00"
+    "createdAt": "2026-12-29T22:25:48.236814+01:00",
+    "updatedAt": "2026-12-30T02:19:43.040668+01:00"
   },
   {
     "key": "lotto|90|2026-12-31|22:00|pairs",
@@ -156,16 +163,17 @@
     "modelName": "Lagged Lift Par (t → t+1)",
     "numbers": [
       5,
-      12,
       13,
+      19,
       25,
-      26,
-      41
+      27,
+      43
     ],
     "drawCount": 39,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.256771+01:00"
+    "createdAt": "2026-12-29T22:25:48.256771+01:00",
+    "updatedAt": "2026-12-30T02:19:43.064893+01:00"
   },
   {
     "key": "lotto|180|2026-12-31|22:00|shape",
@@ -183,10 +191,11 @@
       38,
       40
     ],
-    "drawCount": 78,
+    "drawCount": 77,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.236820+01:00"
+    "createdAt": "2026-12-29T22:25:48.236820+01:00",
+    "updatedAt": "2026-12-30T02:19:43.040674+01:00"
   },
   {
     "key": "lotto|90|2026-12-31|22:00|shape",
@@ -221,14 +230,15 @@
       6,
       7,
       8,
+      23,
       34,
-      35,
-      38
+      35
     ],
-    "drawCount": 78,
+    "drawCount": 77,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.236812+01:00"
+    "createdAt": "2026-12-29T22:25:48.236812+01:00",
+    "updatedAt": "2026-12-30T02:19:43.040666+01:00"
   },
   {
     "key": "lotto|90|2026-12-31|22:00|hazard",
@@ -260,17 +270,18 @@
     "modelId": "trees",
     "modelName": "Extra Trees Ensemble",
     "numbers": [
-      10,
-      12,
+      13,
+      20,
       25,
-      26,
-      28,
-      41
+      27,
+      41,
+      43
     ],
-    "drawCount": 78,
+    "drawCount": 77,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.236817+01:00"
+    "createdAt": "2026-12-29T22:25:48.236817+01:00",
+    "updatedAt": "2026-12-30T02:19:43.040671+01:00"
   },
   {
     "key": "lotto|90|2026-12-31|22:00|trees",
@@ -281,17 +292,18 @@
     "modelId": "trees",
     "modelName": "Extra Trees Ensemble",
     "numbers": [
-      10,
-      12,
       13,
+      20,
       25,
-      26,
-      28
+      27,
+      41,
+      43
     ],
     "drawCount": 39,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.256774+01:00"
+    "createdAt": "2026-12-29T22:25:48.256774+01:00",
+    "updatedAt": "2026-12-30T02:19:43.064895+01:00"
   },
   {
     "key": "lotto|180|2026-12-31|22:00|knn",
@@ -302,17 +314,18 @@
     "modelId": "knn",
     "modelName": "Dni Analogowe (k-NN)",
     "numbers": [
-      10,
-      12,
-      17,
+      5,
+      11,
+      13,
       25,
-      26,
-      28
+      27,
+      43
     ],
-    "drawCount": 78,
+    "drawCount": 77,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.236819+01:00"
+    "createdAt": "2026-12-29T22:25:48.236819+01:00",
+    "updatedAt": "2026-12-30T02:19:43.040673+01:00"
   },
   {
     "key": "lotto|90|2026-12-31|22:00|knn",
@@ -323,17 +336,18 @@
     "modelId": "knn",
     "modelName": "Dni Analogowe (k-NN)",
     "numbers": [
-      10,
-      12,
-      15,
-      17,
-      26,
-      28
+      11,
+      13,
+      19,
+      27,
+      30,
+      43
     ],
     "drawCount": 39,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.256776+01:00"
+    "createdAt": "2026-12-29T22:25:48.256776+01:00",
+    "updatedAt": "2026-12-30T02:19:43.064897+01:00"
   },
   {
     "key": "lotto|180|2026-12-31|22:00|bayes",
@@ -351,10 +365,11 @@
       28,
       41
     ],
-    "drawCount": 78,
+    "drawCount": 77,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.236816+01:00"
+    "createdAt": "2026-12-29T22:25:48.236816+01:00",
+    "updatedAt": "2026-12-30T02:19:43.040670+01:00"
   },
   {
     "key": "lotto|90|2026-12-31|22:00|bayes",
@@ -393,10 +408,11 @@
       57,
       79
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.159043+01:00"
+    "createdAt": "2026-12-29T22:25:48.159043+01:00",
+    "updatedAt": "2026-12-30T02:19:42.948372+01:00"
   },
   {
     "key": "multi|90|2026-12-30|14:00|consensus",
@@ -414,10 +430,11 @@
       78,
       79
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.212690+01:00"
+    "createdAt": "2026-12-29T22:25:48.212690+01:00",
+    "updatedAt": "2026-12-30T02:19:43.012724+01:00"
   },
   {
     "key": "multi|180|2026-12-30|14:00|mlp",
@@ -428,17 +445,18 @@
     "modelId": "mlp",
     "modelName": "Sieć Neuronowa MLP (OOS)",
     "numbers": [
-      19,
       31,
       35,
       37,
+      49,
       57,
       79
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.159062+01:00"
+    "createdAt": "2026-12-29T22:25:48.159062+01:00",
+    "updatedAt": "2026-12-30T02:19:42.948382+01:00"
   },
   {
     "key": "multi|90|2026-12-30|14:00|mlp",
@@ -456,10 +474,11 @@
       69,
       79
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.212708+01:00"
+    "createdAt": "2026-12-29T22:25:48.212708+01:00",
+    "updatedAt": "2026-12-30T02:19:43.012730+01:00"
   },
   {
     "key": "multi|180|2026-12-30|14:00|markov",
@@ -477,10 +496,11 @@
       37,
       79
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.159066+01:00"
+    "createdAt": "2026-12-29T22:25:48.159066+01:00",
+    "updatedAt": "2026-12-30T02:19:42.948385+01:00"
   },
   {
     "key": "multi|90|2026-12-30|14:00|markov",
@@ -498,10 +518,11 @@
       78,
       79
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.212710+01:00"
+    "createdAt": "2026-12-29T22:25:48.212710+01:00",
+    "updatedAt": "2026-12-30T02:19:43.012733+01:00"
   },
   {
     "key": "multi|180|2026-12-30|14:00|pairs",
@@ -516,13 +537,14 @@
       31,
       35,
       57,
-      78,
+      69,
       79
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.159070+01:00"
+    "createdAt": "2026-12-29T22:25:48.159070+01:00",
+    "updatedAt": "2026-12-30T02:19:42.948389+01:00"
   },
   {
     "key": "multi|90|2026-12-30|14:00|pairs",
@@ -533,17 +555,18 @@
     "modelId": "pairs",
     "modelName": "Lagged Lift Par (t → t+1)",
     "numbers": [
-      35,
+      5,
       43,
       67,
       70,
       78,
       79
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.212714+01:00"
+    "createdAt": "2026-12-29T22:25:48.212714+01:00",
+    "updatedAt": "2026-12-30T02:19:43.012736+01:00"
   },
   {
     "key": "multi|180|2026-12-30|14:00|shape",
@@ -561,10 +584,11 @@
       57,
       59
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.159081+01:00"
+    "createdAt": "2026-12-29T22:25:48.159081+01:00",
+    "updatedAt": "2026-12-30T02:19:42.948402+01:00"
   },
   {
     "key": "multi|90|2026-12-30|14:00|shape",
@@ -582,10 +606,11 @@
       57,
       59
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.212720+01:00"
+    "createdAt": "2026-12-29T22:25:48.212720+01:00",
+    "updatedAt": "2026-12-30T02:19:43.012742+01:00"
   },
   {
     "key": "multi|180|2026-12-30|14:00|hazard",
@@ -603,10 +628,11 @@
       73,
       76
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.159068+01:00"
+    "createdAt": "2026-12-29T22:25:48.159068+01:00",
+    "updatedAt": "2026-12-30T02:19:42.948387+01:00"
   },
   {
     "key": "multi|90|2026-12-30|14:00|hazard",
@@ -624,10 +650,11 @@
       59,
       73
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.212712+01:00"
+    "createdAt": "2026-12-29T22:25:48.212712+01:00",
+    "updatedAt": "2026-12-30T02:19:43.012734+01:00"
   },
   {
     "key": "multi|180|2026-12-30|14:00|trees",
@@ -638,17 +665,18 @@
     "modelId": "trees",
     "modelName": "Extra Trees Ensemble",
     "numbers": [
-      19,
+      7,
       31,
       35,
       37,
       57,
       79
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.159074+01:00"
+    "createdAt": "2026-12-29T22:25:48.159074+01:00",
+    "updatedAt": "2026-12-30T02:19:42.948393+01:00"
   },
   {
     "key": "multi|90|2026-12-30|14:00|trees",
@@ -666,10 +694,11 @@
       69,
       79
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.212716+01:00"
+    "createdAt": "2026-12-29T22:25:48.212716+01:00",
+    "updatedAt": "2026-12-30T02:19:43.012739+01:00"
   },
   {
     "key": "multi|180|2026-12-30|14:00|knn",
@@ -684,13 +713,14 @@
       37,
       42,
       44,
-      64,
-      65
+      56,
+      64
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.159079+01:00"
+    "createdAt": "2026-12-29T22:25:48.159079+01:00",
+    "updatedAt": "2026-12-30T02:19:42.948399+01:00"
   },
   {
     "key": "multi|90|2026-12-30|14:00|knn",
@@ -708,10 +738,11 @@
       66,
       69
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.212718+01:00"
+    "createdAt": "2026-12-29T22:25:48.212718+01:00",
+    "updatedAt": "2026-12-30T02:19:43.012741+01:00"
   },
   {
     "key": "multi|180|2026-12-30|14:00|bayes",
@@ -729,10 +760,11 @@
       78,
       79
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.159072+01:00"
+    "createdAt": "2026-12-29T22:25:48.159072+01:00",
+    "updatedAt": "2026-12-30T02:19:42.948391+01:00"
   },
   {
     "key": "multi|90|2026-12-30|14:00|bayes",
@@ -750,10 +782,11 @@
       68,
       78
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.212715+01:00"
+    "createdAt": "2026-12-29T22:25:48.212715+01:00",
+    "updatedAt": "2026-12-30T02:19:43.012738+01:00"
   },
   {
     "key": "multi|180|2026-12-29|22:00|consensus",
