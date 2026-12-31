@@ -30,18 +30,18 @@
     "modelId": "consensus",
     "modelName": "Złota 6 (Konsensus)",
     "numbers": [
+      5,
       13,
       20,
       25,
       27,
-      41,
-      43
+      41
     ],
-    "drawCount": 39,
+    "drawCount": 38,
     "engineVersion": "v3",
     "lockedOnDay": true,
     "createdAt": "2026-12-29T22:25:48.256761+01:00",
-    "updatedAt": "2026-12-30T02:19:43.064880+01:00"
+    "updatedAt": "2026-12-31T01:59:43.713186+01:00"
   },
   {
     "key": "lotto|180|2026-12-31|22:00|mlp",
@@ -77,15 +77,15 @@
       13,
       20,
       25,
+      26,
       27,
-      41,
-      43
+      41
     ],
-    "drawCount": 39,
+    "drawCount": 38,
     "engineVersion": "v3",
     "lockedOnDay": true,
     "createdAt": "2026-12-29T22:25:48.256766+01:00",
-    "updatedAt": "2026-12-30T02:19:43.064889+01:00"
+    "updatedAt": "2026-12-31T01:59:43.713202+01:00"
   },
   {
     "key": "lotto|180|2026-12-31|22:00|markov",
@@ -125,11 +125,11 @@
       41,
       42
     ],
-    "drawCount": 39,
+    "drawCount": 38,
     "engineVersion": "v3",
     "lockedOnDay": true,
     "createdAt": "2026-12-29T22:25:48.256768+01:00",
-    "updatedAt": "2026-12-30T02:19:43.064891+01:00"
+    "updatedAt": "2026-12-31T01:59:43.713207+01:00"
   },
   {
     "key": "lotto|180|2026-12-31|22:00|pairs",
@@ -167,13 +167,13 @@
       19,
       25,
       27,
-      43
+      41
     ],
-    "drawCount": 39,
+    "drawCount": 38,
     "engineVersion": "v3",
     "lockedOnDay": true,
     "createdAt": "2026-12-29T22:25:48.256771+01:00",
-    "updatedAt": "2026-12-30T02:19:43.064893+01:00"
+    "updatedAt": "2026-12-31T01:59:43.713212+01:00"
   },
   {
     "key": "lotto|180|2026-12-31|22:00|shape",
@@ -213,10 +213,11 @@
       38,
       40
     ],
-    "drawCount": 39,
+    "drawCount": 38,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.256777+01:00"
+    "createdAt": "2026-12-29T22:25:48.256777+01:00",
+    "updatedAt": "2026-12-31T01:59:43.713223+01:00"
   },
   {
     "key": "lotto|180|2026-12-31|22:00|hazard",
@@ -251,15 +252,16 @@
     "numbers": [
       6,
       7,
-      22,
+      23,
       34,
       35,
       38
     ],
-    "drawCount": 39,
+    "drawCount": 38,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.256770+01:00"
+    "createdAt": "2026-12-29T22:25:48.256770+01:00",
+    "updatedAt": "2026-12-31T01:59:43.713210+01:00"
   },
   {
     "key": "lotto|180|2026-12-31|22:00|trees",
@@ -296,14 +298,14 @@
       20,
       25,
       27,
-      41,
-      43
+      30,
+      41
     ],
-    "drawCount": 39,
+    "drawCount": 38,
     "engineVersion": "v3",
     "lockedOnDay": true,
     "createdAt": "2026-12-29T22:25:48.256774+01:00",
-    "updatedAt": "2026-12-30T02:19:43.064895+01:00"
+    "updatedAt": "2026-12-31T01:59:43.713218+01:00"
   },
   {
     "key": "lotto|180|2026-12-31|22:00|knn",
@@ -343,11 +345,11 @@
       30,
       43
     ],
-    "drawCount": 39,
+    "drawCount": 38,
     "engineVersion": "v3",
     "lockedOnDay": true,
     "createdAt": "2026-12-29T22:25:48.256776+01:00",
-    "updatedAt": "2026-12-30T02:19:43.064897+01:00"
+    "updatedAt": "2026-12-31T01:59:43.713220+01:00"
   },
   {
     "key": "lotto|180|2026-12-31|22:00|bayes",
@@ -387,10 +389,11 @@
       41,
       42
     ],
-    "drawCount": 39,
+    "drawCount": 38,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-29T22:25:48.256772+01:00"
+    "createdAt": "2026-12-29T22:25:48.256772+01:00",
+    "updatedAt": "2026-12-31T01:59:43.713215+01:00"
   },
   {
     "key": "multi|180|2026-12-31|14:00|consensus",
@@ -408,10 +411,11 @@
       57,
       68
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-30T22:16:22.242307+01:00"
+    "createdAt": "2026-12-30T22:16:22.242307+01:00",
+    "updatedAt": "2026-12-31T01:59:43.559876+01:00"
   },
   {
     "key": "multi|90|2026-12-31|14:00|consensus",
@@ -429,10 +433,11 @@
       43,
       68
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-30T22:16:22.311016+01:00"
+    "createdAt": "2026-12-30T22:16:22.311016+01:00",
+    "updatedAt": "2026-12-31T01:59:43.644192+01:00"
   },
   {
     "key": "multi|180|2026-12-31|14:00|mlp",
@@ -450,10 +455,11 @@
       57,
       68
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-30T22:16:22.242317+01:00"
+    "createdAt": "2026-12-30T22:16:22.242317+01:00",
+    "updatedAt": "2026-12-31T01:59:43.559898+01:00"
   },
   {
     "key": "multi|90|2026-12-31|14:00|mlp",
@@ -471,10 +477,11 @@
       43,
       68
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-30T22:16:22.311026+01:00"
+    "createdAt": "2026-12-30T22:16:22.311026+01:00",
+    "updatedAt": "2026-12-31T01:59:43.644202+01:00"
   },
   {
     "key": "multi|180|2026-12-31|14:00|markov",
@@ -486,16 +493,17 @@
     "modelName": "Markow II rzędu + Przerwa",
     "numbers": [
       7,
-      9,
       19,
       23,
       26,
+      43,
       68
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-30T22:16:22.242320+01:00"
+    "createdAt": "2026-12-30T22:16:22.242320+01:00",
+    "updatedAt": "2026-12-31T01:59:43.559903+01:00"
   },
   {
     "key": "multi|90|2026-12-31|14:00|markov",
@@ -513,10 +521,11 @@
       68,
       78
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-30T22:16:22.311028+01:00"
+    "createdAt": "2026-12-30T22:16:22.311028+01:00",
+    "updatedAt": "2026-12-31T01:59:43.644206+01:00"
   },
   {
     "key": "multi|180|2026-12-31|14:00|pairs",
@@ -534,10 +543,11 @@
       53,
       68
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-30T22:16:22.242323+01:00"
+    "createdAt": "2026-12-30T22:16:22.242323+01:00",
+    "updatedAt": "2026-12-31T01:59:43.559911+01:00"
   },
   {
     "key": "multi|90|2026-12-31|14:00|pairs",
@@ -552,13 +562,14 @@
       10,
       12,
       23,
-      43,
+      46,
       68
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-30T22:16:22.311032+01:00"
+    "createdAt": "2026-12-30T22:16:22.311032+01:00",
+    "updatedAt": "2026-12-31T01:59:43.644212+01:00"
   },
   {
     "key": "multi|180|2026-12-31|14:00|shape",
@@ -576,10 +587,11 @@
       57,
       59
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-30T22:16:22.242336+01:00"
+    "createdAt": "2026-12-30T22:16:22.242336+01:00",
+    "updatedAt": "2026-12-31T01:59:43.559930+01:00"
   },
   {
     "key": "multi|90|2026-12-31|14:00|shape",
@@ -597,10 +609,11 @@
       57,
       59
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-30T22:16:22.311044+01:00"
+    "createdAt": "2026-12-30T22:16:22.311044+01:00",
+    "updatedAt": "2026-12-31T01:59:43.644220+01:00"
   },
   {
     "key": "multi|180|2026-12-31|14:00|hazard",
@@ -618,10 +631,11 @@
       73,
       75
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-30T22:16:22.242322+01:00"
+    "createdAt": "2026-12-30T22:16:22.242322+01:00",
+    "updatedAt": "2026-12-31T01:59:43.559908+01:00"
   },
   {
     "key": "multi|90|2026-12-31|14:00|hazard",
@@ -639,10 +653,11 @@
       73,
       75
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-30T22:16:22.311030+01:00"
+    "createdAt": "2026-12-30T22:16:22.311030+01:00",
+    "updatedAt": "2026-12-31T01:59:43.644210+01:00"
   },
   {
     "key": "multi|180|2026-12-31|14:00|trees",
@@ -660,10 +675,11 @@
       43,
       68
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-30T22:16:22.242328+01:00"
+    "createdAt": "2026-12-30T22:16:22.242328+01:00",
+    "updatedAt": "2026-12-31T01:59:43.559918+01:00"
   },
   {
     "key": "multi|90|2026-12-31|14:00|trees",
@@ -681,10 +697,11 @@
       23,
       43
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-30T22:16:22.311041+01:00"
+    "createdAt": "2026-12-30T22:16:22.311041+01:00",
+    "updatedAt": "2026-12-31T01:59:43.644216+01:00"
   },
   {
     "key": "multi|180|2026-12-31|14:00|knn",
@@ -702,10 +719,11 @@
       28,
       54
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-30T22:16:22.242334+01:00"
+    "createdAt": "2026-12-30T22:16:22.242334+01:00",
+    "updatedAt": "2026-12-31T01:59:43.559926+01:00"
   },
   {
     "key": "multi|90|2026-12-31|14:00|knn",
@@ -723,10 +741,11 @@
       49,
       64
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-30T22:16:22.311042+01:00"
+    "createdAt": "2026-12-30T22:16:22.311042+01:00",
+    "updatedAt": "2026-12-31T01:59:43.644218+01:00"
   },
   {
     "key": "multi|180|2026-12-31|14:00|bayes",
@@ -744,10 +763,11 @@
       78,
       79
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-30T22:16:22.242327+01:00"
+    "createdAt": "2026-12-30T22:16:22.242327+01:00",
+    "updatedAt": "2026-12-31T01:59:43.559915+01:00"
   },
   {
     "key": "multi|90|2026-12-31|14:00|bayes",
@@ -765,10 +785,11 @@
       68,
       78
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-30T22:16:22.311033+01:00"
+    "createdAt": "2026-12-30T22:16:22.311033+01:00",
+    "updatedAt": "2026-12-31T01:59:43.644214+01:00"
   },
   {
     "key": "multi|180|2026-12-30|22:00|consensus",
