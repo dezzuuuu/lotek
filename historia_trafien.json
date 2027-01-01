@@ -15,10 +15,11 @@
       40,
       44
     ],
-    "drawCount": 78,
+    "drawCount": 77,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.636913+01:00"
+    "createdAt": "2026-12-31T22:15:52.636913+01:00",
+    "updatedAt": "2027-01-01T02:22:14.511879+01:00"
   },
   {
     "key": "lotto|90|2027-01-02|22:00|consensus",
@@ -57,10 +58,11 @@
       40,
       44
     ],
-    "drawCount": 78,
+    "drawCount": 77,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.636918+01:00"
+    "createdAt": "2026-12-31T22:15:52.636918+01:00",
+    "updatedAt": "2027-01-01T02:22:14.511889+01:00"
   },
   {
     "key": "lotto|90|2027-01-02|22:00|mlp",
@@ -99,10 +101,11 @@
       27,
       42
     ],
-    "drawCount": 78,
+    "drawCount": 77,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.636920+01:00"
+    "createdAt": "2026-12-31T22:15:52.636920+01:00",
+    "updatedAt": "2027-01-01T02:22:14.511891+01:00"
   },
   {
     "key": "lotto|90|2027-01-02|22:00|markov",
@@ -135,16 +138,17 @@
     "modelName": "Lagged Lift Par (t → t+1)",
     "numbers": [
       11,
+      13,
       16,
       27,
       39,
-      42,
       44
     ],
-    "drawCount": 78,
+    "drawCount": 77,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.636923+01:00"
+    "createdAt": "2026-12-31T22:15:52.636923+01:00",
+    "updatedAt": "2027-01-01T02:22:14.511894+01:00"
   },
   {
     "key": "lotto|90|2027-01-02|22:00|pairs",
@@ -183,10 +187,11 @@
       38,
       40
     ],
-    "drawCount": 78,
+    "drawCount": 77,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.636928+01:00"
+    "createdAt": "2026-12-31T22:15:52.636928+01:00",
+    "updatedAt": "2027-01-01T02:22:14.511900+01:00"
   },
   {
     "key": "lotto|90|2027-01-02|22:00|shape",
@@ -225,10 +230,11 @@
       35,
       38
     ],
-    "drawCount": 78,
+    "drawCount": 77,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.636922+01:00"
+    "createdAt": "2026-12-31T22:15:52.636922+01:00",
+    "updatedAt": "2027-01-01T02:22:14.511893+01:00"
   },
   {
     "key": "lotto|90|2027-01-02|22:00|hazard",
@@ -267,10 +273,11 @@
       40,
       44
     ],
-    "drawCount": 78,
+    "drawCount": 77,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.636926+01:00"
+    "createdAt": "2026-12-31T22:15:52.636926+01:00",
+    "updatedAt": "2027-01-01T02:22:14.511897+01:00"
   },
   {
     "key": "lotto|90|2027-01-02|22:00|trees",
@@ -309,10 +316,11 @@
       40,
       44
     ],
-    "drawCount": 78,
+    "drawCount": 77,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.636927+01:00"
+    "createdAt": "2026-12-31T22:15:52.636927+01:00",
+    "updatedAt": "2027-01-01T02:22:14.511899+01:00"
   },
   {
     "key": "lotto|90|2027-01-02|22:00|knn",
@@ -351,10 +359,11 @@
       28,
       41
     ],
-    "drawCount": 78,
+    "drawCount": 77,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.636924+01:00"
+    "createdAt": "2026-12-31T22:15:52.636924+01:00",
+    "updatedAt": "2027-01-01T02:22:14.511896+01:00"
   },
   {
     "key": "lotto|90|2027-01-02|22:00|bayes",
@@ -393,10 +402,11 @@
       34,
       69
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.555213+01:00"
+    "createdAt": "2026-12-31T22:15:52.555213+01:00",
+    "updatedAt": "2027-01-01T02:22:14.415185+01:00"
   },
   {
     "key": "multi|90|2027-01-01|14:00|consensus",
@@ -414,10 +424,11 @@
       68,
       78
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.611376+01:00"
+    "createdAt": "2026-12-31T22:15:52.611376+01:00",
+    "updatedAt": "2027-01-01T02:22:14.479120+01:00"
   },
   {
     "key": "multi|180|2027-01-01|14:00|mlp",
@@ -435,10 +446,11 @@
       26,
       69
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.555221+01:00"
+    "createdAt": "2026-12-31T22:15:52.555221+01:00",
+    "updatedAt": "2027-01-01T02:22:14.415195+01:00"
   },
   {
     "key": "multi|90|2027-01-01|14:00|mlp",
@@ -456,10 +468,11 @@
       43,
       68
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.611382+01:00"
+    "createdAt": "2026-12-31T22:15:52.611382+01:00",
+    "updatedAt": "2027-01-01T02:22:14.479126+01:00"
   },
   {
     "key": "multi|180|2027-01-01|14:00|markov",
@@ -477,10 +490,11 @@
       37,
       78
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.555223+01:00"
+    "createdAt": "2026-12-31T22:15:52.555223+01:00",
+    "updatedAt": "2027-01-01T02:22:14.415198+01:00"
   },
   {
     "key": "multi|90|2027-01-01|14:00|markov",
@@ -498,10 +512,11 @@
       68,
       78
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.611385+01:00"
+    "createdAt": "2026-12-31T22:15:52.611385+01:00",
+    "updatedAt": "2027-01-01T02:22:14.479128+01:00"
   },
   {
     "key": "multi|180|2027-01-01|14:00|pairs",
@@ -519,10 +534,11 @@
       36,
       68
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.555227+01:00"
+    "createdAt": "2026-12-31T22:15:52.555227+01:00",
+    "updatedAt": "2027-01-01T02:22:14.415202+01:00"
   },
   {
     "key": "multi|90|2027-01-01|14:00|pairs",
@@ -533,17 +549,18 @@
     "modelId": "pairs",
     "modelName": "Lagged Lift Par (t → t+1)",
     "numbers": [
-      4,
+      7,
       12,
       23,
       28,
       68,
       78
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.611387+01:00"
+    "createdAt": "2026-12-31T22:15:52.611387+01:00",
+    "updatedAt": "2027-01-01T02:22:14.479132+01:00"
   },
   {
     "key": "multi|180|2027-01-01|14:00|shape",
@@ -561,10 +578,11 @@
       51,
       53
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.555236+01:00"
+    "createdAt": "2026-12-31T22:15:52.555236+01:00",
+    "updatedAt": "2027-01-01T02:22:14.415213+01:00"
   },
   {
     "key": "multi|90|2027-01-01|14:00|shape",
@@ -582,10 +600,11 @@
       51,
       53
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.611393+01:00"
+    "createdAt": "2026-12-31T22:15:52.611393+01:00",
+    "updatedAt": "2027-01-01T02:22:14.479138+01:00"
   },
   {
     "key": "multi|180|2027-01-01|14:00|hazard",
@@ -603,10 +622,11 @@
       73,
       75
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.555225+01:00"
+    "createdAt": "2026-12-31T22:15:52.555225+01:00",
+    "updatedAt": "2027-01-01T02:22:14.415200+01:00"
   },
   {
     "key": "multi|90|2027-01-01|14:00|hazard",
@@ -624,10 +644,11 @@
       73,
       75
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.611386+01:00"
+    "createdAt": "2026-12-31T22:15:52.611386+01:00",
+    "updatedAt": "2027-01-01T02:22:14.479130+01:00"
   },
   {
     "key": "multi|180|2027-01-01|14:00|trees",
@@ -645,10 +666,11 @@
       26,
       69
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.555229+01:00"
+    "createdAt": "2026-12-31T22:15:52.555229+01:00",
+    "updatedAt": "2027-01-01T02:22:14.415205+01:00"
   },
   {
     "key": "multi|90|2027-01-01|14:00|trees",
@@ -666,10 +688,11 @@
       68,
       78
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.611390+01:00"
+    "createdAt": "2026-12-31T22:15:52.611390+01:00",
+    "updatedAt": "2027-01-01T02:22:14.479135+01:00"
   },
   {
     "key": "multi|180|2027-01-01|14:00|knn",
@@ -687,10 +710,11 @@
       28,
       36
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.555234+01:00"
+    "createdAt": "2026-12-31T22:15:52.555234+01:00",
+    "updatedAt": "2027-01-01T02:22:14.415211+01:00"
   },
   {
     "key": "multi|90|2027-01-01|14:00|knn",
@@ -708,10 +732,11 @@
       62,
       68
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.611391+01:00"
+    "createdAt": "2026-12-31T22:15:52.611391+01:00",
+    "updatedAt": "2027-01-01T02:22:14.479136+01:00"
   },
   {
     "key": "multi|180|2027-01-01|14:00|bayes",
@@ -729,10 +754,11 @@
       78,
       79
     ],
-    "drawCount": 362,
+    "drawCount": 360,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.555228+01:00"
+    "createdAt": "2026-12-31T22:15:52.555228+01:00",
+    "updatedAt": "2027-01-01T02:22:14.415203+01:00"
   },
   {
     "key": "multi|90|2027-01-01|14:00|bayes",
@@ -744,16 +770,17 @@
     "modelName": "Bayes Beta-Binomial (Lag)",
     "numbers": [
       7,
-      19,
       23,
       26,
+      35,
       78,
       79
     ],
-    "drawCount": 182,
+    "drawCount": 180,
     "engineVersion": "v3",
     "lockedOnDay": true,
-    "createdAt": "2026-12-31T22:15:52.611389+01:00"
+    "createdAt": "2026-12-31T22:15:52.611389+01:00",
+    "updatedAt": "2027-01-01T02:22:14.479133+01:00"
   },
   {
     "key": "lotto|180|2026-12-31|22:00|consensus",
