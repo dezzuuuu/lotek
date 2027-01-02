@@ -44,6 +44,48 @@
     "updatedAt": "2027-01-02T02:11:20.037082+01:00"
   },
   {
+    "key": "multi|180|2027-01-02|22:00|consensus",
+    "game": "multi",
+    "windowDays": 180,
+    "date": "2027-01-02",
+    "time": "22:00",
+    "modelId": "consensus",
+    "modelName": "Złota 6 (Konsensus)",
+    "numbers": [
+      7,
+      19,
+      23,
+      28,
+      49,
+      79
+    ],
+    "drawCount": 361,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2027-01-02T14:16:07.498104+01:00"
+  },
+  {
+    "key": "multi|90|2027-01-02|22:00|consensus",
+    "game": "multi",
+    "windowDays": 90,
+    "date": "2027-01-02",
+    "time": "22:00",
+    "modelId": "consensus",
+    "modelName": "Złota 6 (Konsensus)",
+    "numbers": [
+      7,
+      23,
+      28,
+      35,
+      78,
+      79
+    ],
+    "drawCount": 181,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2027-01-02T14:16:07.603868+01:00"
+  },
+  {
     "key": "lotto|180|2027-01-02|22:00|mlp",
     "game": "lotto",
     "windowDays": 180,
@@ -86,6 +128,48 @@
     "lockedOnDay": true,
     "createdAt": "2026-12-31T22:15:52.663225+01:00",
     "updatedAt": "2027-01-02T02:11:20.037100+01:00"
+  },
+  {
+    "key": "multi|180|2027-01-02|22:00|mlp",
+    "game": "multi",
+    "windowDays": 180,
+    "date": "2027-01-02",
+    "time": "22:00",
+    "modelId": "mlp",
+    "modelName": "Sieć Neuronowa MLP (OOS)",
+    "numbers": [
+      7,
+      19,
+      23,
+      28,
+      41,
+      79
+    ],
+    "drawCount": 361,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2027-01-02T14:16:07.498125+01:00"
+  },
+  {
+    "key": "multi|90|2027-01-02|22:00|mlp",
+    "game": "multi",
+    "windowDays": 90,
+    "date": "2027-01-02",
+    "time": "22:00",
+    "modelId": "mlp",
+    "modelName": "Sieć Neuronowa MLP (OOS)",
+    "numbers": [
+      19,
+      23,
+      28,
+      35,
+      41,
+      79
+    ],
+    "drawCount": 181,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2027-01-02T14:16:07.603877+01:00"
   },
   {
     "key": "lotto|180|2027-01-02|22:00|markov",
@@ -132,6 +216,48 @@
     "updatedAt": "2027-01-02T02:11:20.037104+01:00"
   },
   {
+    "key": "multi|180|2027-01-02|22:00|markov",
+    "game": "multi",
+    "windowDays": 180,
+    "date": "2027-01-02",
+    "time": "22:00",
+    "modelId": "markov",
+    "modelName": "Markow II rzędu + Przerwa",
+    "numbers": [
+      7,
+      19,
+      26,
+      31,
+      78,
+      79
+    ],
+    "drawCount": 361,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2027-01-02T14:16:07.498129+01:00"
+  },
+  {
+    "key": "multi|90|2027-01-02|22:00|markov",
+    "game": "multi",
+    "windowDays": 90,
+    "date": "2027-01-02",
+    "time": "22:00",
+    "modelId": "markov",
+    "modelName": "Markow II rzędu + Przerwa",
+    "numbers": [
+      7,
+      26,
+      35,
+      68,
+      78,
+      79
+    ],
+    "drawCount": 181,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2027-01-02T14:16:07.603881+01:00"
+  },
+  {
     "key": "lotto|180|2027-01-02|22:00|pairs",
     "game": "lotto",
     "windowDays": 180,
@@ -174,6 +300,48 @@
     "lockedOnDay": true,
     "createdAt": "2026-12-31T22:15:52.663231+01:00",
     "updatedAt": "2027-01-02T02:11:20.037110+01:00"
+  },
+  {
+    "key": "multi|180|2027-01-02|22:00|pairs",
+    "game": "multi",
+    "windowDays": 180,
+    "date": "2027-01-02",
+    "time": "22:00",
+    "modelId": "pairs",
+    "modelName": "Lagged Lift Par (t → t+1)",
+    "numbers": [
+      7,
+      28,
+      35,
+      41,
+      68,
+      79
+    ],
+    "drawCount": 361,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2027-01-02T14:16:07.498135+01:00"
+  },
+  {
+    "key": "multi|90|2027-01-02|22:00|pairs",
+    "game": "multi",
+    "windowDays": 90,
+    "date": "2027-01-02",
+    "time": "22:00",
+    "modelId": "pairs",
+    "modelName": "Lagged Lift Par (t → t+1)",
+    "numbers": [
+      28,
+      41,
+      50,
+      67,
+      68,
+      79
+    ],
+    "drawCount": 181,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2027-01-02T14:16:07.603890+01:00"
   },
   {
     "key": "lotto|180|2027-01-02|22:00|shape",
@@ -220,6 +388,48 @@
     "updatedAt": "2027-01-02T02:11:20.037120+01:00"
   },
   {
+    "key": "multi|180|2027-01-02|22:00|shape",
+    "game": "multi",
+    "windowDays": 180,
+    "date": "2027-01-02",
+    "time": "22:00",
+    "modelId": "shape",
+    "modelName": "Kształt, Dekady i Parzystość",
+    "numbers": [
+      23,
+      25,
+      51,
+      53,
+      55,
+      59
+    ],
+    "drawCount": 361,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2027-01-02T14:16:07.498156+01:00"
+  },
+  {
+    "key": "multi|90|2027-01-02|22:00|shape",
+    "game": "multi",
+    "windowDays": 90,
+    "date": "2027-01-02",
+    "time": "22:00",
+    "modelId": "shape",
+    "modelName": "Kształt, Dekady i Parzystość",
+    "numbers": [
+      23,
+      25,
+      51,
+      53,
+      55,
+      59
+    ],
+    "drawCount": 181,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2027-01-02T14:16:07.603902+01:00"
+  },
+  {
     "key": "lotto|180|2027-01-02|22:00|hazard",
     "game": "lotto",
     "windowDays": 180,
@@ -262,6 +472,48 @@
     "lockedOnDay": true,
     "createdAt": "2026-12-31T22:15:52.663230+01:00",
     "updatedAt": "2027-01-02T02:11:20.037108+01:00"
+  },
+  {
+    "key": "multi|180|2027-01-02|22:00|hazard",
+    "game": "multi",
+    "windowDays": 180,
+    "date": "2027-01-02",
+    "time": "22:00",
+    "modelId": "hazard",
+    "modelName": "Hazard & Rewersja (Anti-Repeat)",
+    "numbers": [
+      11,
+      15,
+      18,
+      30,
+      36,
+      44
+    ],
+    "drawCount": 361,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2027-01-02T14:16:07.498132+01:00"
+  },
+  {
+    "key": "multi|90|2027-01-02|22:00|hazard",
+    "game": "multi",
+    "windowDays": 90,
+    "date": "2027-01-02",
+    "time": "22:00",
+    "modelId": "hazard",
+    "modelName": "Hazard & Rewersja (Anti-Repeat)",
+    "numbers": [
+      11,
+      15,
+      18,
+      52,
+      58,
+      77
+    ],
+    "drawCount": 181,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2027-01-02T14:16:07.603888+01:00"
   },
   {
     "key": "lotto|180|2027-01-02|22:00|trees",
@@ -308,6 +560,48 @@
     "updatedAt": "2027-01-02T02:11:20.037115+01:00"
   },
   {
+    "key": "multi|180|2027-01-02|22:00|trees",
+    "game": "multi",
+    "windowDays": 180,
+    "date": "2027-01-02",
+    "time": "22:00",
+    "modelId": "trees",
+    "modelName": "Extra Trees Ensemble",
+    "numbers": [
+      7,
+      19,
+      23,
+      49,
+      69,
+      79
+    ],
+    "drawCount": 361,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2027-01-02T14:16:07.498141+01:00"
+  },
+  {
+    "key": "multi|90|2027-01-02|22:00|trees",
+    "game": "multi",
+    "windowDays": 90,
+    "date": "2027-01-02",
+    "time": "22:00",
+    "modelId": "trees",
+    "modelName": "Extra Trees Ensemble",
+    "numbers": [
+      19,
+      23,
+      35,
+      41,
+      78,
+      79
+    ],
+    "drawCount": 181,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2027-01-02T14:16:07.603895+01:00"
+  },
+  {
     "key": "lotto|180|2027-01-02|22:00|knn",
     "game": "lotto",
     "windowDays": 180,
@@ -352,6 +646,48 @@
     "updatedAt": "2027-01-02T02:11:20.037118+01:00"
   },
   {
+    "key": "multi|180|2027-01-02|22:00|knn",
+    "game": "multi",
+    "windowDays": 180,
+    "date": "2027-01-02",
+    "time": "22:00",
+    "modelId": "knn",
+    "modelName": "Dni Analogowe (k-NN)",
+    "numbers": [
+      19,
+      29,
+      49,
+      69,
+      73,
+      79
+    ],
+    "drawCount": 361,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2027-01-02T14:16:07.498152+01:00"
+  },
+  {
+    "key": "multi|90|2027-01-02|22:00|knn",
+    "game": "multi",
+    "windowDays": 90,
+    "date": "2027-01-02",
+    "time": "22:00",
+    "modelId": "knn",
+    "modelName": "Dni Analogowe (k-NN)",
+    "numbers": [
+      14,
+      23,
+      46,
+      69,
+      78,
+      79
+    ],
+    "drawCount": 181,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2027-01-02T14:16:07.603897+01:00"
+  },
+  {
     "key": "lotto|180|2027-01-02|22:00|bayes",
     "game": "lotto",
     "windowDays": 180,
@@ -394,6 +730,48 @@
     "lockedOnDay": true,
     "createdAt": "2026-12-31T22:15:52.663232+01:00",
     "updatedAt": "2027-01-02T02:11:20.037113+01:00"
+  },
+  {
+    "key": "multi|180|2027-01-02|22:00|bayes",
+    "game": "multi",
+    "windowDays": 180,
+    "date": "2027-01-02",
+    "time": "22:00",
+    "modelId": "bayes",
+    "modelName": "Bayes Beta-Binomial (Lag)",
+    "numbers": [
+      7,
+      19,
+      26,
+      49,
+      78,
+      79
+    ],
+    "drawCount": 361,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2027-01-02T14:16:07.498138+01:00"
+  },
+  {
+    "key": "multi|90|2027-01-02|22:00|bayes",
+    "game": "multi",
+    "windowDays": 90,
+    "date": "2027-01-02",
+    "time": "22:00",
+    "modelId": "bayes",
+    "modelName": "Bayes Beta-Binomial (Lag)",
+    "numbers": [
+      7,
+      26,
+      35,
+      46,
+      78,
+      79
+    ],
+    "drawCount": 181,
+    "engineVersion": "v3",
+    "lockedOnDay": true,
+    "createdAt": "2027-01-02T14:16:07.603893+01:00"
   },
   {
     "key": "multi|180|2027-01-02|14:00|consensus",
